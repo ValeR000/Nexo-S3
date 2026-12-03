@@ -13,6 +13,8 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 - **Prueba o captura:** `npm ci` y `npm run build` sin errores; `docs/paso01.png` muestra el laboratorio en `localhost:5173` con "18 héroes disponibles".
 
 - **Explicación:**
+Use npm ci porque instala exactamente las versiones del package-lock.json y falla si no coincide con package.json npm install en modifica el lockfile. En package.json puse engines con Node>22.12 Solo conserva package-lock.json porque si mezclo lockfiles de npm o los otros cada uno puede resolver versiones diferentes y el proyecto deja de ser reproducible. Elegí npm porque viene incluido con Node y no requiere instalar otra herramienta (y fue lo que vimos en clase)
+
 - **Commit:**
 
 ## Módulo 4 · Primer proyecto React y Vite
