@@ -15,7 +15,7 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 - **Explicación:**
 Use npm ci porque instala exactamente las versiones del package-lock.json y falla si no coincide con package.json npm install en modifica el lockfile. En package.json puse engines con Node>22.12 Solo conserva package-lock.json porque si mezclo lockfiles de npm o los otros cada uno puede resolver versiones diferentes y el proyecto deja de ser reproducible. Elegí npm porque viene incluido con Node y no requiere instalar otra herramienta (y fue lo que vimos en clase)
 
-- **Commit:**
+- **Commit:** 744d82f (HEAD -> main, origin/main) Paso 1: npm, engines y docs
 
 ## Módulo 4 · Primer proyecto React y Vite
 
