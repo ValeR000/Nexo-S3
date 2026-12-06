@@ -7,112 +7,117 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 ## Módulo 3 · Gestores de paquetes
 
 - **Requisito:** Un solo gestor de paquetes (npm) con instalación reproducible; en el repo solo existe `package-lock.json` y se exige Node 22.12+.
-- **Archivo y símbolo:**
+- **Dónde:**
   - `package.json` → `engines.node` (`>=22.12`) y `packageManager` (`npm@11.17.0`)
   - `.npmrc` → `engine-strict=true`
   - `package-lock.json` → lockfile único (sin `yarn.lock` ni `pnpm-lock.yaml`)
   - `docs/instalacion.md` → requisitos, `npm ci` vs `npm install`, equivalentes pnpm/Yarn, justificación
-- **Prueba o captura:** `npm ci` y `npm run build` sin errores; `docs/capturas/paso01.png` muestra el laboratorio en `localhost:5173` con "18 héroes disponibles".
-
+- **Cómo se comprueba:** `npm ci` y `npm run build` sin errores; `docs/capturas/paso01.png` muestra el laboratorio en `localhost:5173` con "18 héroes disponibles".
 - **Explicación:**
-Use npm ci porque instala exactamente las versiones del package-lock.json y falla si no coincide con package.json npm install en modifica el lockfile. En package.json puse engines con Node>22.12 Solo conserva package-lock.json porque si mezclo lockfiles de npm o los otros cada uno puede resolver versiones diferentes y el proyecto deja de ser reproducible. Elegí npm porque viene incluido con Node y no requiere instalar otra herramienta (y fue lo que vimos en clase)
-
+Use npm ci porque instala exactamente las versiones del package-lock.json y falla si no coincide con package.json; npm install en cambio modifica el lockfile. En package.json puse engines con Node>22.12.
+- **Decisión propia:** Elegí npm porque viene incluido con Node y no requiere instalar otra herramienta (y fue lo que vimos en clase). Solo conservo package-lock.json porque si mezclo lockfiles de npm o los otros cada uno puede resolver versiones diferentes y el proyecto deja de ser reproducible.
 - **Commit:** 744d82f
 
 ## Módulo 4 · Primer proyecto React y Vite
 
 - **Requisito:** Laboratorio Vite que consume el catálogo de la API v1 y comparte tipos con Next.js; explicar las diferencias de build.
-- **Archivo y símbolo:**
+- **Dónde:**
   - `labs/vite/src/TarjetaHeroe.tsx` → `TarjetaHeroe`
   - `labs/vite/src/App.tsx` → `App`
   - `packages/dominio/tipos.ts` → `Heroe`
-- **Prueba o captura:** salida de `npm run build` (genera `dist/index.html`, `dist/assets/index-*.js` y `dist/assets/index-*.css`) y captura `docs/capturas/paso02.png`.
+  - En la interfaz: las tarjetas del catálogo (nombre, rol · coste y botón Reclutar).
+- **Cómo se comprueba:** salida de `npm run build` (genera `dist/index.html`, `dist/assets/index-*.js` y `dist/assets/index-*.css`) y captura `docs/capturas/paso02.png`.
 - **Explicación:**
-HMR (Hot Module Replacement) cambia en el navegador solo el módulo que edité, sin recargar la página ni perder el estado.
-`npm run dev` levanta el servidor de desarrollo de Vite, que sirve el código como módulos ES sin empaquetar y los transforma a medida que el navegador los pide, por eso arranca rápido.
-`npm run build` crea un bundle estático y minificado en `dist`, listo para subir a cualquier servidor de archivos.
-El build de Next.js es distinto porque, además del código del navegador, compila código de servidor para SSR y React Server Components.
-Los tipos se comparten desde `packages/dominio/tipos.ts`, así Vite y Next usan el mismo `Heroe` y si cambia el contrato los dos proyectos lo notan.
+HMR cambia en el navegador solo el módulo editado, sin recargar ni perder el estado.
+`npm run dev` sirve módulos ES sin empaquetar; `npm run build` crea un bundle estático y minificado en `dist`. Next.js además compila código de servidor para SSR y React Server Components.
+Los tipos se comparten desde `packages/dominio/tipos.ts`, así Vite y Next usan el mismo `Heroe`.
+- **Decisión propia:** Mantuve `outDir: "../../dist"` de `vite.config.ts`: el build queda en `dist/` de la raíz del repo (que está en `.gitignore`), no en `labs/vite/dist`. Al usar `TarjetaHeroe` en el `.map` reemplacé la tarjeta anterior que mostraba el retrato; por ahora la tarjeta no muestra imagen.
 - **Commit:** e1f1adc
 
 ## Módulo 3 · TypeScript profundizado
 
 - **Requisito:** TypeScript en modo `strict`, unión discriminada para el estado de carga, tipo genérico, type guard y validación en ejecución de la respuesta de la API, sin `any` ni `as`.
-- **Archivo y símbolo:**
+- **Dónde:**
   - `packages/dominio/estado.ts` → `EstadoCarga`, `esObjeto`
   - `packages/dominio/esquemas.ts` → `esquemaHeroe`, `esquemaListaHeroes`, `validarCatalogo`
   - `labs/vite/src/App.tsx` → `App`
   - `labs/vite/src/fixtures/catalogo-invalido.json` → fixture con `"coste": "120"` (texto en vez de número)
-  - Prueba en la interfaz: `http://localhost:5173/?fixture=invalido` (solo con `npm run dev`).
+  - En la interfaz: mensaje de error con botón Reintentar en `http://localhost:5173/?fixture=invalido` (solo con `npm run dev`).
+- **Cómo se comprueba:**
   - `tests/catalogo.test.ts` → valida el fixture con `validarCatalogo` y espera el error en `heroes[1].coste` (agregada en el commit 5ea7e54).
-- **Prueba o captura:** `npm run typecheck` sin errores; `npm test` pasa `tests/catalogo.test.ts`; con `?fixture=invalido` la interfaz muestra "Catálogo inválido: el campo heroes[1].coste no es válido (Entrada inválida: se esperaba número, recibido texto)" y el botón Reintentar; captura `docs/capturas/paso03.png`.
+  - `npm run typecheck` sin errores; con `?fixture=invalido` la interfaz muestra "Catálogo inválido: el campo heroes[1].coste no es válido (Entrada inválida: se esperaba número, recibido texto)" y el botón Reintentar; captura `docs/capturas/paso03.png`.
 - **Explicación:**
-La unión discriminada `EstadoCarga` solo deja leer `datos` cuando `estado` es `"listo"` (y `mensaje` cuando es `"error"`), así que TypeScript me obliga a revisar el estado antes de usar los datos.
-El genérico `T` permite reutilizar el mismo tipo para cualquier carga: aquí es `EstadoCarga<Heroe[]>`, pero mañana puede ser de misiones.
-El type guard `esObjeto` revisa en ejecución que un valor `unknown` sea un objeto no nulo y le dice a TypeScript que desde ahí puede leer sus propiedades.
-TypeScript solo revisa el código al compilar; lo que llega de la API en ejecución puede traer cualquier cosa y los tipos no lo detectan.
-Zod sí valida en ejecución: revisa cada héroe y, si un campo como `coste` viene como texto, devuelve un error que dice qué campo falló.
-El esquema está en `packages/dominio` y está anotado como `z.ZodType<Heroe>`, así que Next podrá reutilizarlo y no puede quedar desalineado del tipo.
-El `tsconfig.json` tiene `"strict": true`.
+La unión discriminada `EstadoCarga` solo deja leer `datos` cuando `estado` es `"listo"`, así que TypeScript obliga a revisar el estado antes de usar los datos; el genérico `T` la hace reutilizable (`EstadoCarga<Heroe[]>`).
+`esObjeto` comprueba en ejecución que un `unknown` sea un objeto no nulo. TypeScript solo revisa al compilar; Zod valida lo que llega de la API en ejecución. El `tsconfig.json` tiene `"strict": true`.
+- **Decisión propia:** Anoté el esquema como `z.ZodType<Heroe>` para que typecheck falle si el esquema y el tipo se desalinean, y lo dejé en `packages/dominio` para que Next lo reutilice. Uso `esObjeto` antes de Zod para comprobar que la respuesta es un objeto con `heroes`. El fixture solo se carga con `import.meta.env.DEV`, y comprobé que no entra en el bundle de producción.
 - **Commit:** f0adf3b
 
 ## Módulo 3 · Funciones flecha y anónimas
 
 - **Requisito:** Usar funciones flecha como callbacks de filtros y de eventos, y decidir entre `this` y cierre léxico con un ejemplo del proyecto.
-- **Archivo y símbolo:**
+- **Dónde:**
   - `packages/dominio/filtrar.ts` → `filtrarHeroes`
   - `labs/vite/src/App.tsx` → `onChange={(evento) => setTexto(evento.target.value)}` del buscador y el callback `(heroe) => heroe.nombre.toLowerCase().includes(busqueda)` del `.filter`
   - `labs/vite/src/TarjetaHeroe.tsx` → `onClick={() => onReclutar(heroe)}`
-- **Prueba o captura:** pruebas de la plataforma pasadas (`"BRUMA"` → Bruma, texto vacío conserva todos, texto inexistente → `[]`) y captura `docs/capturas/paso04.png`.
+  - En la interfaz: el campo «Buscar héroe» sobre el catálogo; si nada coincide aparece «Ningún héroe coincide con «texto»».
+- **Cómo se comprueba:**
+  - `tests/filtrar.test.ts` → `"BRUMA"` → Bruma, texto vacío conserva todos, texto inexistente → `[]` (agregada en el commit f9c2a85).
+  - Pruebas de la plataforma pasadas (los mismos tres casos) y captura `docs/capturas/paso04.png`.
 - **Explicación:**
-En `TarjetaHeroe` el `onClick` usa la flecha anónima `() => onReclutar(heroe)`; si pusiera `onClick={onReclutar(heroe)}`, la función se ejecutaría al renderizar y no al hacer clic.
-Esa flecha forma un cierre léxico: recuerda el `heroe` de su propia tarjeta, así cada botón recluta al héroe correcto.
-Las flechas no tienen `this` propio, usan el del lugar donde se escribieron; en componentes de función no uso `this`, así que no hace falta `bind`.
-Por eso elegí cierre léxico en vez de `this`: los datos llegan por props y variables, no por un objeto.
-`filtrarHeroes` es una función pura: con los mismos héroes y el mismo texto siempre devuelve lo mismo y no modifica el arreglo original (`filter` crea uno nuevo), así es fácil de probar.
+`onClick={onReclutar(heroe)}` se ejecutaría al renderizar; la flecha `() => onReclutar(heroe)` lo deja para el clic y forma un cierre léxico que recuerda el `heroe` de su tarjeta.
+Las flechas no tienen `this` propio y en componentes de función no hace falta `bind`. `filtrarHeroes` es pura: mismo resultado con los mismos datos y no modifica el arreglo original.
+- **Decisión propia:** Elegí cierre léxico en vez de `this`, porque los datos llegan por props y variables, no por un objeto. El filtro trabaja sobre el catálogo completo ya validado y el encabezado sigue mostrando el total de héroes, no los filtrados.
 - **Commit:** 43932df
 
 ## Módulo 3 · Recorrer arrays y objetos
 
 - **Requisito:** Usar `map`, `filter`, `find`, `some`/`every` y `reduce` para el catálogo, los requisitos del equipo y el coste; mostrar las estadísticas sin duplicar marcado.
-- **Archivo y símbolo:**
+- **Dónde:**
   - `packages/dominio/resumir.ts` → `resumirEquipo` (`reduce` para coste y potencia, `map` + `filter` para roles sin duplicados)
-  - `packages/dominio/resumir.ts` → `cubreRoles`: `rolesRequeridos.every((rol) => equipo.some((heroe) => heroe.rol === rol))`; en `App.tsx` se usa con la misión elegida en el `<select>` (misiones del catálogo v1) para mostrar "Roles requeridos: ✔ cubiertos / ✘ faltan: …"
-  - `labs/vite/src/App.tsx` → `reclutar`: `equipo.some(...)` evita repetir un héroe (máximo 4, agrega con `[...equipo, heroe]` sin mutar); `quitar`: `equipo.find(...)` obtiene el héroe por id para el aviso y `equipo.filter(...)` lo saca del equipo
+  - `packages/dominio/resumir.ts` → `cubreRoles`: `rolesRequeridos.every((rol) => equipo.some((heroe) => heroe.rol === rol))`
+  - `labs/vite/src/App.tsx` → `some` evita repetir un héroe al reclutar; `quitar`: `equipo.find(...)` obtiene el héroe por id para el aviso y `equipo.filter(...)` lo saca del equipo
   - `labs/vite/src/TarjetaHeroe.tsx` → `estadisticas.map(([etiqueta, valor]) => <li>…</li>)` sobre un arreglo de pares `[etiqueta, valor]`
-- **Prueba o captura:** pruebas de la plataforma pasadas (equipo vacío → coste 0 y potencia 0; tres héroes → coste 90 y potencia 211; roles sin duplicados) y captura `docs/capturas/paso05.png`.
+  - En la interfaz: el panel «Mi equipo» (nombres con botón Quitar, coste, potencia y roles) y el selector de misión, que muestra «Roles requeridos: ✔ cubiertos / ✘ faltan: …».
+- **Cómo se comprueba:**
+  - `tests/resumir.test.ts` → equipo vacío → coste 0 y potencia 0, roles sin duplicados, `cubreRoles` con `every` (todos cubiertos, falta uno, misión sin roles) (agregada en el commit f9c2a85).
+  - Pruebas de la plataforma pasadas (equipo vacío → coste 0 y potencia 0; tres héroes → coste 90 y potencia 211; roles sin duplicados) y captura `docs/capturas/paso05.png`.
 - **Explicación:**
-`reduce` acumula: recorre el equipo y va sumando en un solo valor, por eso lo uso para el coste total y la potencia.
-`map` transforma cada elemento en otro: saca el rol de cada héroe y convierte cada par `[etiqueta, valor]` en un `<li>`, así el marcado se escribe una sola vez.
-`filter` descarta lo que no cumple: quita roles repetidos y saca del equipo al héroe que quiero quitar, creando un arreglo nuevo sin mutar el anterior.
-`find` devuelve un solo elemento: el héroe con ese id, para mostrar su nombre en el aviso. `some` responde sí o no: si el héroe ya está en el equipo, no lo agrego.
-`every` responde "¿todos cumplen?" y `some` "¿alguno cumple?": en `cubreRoles`, cada rol requerido debe tener al menos un héroe del equipo con ese rol.
-La potencia se redondea al final porque cada promedio puede tener decimales; si redondeara héroe por héroe, esos errores pequeños se irían sumando y el total cambiaría.
+`reduce` acumula (coste y potencia), `map` transforma (roles y cada estadística en un `<li>`), `filter` descarta (roles repetidos, héroe quitado), `find` devuelve uno (el héroe por id) y `some`/`every` responden «¿alguno cumple?» / «¿todos cumplen?».
+La potencia se redondea al final para no acumular errores de redondeo héroe por héroe.
+- **Decisión propia:** Las misiones se validan aparte con `validarMisiones` en `packages/dominio/esquemas.ts`, que devuelve `[]` si faltan o no son válidas. Así no cambié `validarCatalogo`, cuya firma `EstadoCarga<Heroe[]>` describe la sección 3.7; si las misiones fallan, los héroes se siguen viendo.
 - **Commit:** 9b6b4d9
 
 ## Módulo 3 · Spread y rest
 
 - **Requisito:** Actualizar el equipo sin mutar el estado, una función de agregación con parámetro rest y una prueba que detecte una mutación accidental.
-- **Archivo y símbolo:**
+- **Dónde:**
   - `packages/dominio/reclutar.ts` → `reclutar` (devuelve `[...equipo, heroe]`), `sumarCreditos(...costes)`
-  - `labs/vite/src/App.tsx` → `manejarReclutar` llama a `reclutar(equipo, heroe)` y elige el aviso según el caso; `sumarCreditos(...equipo.map((h) => h.coste))` muestra los créditos del equipo
-  - `tests/reclutar.test.ts` → array nuevo sin modificar el original congelado con `Object.freeze`, sin duplicados ni quinto integrante, `sumarCreditos(20, 30, 40) === 90` y `sumarCreditos() === 0`
-- **Prueba o captura:** `npm test` → `Test Files 2 passed (2)`, `Tests 7 passed (7)`. Mutación demostrada: cambiando temporalmente `reclutar` a `equipo.push(heroe); return equipo;`, `npm test` falla con `TypeError: Cannot add property 2, object is not extensible` en "devuelve un array nuevo con el héroe y no modifica el original" (`Tests 1 failed | 6 passed (7)`); luego se revirtió. Captura `docs/capturas/paso06.png`.
+  - `labs/vite/src/App.tsx` → `manejarReclutar` llama a `reclutar(equipo, heroe)` y elige el aviso según el caso; `sumarCreditos(...equipo.map((h) => h.coste))` calcula los créditos del equipo
+  - En la interfaz: el botón Reclutar de cada tarjeta, el aviso bajo el panel «Mi equipo» y la línea «Créditos del equipo».
+- **Cómo se comprueba:**
+  - `tests/reclutar.test.ts` → array nuevo sin modificar el original congelado con `Object.freeze`, sin duplicados ni quinto integrante, `sumarCreditos(20, 30, 40) === 90` y `sumarCreditos() === 0`.
+  - `npm test` en el commit 5ea7e54 → `Test Files 2 passed (2)`, `Tests 7 passed (7)`. Mutación demostrada: cambiando temporalmente `reclutar` a `equipo.push(heroe); return equipo;`, `npm test` falla con `TypeError: Cannot add property 2, object is not extensible` (`Tests 1 failed | 6 passed (7)`); luego se revirtió. Captura `docs/capturas/paso06.png`.
 - **Explicación:**
-Spread (`...`) expande: en `[...equipo, heroe]` saca los elementos del equipo para armar un array nuevo, y en `sumarCreditos(...costes)` pasa cada coste como argumento separado.
-Rest (`...` en los parámetros) agrupa: `sumarCreditos(...costes: number[])` recibe cualquier cantidad de números y los junta en un array.
-React compara el estado anterior con el nuevo por referencia; si devuelvo un array nuevo, nota el cambio y vuelve a renderizar.
-Con `push` modificaría el mismo array: la referencia no cambia, React puede no enterarse y además se altera un estado que debería ser de solo lectura.
-En la prueba, `Object.freeze` congela el equipo de entrada; si `reclutar` intenta mutarlo, lanza un error y la prueba falla, así se detecta la mutación accidental.
+Spread expande (`[...equipo, heroe]`, `sumarCreditos(...costes)`); rest agrupa los argumentos en un array (`...costes: number[]`).
+React detecta cambios de estado por referencia: con un array nuevo vuelve a renderizar; con `push` la referencia no cambia y se altera un estado que debería ser de solo lectura. `Object.freeze` hace que esa mutación lance un error en la prueba.
+- **Decisión propia:** `Object.freeze` devuelve un tipo `readonly Heroe[]` que no se puede pasar a `reclutar` sin `as`; lo resolví congelando el array en su sitio, con la variable tipada como `Heroe[]`. En `manejarReclutar` el aviso se decide comparando referencias: si `reclutar` devuelve un array distinto, se reclutó; si devuelve el mismo, `some` distingue entre «ya está» y «equipo lleno».
 - **Commit:** 5ea7e54
 
 ## Módulo 3 · JavaScript moderno
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
-- **Explicación:**
-- **Commit:**
+- **Requisito:** Usar JavaScript moderno con propósito real: encadenamiento opcional (`?.`), fusión de nulos (`??`), destructuring y módulos ES con un import dinámico verificable.
+- **Dónde:**
+  - `packages/dominio/etiqueta.ts` → `etiquetaMision(mision?)`: `mision?.nombre ?? "Sin misión"` y `mision?.presupuesto ?? 100`
+  - `labs/vite/src/App.tsx` → `const { nombre: nombreMision, presupuesto } = etiquetaMision(mision)` y `const BriefingMision = lazy(() => import("./BriefingMision"))` con `<Suspense>`
+  - `labs/vite/src/BriefingMision.tsx` → `BriefingMision` (destructuring de la misión y `cubreRoles` para saber si el equipo cubre sus roles)
+  - En la interfaz: en el panel «Mi equipo», bajo el selector de misión, la línea «Misión: … · Presupuesto: … créditos» («Sin misión · 100» si no hay ninguna elegida) y el botón «Ver briefing», que muestra presupuesto, objetivo, roles requeridos y si el equipo los cubre.
+- **Cómo se comprueba:**
+  - `tests/etiqueta.test.ts` → sin misión → «Sin misión» / 100; conserva presupuesto 0; conserva nombre vacío; con `null` usa los valores por defecto y muestra que `??` y `||` solo se separan con 0 (`0 ?? 100` → 0, `0 || 100` → 100).
+  - `npm test` → `Test Files 5 passed (5)`, `Tests 19 passed (19)`.
+  - `npm run build` genera un chunk aparte: `dist/assets/BriefingMision-BRICWn24.js` (0.68 kB, gzip 0.39 kB), junto al principal `index-CARM5Dd5.js` (234.61 kB). `dist/index.html` no lo carga; el bundle principal solo lo pide con ``import(`./BriefingMision-BRICWn24.js`)``.
+  - Pruebas de la plataforma pasadas (sin misión, presupuesto 0, nombre vacío) y captura `docs/capturas/paso07.png`.
+- **Decisión propia:** Usé `??` y no `||` porque `||` reemplaza cualquier valor falso: una misión con presupuesto 0 mostraría 100 créditos y un nombre vacío se volvería «Sin misión». `??` solo usa el valor por defecto con `null` o `undefined`. El briefing se carga con import dinámico porque solo hace falta cuando el usuario lo pide: queda fuera del bundle inicial y su código se descarga al pulsar «Ver briefing».
+- **Commit:** a3d9e7c
 
 ## Módulo 3 · Funciones síncronas y asíncronas
 

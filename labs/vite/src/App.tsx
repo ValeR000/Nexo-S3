@@ -1,11 +1,15 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import type { Heroe, Mision } from "../../../packages/dominio/tipos";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { validarCatalogo, validarMisiones } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { cubreRoles, resumirEquipo } from "../../../packages/dominio/resumir";
 import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
+import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { TarjetaHeroe } from "./TarjetaHeroe";
+
+// Import dinámico: el briefing va en un chunk aparte y solo se descarga al pulsar "Ver briefing".
+const BriefingMision = lazy(() => import("./BriefingMision"));
 
 const MAX_EQUIPO = 4;
 const API_URL =import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
@@ -31,7 +35,9 @@ export function App() {
   const [texto, setTexto] = useState("");
   const [misiones, setMisiones] = useState<Mision[]>([]);
   const [misionId, setMisionId] = useState("");
+  const [verBriefing, setVerBriefing] = useState(false);
   const mision = misiones.find((m) => String(m.id) === misionId);
+  const { nombre: nombreMision, presupuesto } = etiquetaMision(mision);
   const resumen = resumirEquipo(equipo);
   const creditos = sumarCreditos(...equipo.map((h) => h.coste));
   const manejarReclutar = (heroe: Heroe) => {
@@ -79,6 +85,11 @@ export function App() {
         {mision && <p>Roles requeridos: {cubreRoles(equipo, mision.rolesRequeridos)
           ? "✔ cubiertos"
           : "✘ faltan: " + mision.rolesRequeridos.filter((rol) => !equipo.some((heroe) => heroe.rol === rol)).join(", ")}</p>}
+        <p>Misión: {nombreMision} · Presupuesto: {presupuesto} créditos</p>
+        {mision && !verBriefing && <button onClick={() => setVerBriefing(true)}>Ver briefing</button>}
+        {mision && verBriefing && <Suspense fallback={<p role="status">Cargando briefing…</p>}>
+          <BriefingMision mision={mision} equipo={equipo} />
+        </Suspense>}
         <p role="status">{aviso}</p>
       </section>
       <label htmlFor="buscar-heroe">Buscar héroe</label>
