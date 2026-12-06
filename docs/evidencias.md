@@ -41,8 +41,9 @@ Los tipos se comparten desde `packages/dominio/tipos.ts`, así Vite y Next usan 
   - `packages/dominio/esquemas.ts` → `esquemaHeroe`, `esquemaListaHeroes`, `validarCatalogo`
   - `labs/vite/src/App.tsx` → `App`
   - `labs/vite/src/fixtures/catalogo-invalido.json` → fixture con `"coste": "120"` (texto en vez de número)
-  - Prueba: el proyecto no tiene runner de pruebas (Vitest); el caso negativo se comprueba en la interfaz con `http://localhost:5173/?fixture=invalido` (solo con `npm run dev`).
-- **Prueba o captura:** `npm run typecheck` sin errores; con `?fixture=invalido` la interfaz muestra "Catálogo inválido: el campo heroes[1].coste no es válido (Entrada inválida: se esperaba número, recibido texto)" y el botón Reintentar; captura `docs/capturas/paso03.png`.
+  - Prueba en la interfaz: `http://localhost:5173/?fixture=invalido` (solo con `npm run dev`).
+  - `tests/catalogo.test.ts` → valida el fixture con `validarCatalogo` y espera el error en `heroes[1].coste` (agregada en el paso 6, al instalar Vitest).
+- **Prueba o captura:** `npm run typecheck` sin errores; `npm test` pasa `tests/catalogo.test.ts`; con `?fixture=invalido` la interfaz muestra "Catálogo inválido: el campo heroes[1].coste no es válido (Entrada inválida: se esperaba número, recibido texto)" y el botón Reintentar; captura `docs/capturas/paso03.png`.
 - **Explicación:**
 La unión discriminada `EstadoCarga` solo deja leer `datos` cuando `estado` es `"listo"` (y `mensaje` cuando es `"error"`), así que TypeScript me obliga a revisar el estado antes de usar los datos.
 El genérico `T` permite reutilizar el mismo tipo para cualquier carga: aquí es `EstadoCarga<Heroe[]>`, pero mañana puede ser de misiones.
@@ -89,10 +90,18 @@ La potencia se redondea al final porque cada promedio puede tener decimales; si 
 
 ## Módulo 3 · Spread y rest
 
-- **Requisito:**
+- **Requisito:** Actualizar el equipo sin mutar el estado, una función de agregación con parámetro rest y una prueba que detecte una mutación accidental.
 - **Archivo y símbolo:**
-- **Prueba o captura:**
+  - `packages/dominio/reclutar.ts` → `reclutar` (devuelve `[...equipo, heroe]`), `sumarCreditos(...costes)`
+  - `labs/vite/src/App.tsx` → `manejarReclutar` llama a `reclutar(equipo, heroe)` y elige el aviso según el caso; `sumarCreditos(...equipo.map((h) => h.coste))` muestra los créditos del equipo
+  - `tests/reclutar.test.ts` → array nuevo sin modificar el original congelado con `Object.freeze`, sin duplicados ni quinto integrante, `sumarCreditos(20, 30, 40) === 90` y `sumarCreditos() === 0`
+- **Prueba o captura:** `npm test` → `Test Files 2 passed (2)`, `Tests 7 passed (7)`. Mutación demostrada: cambiando temporalmente `reclutar` a `equipo.push(heroe); return equipo;`, `npm test` falla con `TypeError: Cannot add property 2, object is not extensible` en "devuelve un array nuevo con el héroe y no modifica el original" (`Tests 1 failed | 6 passed (7)`); luego se revirtió. Captura `docs/capturas/paso06.png`.
 - **Explicación:**
+Spread (`...`) expande: en `[...equipo, heroe]` saca los elementos del equipo para armar un array nuevo, y en `sumarCreditos(...costes)` pasa cada coste como argumento separado.
+Rest (`...` en los parámetros) agrupa: `sumarCreditos(...costes: number[])` recibe cualquier cantidad de números y los junta en un array.
+React compara el estado anterior con el nuevo por referencia; si devuelvo un array nuevo, nota el cambio y vuelve a renderizar.
+Con `push` modificaría el mismo array: la referencia no cambia, React puede no enterarse y además se altera un estado que debería ser de solo lectura.
+En la prueba, `Object.freeze` congela el equipo de entrada; si `reclutar` intenta mutarlo, lanza un error y la prueba falla, así se detecta la mutación accidental.
 - **Commit:**
 
 ## Módulo 3 · JavaScript moderno

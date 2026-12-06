@@ -16,6 +16,7 @@
   },
   "include": [
     "labs/vite/src",
-    "packages/dominio"
+    "packages/dominio",
+    "tests"
   ]
 }

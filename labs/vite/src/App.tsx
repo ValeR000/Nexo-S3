@@ -4,6 +4,7 @@ import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { validarCatalogo, validarMisiones } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { cubreRoles, resumirEquipo } from "../../../packages/dominio/resumir";
+import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
 const MAX_EQUIPO = 4;
@@ -32,14 +33,16 @@ export function App() {
   const [misionId, setMisionId] = useState("");
   const mision = misiones.find((m) => String(m.id) === misionId);
   const resumen = resumirEquipo(equipo);
-  const reclutar = (heroe: Heroe) => {
-    if (equipo.some((miembro) => miembro.id === heroe.id)) {
-      setAviso(heroe.nombre + " ya está en tu equipo");
-    } else if (equipo.length >= MAX_EQUIPO) {
-      setAviso("Tu equipo ya tiene " + MAX_EQUIPO + " héroes");
-    } else {
-      setEquipo([...equipo, heroe]);
+  const creditos = sumarCreditos(...equipo.map((h) => h.coste));
+  const manejarReclutar = (heroe: Heroe) => {
+    const nuevoEquipo = reclutar(equipo, heroe);
+    if (nuevoEquipo !== equipo) {
+      setEquipo(nuevoEquipo);
       setAviso("Reclutaste a " + heroe.nombre);
+    } else if (equipo.some((miembro) => miembro.id === heroe.id)) {
+      setAviso(heroe.nombre + " ya está en tu equipo");
+    } else {
+      setAviso("Tu equipo ya tiene " + MAX_EQUIPO + " héroes");
     }
   };
   const quitar = (id: number) => {
@@ -67,7 +70,7 @@ export function App() {
         {equipo.length === 0 ? <p>Aún no has reclutado ningún héroe</p> : <ul>{equipo.map((miembro) => <li key={miembro.id}>
           {miembro.nombre} <button onClick={() => quitar(miembro.id)}>Quitar</button>
         </li>)}</ul>}
-        <p>Coste: {resumen.coste} créditos · Potencia: {resumen.potencia} · Roles: {resumen.roles.length ? resumen.roles.join(", ") : "ninguno"}</p>
+        <p>Créditos del equipo: {creditos} ·Potencia: {resumen.potencia} · Roles: {resumen.roles.length ? resumen.roles.join(", ") : "ninguno"}</p>
         <label htmlFor="elegir-mision">Misión</label>
         <select id="elegir-mision" value={misionId} onChange={(evento) => setMisionId(evento.target.value)}>
           <option value="">Elige una misión</option>
@@ -82,7 +85,7 @@ export function App() {
       <input id="buscar-heroe" type="search" value={texto} onChange={(evento) => setTexto(evento.target.value)} />
       {visibles.length === 0
         ? <p role="status">Ningún héroe coincide con «{texto}»</p>
-        : <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={reclutar} />)}</div>}
+        : <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={manejarReclutar} />)}</div>}
     </>}
   </main>;
 }
