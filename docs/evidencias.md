@@ -10,7 +10,7 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
   - `.npmrc` → `engine-strict=true`
   - `package-lock.json` → lockfile único (sin `yarn.lock` ni `pnpm-lock.yaml`)
   - `docs/instalacion.md` → requisitos, `npm ci` vs `npm install`, equivalentes pnpm/Yarn, justificación
-- **Prueba o captura:** `npm ci` y `npm run build` sin errores; `docs/paso01.png` muestra el laboratorio en `localhost:5173` con "18 héroes disponibles".
+- **Prueba o captura:** `npm ci` y `npm run build` sin errores; `docs/capturas/paso01.png` muestra el laboratorio en `localhost:5173` con "18 héroes disponibles".
 
 - **Explicación:**
 Use npm ci porque instala exactamente las versiones del package-lock.json y falla si no coincide con package.json npm install en modifica el lockfile. En package.json puse engines con Node>22.12 Solo conserva package-lock.json porque si mezclo lockfiles de npm o los otros cada uno puede resolver versiones diferentes y el proyecto deja de ser reproducible. Elegí npm porque viene incluido con Node y no requiere instalar otra herramienta (y fue lo que vimos en clase)
@@ -35,10 +35,22 @@ Los tipos se comparten desde `packages/dominio/tipos.ts`, así Vite y Next usan 
 
 ## Módulo 3 · TypeScript profundizado
 
-- **Requisito:**
+- **Requisito:** TypeScript en modo `strict`, unión discriminada para el estado de carga, tipo genérico, type guard y validación en ejecución de la respuesta de la API, sin `any` ni `as`.
 - **Archivo y símbolo:**
-- **Prueba o captura:**
+  - `packages/dominio/estado.ts` → `EstadoCarga`, `esObjeto`
+  - `packages/dominio/esquemas.ts` → `esquemaHeroe`, `esquemaListaHeroes`, `validarCatalogo`
+  - `labs/vite/src/App.tsx` → `App`
+  - `labs/vite/src/fixtures/catalogo-invalido.json` → fixture con `"coste": "120"` (texto en vez de número)
+  - Prueba: el proyecto no tiene runner de pruebas (Vitest); el caso negativo se comprueba en la interfaz con `http://localhost:5173/?fixture=invalido` (solo con `npm run dev`).
+- **Prueba o captura:** `npm run typecheck` sin errores; con `?fixture=invalido` la interfaz muestra "Catálogo inválido: el campo heroes[1].coste no es válido (Entrada inválida: se esperaba número, recibido texto)" y el botón Reintentar; captura `docs/capturas/paso03.png`.
 - **Explicación:**
+La unión discriminada `EstadoCarga` solo deja leer `datos` cuando `estado` es `"listo"` (y `mensaje` cuando es `"error"`), así que TypeScript me obliga a revisar el estado antes de usar los datos.
+El genérico `T` permite reutilizar el mismo tipo para cualquier carga: aquí es `EstadoCarga<Heroe[]>`, pero mañana puede ser de misiones.
+El type guard `esObjeto` revisa en ejecución que un valor `unknown` sea un objeto no nulo y le dice a TypeScript que desde ahí puede leer sus propiedades.
+TypeScript solo revisa el código al compilar; lo que llega de la API en ejecución puede traer cualquier cosa y los tipos no lo detectan.
+Zod sí valida en ejecución: revisa cada héroe y, si un campo como `coste` viene como texto, devuelve un error que dice qué campo falló.
+El esquema está en `packages/dominio` y está anotado como `z.ZodType<Heroe>`, así que Next podrá reutilizarlo y no puede quedar desalineado del tipo.
+El `tsconfig.json` tiene `"strict": true`.
 - **Commit:**
 
 ## Módulo 3 · Funciones flecha y anónimas
