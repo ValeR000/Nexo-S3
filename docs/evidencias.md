@@ -55,10 +55,18 @@ El `tsconfig.json` tiene `"strict": true`.
 
 ## Módulo 3 · Funciones flecha y anónimas
 
-- **Requisito:**
+- **Requisito:** Usar funciones flecha como callbacks de filtros y de eventos, y decidir entre `this` y cierre léxico con un ejemplo del proyecto.
 - **Archivo y símbolo:**
-- **Prueba o captura:**
+  - `packages/dominio/filtrar.ts` → `filtrarHeroes`
+  - `labs/vite/src/App.tsx` → `onChange={(evento) => setTexto(evento.target.value)}` del buscador y el callback `(heroe) => heroe.nombre.toLowerCase().includes(busqueda)` del `.filter`
+  - `labs/vite/src/TarjetaHeroe.tsx` → `onClick={() => onReclutar(heroe)}`
+- **Prueba o captura:** pruebas de la plataforma pasadas (`"BRUMA"` → Bruma, texto vacío conserva todos, texto inexistente → `[]`) y captura `docs/capturas/paso04.png`.
 - **Explicación:**
+En `TarjetaHeroe` el `onClick` usa la flecha anónima `() => onReclutar(heroe)`; si pusiera `onClick={onReclutar(heroe)}`, la función se ejecutaría al renderizar y no al hacer clic.
+Esa flecha forma un cierre léxico: recuerda el `heroe` de su propia tarjeta, así cada botón recluta al héroe correcto.
+Las flechas no tienen `this` propio, usan el del lugar donde se escribieron; en componentes de función no uso `this`, así que no hace falta `bind`.
+Por eso elegí cierre léxico en vez de `this`: los datos llegan por props y variables, no por un objeto.
+`filtrarHeroes` es una función pura: con los mismos héroes y el mismo texto siempre devuelve lo mismo y no modifica el arreglo original (`filter` crea uno nuevo), así es fácil de probar.
 - **Commit:**
 
 ## Módulo 3 · Recorrer arrays y objetos
