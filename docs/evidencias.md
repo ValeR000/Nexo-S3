@@ -31,7 +31,7 @@ HMR (Hot Module Replacement) cambia en el navegador solo el módulo que edité, 
 `npm run build` crea un bundle estático y minificado en `dist`, listo para subir a cualquier servidor de archivos.
 El build de Next.js es distinto porque, además del código del navegador, compila código de servidor para SSR y React Server Components.
 Los tipos se comparten desde `packages/dominio/tipos.ts`, así Vite y Next usan el mismo `Heroe` y si cambia el contrato los dos proyectos lo notan.
-- **Commit:**
+- **Commit:** e1f1adc
 
 ## Módulo 3 · TypeScript profundizado
 
