@@ -51,7 +51,7 @@ TypeScript solo revisa el código al compilar; lo que llega de la API en ejecuci
 Zod sí valida en ejecución: revisa cada héroe y, si un campo como `coste` viene como texto, devuelve un error que dice qué campo falló.
 El esquema está en `packages/dominio` y está anotado como `z.ZodType<Heroe>`, así que Next podrá reutilizarlo y no puede quedar desalineado del tipo.
 El `tsconfig.json` tiene `"strict": true`.
-- **Commit:**
+- **Commit:** f0adf3b
 
 ## Módulo 3 · Funciones flecha y anónimas
 
