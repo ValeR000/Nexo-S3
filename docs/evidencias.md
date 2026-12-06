@@ -67,7 +67,7 @@ Esa flecha forma un cierre léxico: recuerda el `heroe` de su propia tarjeta, as
 Las flechas no tienen `this` propio, usan el del lugar donde se escribieron; en componentes de función no uso `this`, así que no hace falta `bind`.
 Por eso elegí cierre léxico en vez de `this`: los datos llegan por props y variables, no por un objeto.
 `filtrarHeroes` es una función pura: con los mismos héroes y el mismo texto siempre devuelve lo mismo y no modifica el arreglo original (`filter` crea uno nuevo), así es fácil de probar.
-- **Commit:**
+- **Commit:** 43932df
 
 ## Módulo 3 · Recorrer arrays y objetos
 
