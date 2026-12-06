@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import type { Heroe } from "../../../packages/dominio/tipos";
+import type { Heroe, Mision } from "../../../packages/dominio/tipos";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
-import { validarCatalogo } from "../../../packages/dominio/esquemas";
+import { validarCatalogo, validarMisiones } from "../../../packages/dominio/esquemas";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
-import { resumirEquipo } from "../../../packages/dominio/resumir";
+import { cubreRoles, resumirEquipo } from "../../../packages/dominio/resumir";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
 const MAX_EQUIPO = 4;
@@ -28,6 +28,9 @@ export function App() {
   const [equipo, setEquipo] = useState<Heroe[]>([]);
   const [aviso, setAviso] = useState("");
   const [texto, setTexto] = useState("");
+  const [misiones, setMisiones] = useState<Mision[]>([]);
+  const [misionId, setMisionId] = useState("");
+  const mision = misiones.find((m) => String(m.id) === misionId);
   const resumen = resumirEquipo(equipo);
   const reclutar = (heroe: Heroe) => {
     if (equipo.some((miembro) => miembro.id === heroe.id)) {
@@ -48,7 +51,7 @@ export function App() {
     const controller = new AbortController();
     setCatalogo({ estado: "cargando" });
     pedirCatalogo(controller.signal)
-      .then(datos => { if (!controller.signal.aborted) setCatalogo(validarCatalogo(datos)); })
+      .then(datos => { if (!controller.signal.aborted) { setCatalogo(validarCatalogo(datos)); setMisiones(validarMisiones(datos)); } })
       .catch(e => { if (!controller.signal.aborted) setCatalogo({ estado: "error", mensaje: e instanceof Error ? e.message : String(e) }); });
     return () => controller.abort();
   }, [intento]);
@@ -65,6 +68,14 @@ export function App() {
           {miembro.nombre} <button onClick={() => quitar(miembro.id)}>Quitar</button>
         </li>)}</ul>}
         <p>Coste: {resumen.coste} créditos · Potencia: {resumen.potencia} · Roles: {resumen.roles.length ? resumen.roles.join(", ") : "ninguno"}</p>
+        <label htmlFor="elegir-mision">Misión</label>
+        <select id="elegir-mision" value={misionId} onChange={(evento) => setMisionId(evento.target.value)}>
+          <option value="">Elige una misión</option>
+          {misiones.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}
+        </select>
+        {mision && <p>Roles requeridos: {cubreRoles(equipo, mision.rolesRequeridos)
+          ? "✔ cubiertos"
+          : "✘ faltan: " + mision.rolesRequeridos.filter((rol) => !equipo.some((heroe) => heroe.rol === rol)).join(", ")}</p>}
         <p role="status">{aviso}</p>
       </section>
       <label htmlFor="buscar-heroe">Buscar héroe</label>

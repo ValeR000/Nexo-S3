@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Heroe } from "./tipos";
+import type { Heroe, Mision } from "./tipos";
 import { esObjeto, type EstadoCarga } from "./estado";
 
 // Mensajes de error de Zod en español.
@@ -24,6 +24,21 @@ export const esquemaHeroe: z.ZodType<Heroe> = z.object({
 });
 
 export const esquemaListaHeroes = z.array(esquemaHeroe);
+
+export const esquemaMision: z.ZodType<Mision> = z.object({
+  id: z.number(),
+  nombre: z.string(),
+  presupuesto: z.number(),
+  objetivo: z.number(),
+  rolesRequeridos: z.array(z.string()),
+});
+
+// Las misiones son opcionales para el laboratorio: si faltan o no son válidas, devuelve [].
+export function validarMisiones(respuesta: unknown): Mision[] {
+  if (!esObjeto(respuesta)) return [];
+  const resultado = z.array(esquemaMision).safeParse(respuesta.misiones);
+  return resultado.success ? resultado.data : [];
+}
 
 function rutaLegible(ruta: PropertyKey[]): string {
   return ruta.reduce<string>((texto, parte) => typeof parte === "number" ? texto + "[" + parte + "]" : texto + "." + String(parte), "heroes");

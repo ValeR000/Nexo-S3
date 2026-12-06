@@ -13,3 +13,7 @@ export function resumirEquipo(equipo: Heroe[]) {
     .filter((rol, indice, todos) => todos.indexOf(rol) === indice);
   return { coste, potencia, roles };
 }
+
+export function cubreRoles(equipo: Heroe[], rolesRequeridos: string[]): boolean {
+  return rolesRequeridos.every((rol) => equipo.some((heroe) => heroe.rol === rol));
+}

@@ -74,6 +74,7 @@ Por eso elegí cierre léxico en vez de `this`: los datos llegan por props y var
 - **Requisito:** Usar `map`, `filter`, `find`, `some`/`every` y `reduce` para el catálogo, los requisitos del equipo y el coste; mostrar las estadísticas sin duplicar marcado.
 - **Archivo y símbolo:**
   - `packages/dominio/resumir.ts` → `resumirEquipo` (`reduce` para coste y potencia, `map` + `filter` para roles sin duplicados)
+  - `packages/dominio/resumir.ts` → `cubreRoles`: `rolesRequeridos.every((rol) => equipo.some((heroe) => heroe.rol === rol))`; en `App.tsx` se usa con la misión elegida en el `<select>` (misiones del catálogo v1) para mostrar "Roles requeridos: ✔ cubiertos / ✘ faltan: …"
   - `labs/vite/src/App.tsx` → `reclutar`: `equipo.some(...)` evita repetir un héroe (máximo 4, agrega con `[...equipo, heroe]` sin mutar); `quitar`: `equipo.find(...)` obtiene el héroe por id para el aviso y `equipo.filter(...)` lo saca del equipo
   - `labs/vite/src/TarjetaHeroe.tsx` → `estadisticas.map(([etiqueta, valor]) => <li>…</li>)` sobre un arreglo de pares `[etiqueta, valor]`
 - **Prueba o captura:** pruebas de la plataforma pasadas (equipo vacío → coste 0 y potencia 0; tres héroes → coste 90 y potencia 211; roles sin duplicados) y captura `docs/capturas/paso05.png`.
@@ -82,6 +83,7 @@ Por eso elegí cierre léxico en vez de `this`: los datos llegan por props y var
 `map` transforma cada elemento en otro: saca el rol de cada héroe y convierte cada par `[etiqueta, valor]` en un `<li>`, así el marcado se escribe una sola vez.
 `filter` descarta lo que no cumple: quita roles repetidos y saca del equipo al héroe que quiero quitar, creando un arreglo nuevo sin mutar el anterior.
 `find` devuelve un solo elemento: el héroe con ese id, para mostrar su nombre en el aviso. `some` responde sí o no: si el héroe ya está en el equipo, no lo agrego.
+`every` responde "¿todos cumplen?" y `some` "¿alguno cumple?": en `cubreRoles`, cada rol requerido debe tener al menos un héroe del equipo con ese rol.
 La potencia se redondea al final porque cada promedio puede tener decimales; si redondeara héroe por héroe, esos errores pequeños se irían sumando y el total cambiaría.
 - **Commit:** b34803d
 
