@@ -85,7 +85,7 @@ Por eso elegí cierre léxico en vez de `this`: los datos llegan por props y var
 `find` devuelve un solo elemento: el héroe con ese id, para mostrar su nombre en el aviso. `some` responde sí o no: si el héroe ya está en el equipo, no lo agrego.
 `every` responde "¿todos cumplen?" y `some` "¿alguno cumple?": en `cubreRoles`, cada rol requerido debe tener al menos un héroe del equipo con ese rol.
 La potencia se redondea al final porque cada promedio puede tener decimales; si redondeara héroe por héroe, esos errores pequeños se irían sumando y el total cambiaría.
-- **Commit:** b34803d
+- **Commit:** 9b6b4d9
 
 ## Módulo 3 · Spread y rest
 
