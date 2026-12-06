@@ -15,14 +15,22 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 - **Explicación:**
 Use npm ci porque instala exactamente las versiones del package-lock.json y falla si no coincide con package.json npm install en modifica el lockfile. En package.json puse engines con Node>22.12 Solo conserva package-lock.json porque si mezclo lockfiles de npm o los otros cada uno puede resolver versiones diferentes y el proyecto deja de ser reproducible. Elegí npm porque viene incluido con Node y no requiere instalar otra herramienta (y fue lo que vimos en clase)
 
-- **Commit:** 744d82f (HEAD -> main, origin/main) Paso 1: npm, engines y docs
+- **Commit:** 744d82f
 
 ## Módulo 4 · Primer proyecto React y Vite
 
-- **Requisito:**
+- **Requisito:** Laboratorio Vite que consume el catálogo de la API v1 y comparte tipos con Next.js; explicar las diferencias de build.
 - **Archivo y símbolo:**
-- **Prueba o captura:**
+  - `labs/vite/src/TarjetaHeroe.tsx` → `TarjetaHeroe`
+  - `labs/vite/src/App.tsx` → `App`
+  - `packages/dominio/tipos.ts` → `Heroe`
+- **Prueba o captura:** salida de `npm run build` (genera `dist/index.html`, `dist/assets/index-*.js` y `dist/assets/index-*.css`) y captura `docs/capturas/paso02.png`.
 - **Explicación:**
+HMR (Hot Module Replacement) cambia en el navegador solo el módulo que edité, sin recargar la página ni perder el estado.
+`npm run dev` levanta el servidor de desarrollo de Vite, que sirve el código como módulos ES sin empaquetar y los transforma a medida que el navegador los pide, por eso arranca rápido.
+`npm run build` crea un bundle estático y minificado en `dist`, listo para subir a cualquier servidor de archivos.
+El build de Next.js es distinto porque, además del código del navegador, compila código de servidor para SSR y React Server Components.
+Los tipos se comparten desde `packages/dominio/tipos.ts`, así Vite y Next usan el mismo `Heroe` y si cambia el contrato los dos proyectos lo notan.
 - **Commit:**
 
 ## Módulo 3 · TypeScript profundizado
