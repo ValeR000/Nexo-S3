@@ -1,9 +1,12 @@
 import { createContext, useContext, type Dispatch } from "react";
-import type { AccionEquipo } from "../../../packages/dominio/equipoReducer";
+import type { Accion } from "../../../packages/dominio/equipoReducer";
+
+// Mismo límite que aplica equipoReducer; aquí se usa para los textos de la interfaz.
+export const MAX_EQUIPO = 4;
 
 type ValorEquipo = {
   ids: number[];
-  despachar: Dispatch<AccionEquipo>;
+  despachar: Dispatch<Accion>;
 };
 
 // El estado vive en App (useReducer); el Context lo comparte con los componentes hijos

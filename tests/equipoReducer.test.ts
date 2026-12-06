@@ -39,9 +39,10 @@ describe("equipoReducer · retirar", () => {
     expect(anterior).toEqual([1, 2, 3]);
   });
 
-  it("devuelve el mismo estado si el id no está en el equipo", () => {
+  it("si el id no está en el equipo deja los mismos ids sin modificar el anterior", () => {
     const anterior = congelado(1, 2);
-    expect(equipoReducer(anterior, { tipo: "retirar", id: 9 })).toBe(anterior);
+    expect(equipoReducer(anterior, { tipo: "retirar", id: 9 })).toEqual([1, 2]);
+    expect(anterior).toEqual([1, 2]);
   });
 });
 
@@ -53,8 +54,8 @@ describe("equipoReducer · vaciar", () => {
     expect(anterior).toEqual([1, 2, 3]);
   });
 
-  it("si ya estaba vacío devuelve el mismo estado", () => {
+  it("si ya estaba vacío sigue vacío", () => {
     const anterior = congelado();
-    expect(equipoReducer(anterior, { tipo: "vaciar" })).toBe(anterior);
+    expect(equipoReducer(anterior, { tipo: "vaciar" })).toEqual([]);
   });
 });

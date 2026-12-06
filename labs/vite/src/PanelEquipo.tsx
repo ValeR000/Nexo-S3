@@ -1,10 +1,9 @@
 import { Suspense, lazy, useState } from "react";
 import type { Heroe, Mision } from "../../../packages/dominio/tipos";
-import { MAX_EQUIPO, equipoReducer } from "../../../packages/dominio/equipoReducer";
 import { cubreRoles, resumirEquipo } from "../../../packages/dominio/resumir";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
-import { useEquipo } from "./EquipoContext";
+import { MAX_EQUIPO, useEquipo } from "./EquipoContext";
 
 // Import dinámico: el briefing va en un chunk aparte y solo se descarga al pulsar "Ver briefing".
 const BriefingMision = lazy(() => import("./BriefingMision"));
@@ -12,20 +11,22 @@ const BriefingMision = lazy(() => import("./BriefingMision"));
 type Props = {
   heroes: Heroe[];
   misiones: Mision[];
+  misionId: number | null;
+  elegirMision: (mision: number | null) => void;
   aviso: string;
   avisar: (texto: string) => void;
 };
 
-// Panel «Mi equipo»: lee los IDs del equipo desde EquipoContext y busca cada héroe en el catálogo.
-export function PanelEquipo({ heroes, misiones, aviso, avisar }: Props) {
+// Panel «Mi equipo»: lee los IDs del equipo desde EquipoContext y busca cada héroe en el catálogo
+// (no guarda copia de los héroes). La misión elegida llega de la URL a través de Catalogo.
+export function PanelEquipo({ heroes, misiones, misionId, elegirMision, aviso, avisar }: Props) {
   const { ids, despachar } = useEquipo();
-  const [misionId, setMisionId] = useState("");
   const [verBriefing, setVerBriefing] = useState(false);
   const equipo = ids.flatMap((id) => {
     const heroe = heroes.find((h) => h.id === id);
     return heroe ? [heroe] : [];
   });
-  const mision = misiones.find((m) => String(m.id) === misionId);
+  const mision = misiones.find((m) => m.id === misionId);
   const { nombre: nombreMision, presupuesto } = etiquetaMision(mision);
   const resumen = resumirEquipo(equipo);
   const creditos = sumarCreditos(...equipo.map((h) => h.coste));
@@ -34,7 +35,7 @@ export function PanelEquipo({ heroes, misiones, aviso, avisar }: Props) {
     avisar("Quitaste a " + heroe.nombre);
   };
   const vaciar = () => {
-    if (equipoReducer(ids, { tipo: "vaciar" }) === ids) return;
+    if (ids.length === 0) return;
     despachar({ tipo: "vaciar" });
     avisar("Vaciaste el equipo");
   };
@@ -49,7 +50,7 @@ export function PanelEquipo({ heroes, misiones, aviso, avisar }: Props) {
     <p>Créditos del equipo: {creditos} ·Potencia: {resumen.potencia} · Roles: {resumen.roles.length ? resumen.roles.join(", ") : "ninguno"}</p>
     <p><small>La potencia se calcula al instante con resumirEquipo (síncrono): no espera a la red.</small></p>
     <label htmlFor="elegir-mision">Misión</label>
-    <select id="elegir-mision" value={misionId} onChange={(evento) => setMisionId(evento.target.value)}>
+    <select id="elegir-mision" value={misionId ?? ""} onChange={(evento) => elegirMision(evento.target.value ? Number(evento.target.value) : null)}>
       <option value="">Elige una misión</option>
       {misiones.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}
     </select>

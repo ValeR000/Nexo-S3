@@ -1,14 +1,37 @@
-import { useReducer, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { equipoReducer } from "../../../packages/dominio/equipoReducer";
+import { CLAVE_EQUIPO, leerEquipoGuardado, serializarEquipo } from "../../../packages/dominio/equipoGuardado";
 import { EquipoContext } from "./EquipoContext";
 import { Catalogo } from "./Catalogo";
 
 const API_URL =import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
 
+// localStorage puede lanzar (almacenamiento bloqueado o lleno): en ese caso el equipo funciona sin persistir.
+function leerAlmacen(): string | null {
+  try {
+    return window.localStorage.getItem(CLAVE_EQUIPO);
+  } catch {
+    return null;
+  }
+}
+
+function guardarAlmacen(ids: number[]) {
+  const texto = serializarEquipo(ids);
+  try {
+    if (texto === null) window.localStorage.removeItem(CLAVE_EQUIPO);
+    else window.localStorage.setItem(CLAVE_EQUIPO, texto);
+  } catch {
+    // Sin almacenamiento disponible: el equipo sigue en memoria.
+  }
+}
+
 export function App() {
-  // El equipo vive aquí, por encima del catálogo: sobrevive cuando el catálogo se oculta.
-  const [ids, despachar] = useReducer(equipoReducer, []);
+  // Estado local: el equipo vive aquí, por encima del catálogo, y sobrevive cuando el catálogo se oculta.
+  // El tercer argumento lee localStorage una sola vez al montar, validado (si no es válido, empieza vacío).
+  const [ids, despachar] = useReducer(equipoReducer, null, () => leerEquipoGuardado(leerAlmacen()));
   const [verCatalogo, setVerCatalogo] = useState(true);
+  // Cada cambio del equipo se guarda; con el equipo vacío («Vaciar equipo») se borra la clave.
+  useEffect(() => guardarAlmacen(ids), [ids]);
   return <EquipoContext.Provider value={{ ids, despachar }}>
     <main>
       <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
