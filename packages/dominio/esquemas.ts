@@ -34,14 +34,24 @@ export const esquemaMision: z.ZodType<Mision> = z.object({
 });
 
 // Las misiones son opcionales para el laboratorio: si faltan o no son válidas, devuelve [].
+// Acepta la respuesta de /catalogo (campo misiones) o una página de /misiones (campo results).
 export function validarMisiones(respuesta: unknown): Mision[] {
   if (!esObjeto(respuesta)) return [];
-  const resultado = z.array(esquemaMision).safeParse(respuesta.misiones);
+  const lista = "results" in respuesta ? respuesta.results : respuesta.misiones;
+  const resultado = z.array(esquemaMision).safeParse(lista);
   return resultado.success ? resultado.data : [];
 }
 
-function rutaLegible(ruta: PropertyKey[]): string {
-  return ruta.reduce<string>((texto, parte) => typeof parte === "number" ? texto + "[" + parte + "]" : texto + "." + String(parte), "heroes");
+// Forma de una página de la API v1: { count, next, previous, results }.
+export const esquemaPaginaHeroes = z.object({
+  count: z.number(),
+  next: z.string().nullable(),
+  previous: z.string().nullable(),
+  results: esquemaListaHeroes,
+});
+
+export function rutaLegible(ruta: PropertyKey[], inicio = "heroes"): string {
+  return ruta.reduce<string>((texto, parte) => typeof parte === "number" ? texto + "[" + parte + "]" : texto + "." + String(parte), inicio);
 }
 
 // Recibe la respuesta cruda de /catalogo y devuelve un EstadoCarga ya validado.

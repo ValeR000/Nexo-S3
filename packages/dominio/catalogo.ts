@@ -1,0 +1,61 @@
+import type { Heroe, Mision } from "./tipos";
+import { cargarJSON } from "./cargar";
+import { esObjeto } from "./estado";
+import { esquemaPaginaHeroes, rutaLegible, validarMisiones } from "./esquemas";
+
+export const PAGINAS_HEROES = [1, 2, 3];
+
+// Error propio para distinguir "la API respondió, pero con datos que no cumplen el esquema".
+export class ErrorValidacion extends Error {
+  constructor(mensaje: string) {
+    super(mensaje);
+    this.name = "ErrorValidacion";
+  }
+}
+
+export function validarPaginaHeroes(datos: unknown, pagina: number): Heroe[] {
+  const resultado = esquemaPaginaHeroes.safeParse(datos);
+  if (!resultado.success) {
+    const problema = resultado.error.issues[0];
+    const campo = rutaLegible(problema.path, "").replace(/^\./, "");
+    throw new ErrorValidacion("página " + pagina + ": el campo " + campo + " no es válido (" + problema.message + ")");
+  }
+  return resultado.data.results;
+}
+
+// Pide las tres páginas a la vez (Promise.all), valida cada una con Zod y une sus results.
+export async function cargarHeroes(base: string, signal?: AbortSignal): Promise<Heroe[]> {
+  const paginas = await Promise.all(
+    PAGINAS_HEROES.map((pagina) => cargarJSON<unknown>(base + "/heroes?pagina=" + pagina, signal)),
+  );
+  return paginas.flatMap((datos, indice) => validarPaginaHeroes(datos, PAGINAS_HEROES[indice]));
+}
+
+export async function cargarMisiones(base: string, signal?: AbortSignal): Promise<Mision[]> {
+  return validarMisiones(await cargarJSON<unknown>(base + "/misiones", signal));
+}
+
+export type FalloCarga =
+  | { tipo: "cancelado" }
+  | { tipo: "red" | "http" | "validacion" | "desconocido"; mensaje: string };
+
+// Traduce cualquier error de la carga a un tipo y un mensaje para la interfaz.
+export function clasificarFallo(error: unknown): FalloCarga {
+  if (esObjeto(error) && error.name === "AbortError") return { tipo: "cancelado" };
+  if (error instanceof ErrorValidacion) {
+    return { tipo: "validacion", mensaje: "La API respondió con datos inválidos: " + error.message };
+  }
+  if (error instanceof Error) {
+    const http = /^Error (\d{3}) al cargar/.exec(error.message);
+    if (http) {
+      const detalle = http[1] === "404" ? " (recurso o página inexistente)" : "";
+      return { tipo: "http", mensaje: "La API respondió con error HTTP " + http[1] + detalle };
+    }
+    // fetch rechaza con TypeError cuando no hay red o el servidor no responde.
+    if (error instanceof TypeError) {
+      return { tipo: "red", mensaje: "Error de red: no se pudo conectar con la API. Revisa tu conexión." };
+    }
+    return { tipo: "desconocido", mensaje: error.message };
+  }
+  return { tipo: "desconocido", mensaje: String(error) };
+}
