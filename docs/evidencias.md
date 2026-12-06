@@ -138,7 +138,7 @@ El destructuring saca varias propiedades de un objeto en una línea (y permite r
   - `npm test` → `Test Files 6 passed (6)`, `Tests 26 passed (26)`.
   - Contra la API real: `cargarHeroes` devuelve 18 héroes sin repetir y `cargarMisiones` 6 misiones; `/heroes?pagina=4` responde 404 y se clasifica como HTTP; abortar la carga se clasifica como cancelado.
   - `npm run build`: `lento`, el fixture y el retardo de 2 s no aparecen en el bundle de producción.
-  - Pruebas de la plataforma pasadas (JSON con 200, rechazo con 404, envío de la señal a `fetch`) y captura `docs/capturas/paso08.png` (pestaña Network con las peticiones canceladas usando `?lento=1`).
+  - Pruebas de la plataforma pasadas (JSON con 200, rechazo con 404, envío de la señal a `fetch`) y captura `docs/capturas/paso08.png` (pestaña Network con las peticiones canceladas usando `?lento=1` y limitación 3G).
 - **Explicación:**
 Una función síncrona como `resumirEquipo` termina antes de pasar a la línea siguiente; una asíncrona como `cargarJSON` devuelve una promesa y `await` espera su resultado sin bloquear la interfaz.
 `Promise.all` lanza varias promesas a la vez y espera a que todas terminen; si una falla, falla el conjunto.
