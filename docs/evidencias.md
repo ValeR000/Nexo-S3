@@ -105,11 +105,19 @@ React detecta cambios de estado por referencia: con un array nuevo vuelve a rend
 
 ## Módulo 3 · JavaScript moderno
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
-- **Explicación:**
-- **Commit:**
+- **Requisito:** Usar JavaScript moderno con propósito real: encadenamiento opcional (`?.`), fusión de nulos (`??`), destructuring y módulos ES con un import dinámico verificable.
+- **Dónde:**
+  - `packages/dominio/etiqueta.ts` → `etiquetaMision(mision?)`: `mision?.nombre ?? "Sin misión"` y `mision?.presupuesto ?? 100`
+  - `labs/vite/src/App.tsx` → `const { nombre: nombreMision, presupuesto } = etiquetaMision(mision)` y `const BriefingMision = lazy(() => import("./BriefingMision"))` con `<Suspense>`
+  - `labs/vite/src/BriefingMision.tsx` → `BriefingMision` (destructuring de la misión y `cubreRoles` para saber si el equipo cubre sus roles)
+  - En la interfaz: en el panel «Mi equipo», bajo el selector de misión, la línea «Misión: … · Presupuesto: … créditos» («Sin misión · 100» si no hay ninguna elegida) y el botón «Ver briefing», que muestra presupuesto, objetivo, roles requeridos y si el equipo los cubre.
+- **Cómo se comprueba:**
+  - `tests/etiqueta.test.ts` → sin misión → «Sin misión» / 100; conserva presupuesto 0; conserva nombre vacío; con `null` usa los valores por defecto y muestra que `??` y `||` solo se separan con 0 (`0 ?? 100` → 0, `0 || 100` → 100).
+  - `npm test` → `Test Files 5 passed (5)`, `Tests 19 passed (19)`.
+  - `npm run build` genera un chunk aparte: `dist/assets/BriefingMision-BRICWn24.js` (0.68 kB, gzip 0.39 kB), junto al principal `index-CARM5Dd5.js` (234.61 kB). `dist/index.html` no lo carga; el bundle principal solo lo pide con ``import(`./BriefingMision-BRICWn24.js`)``.
+  - Pruebas de la plataforma pasadas (sin misión, presupuesto 0, nombre vacío) y captura `docs/capturas/paso07.png`.
+- **Decisión propia:** Usé `??` y no `||` porque `||` reemplaza cualquier valor falso: una misión con presupuesto 0 mostraría 100 créditos y un nombre vacío se volvería «Sin misión». `??` solo usa el valor por defecto con `null` o `undefined`. El briefing se carga con import dinámico porque solo hace falta cuando el usuario lo pide: queda fuera del bundle inicial y su código se descarga al pulsar «Ver briefing».
+- **Commit:** a3d9e7c
 
 ## Módulo 3 · Funciones síncronas y asíncronas
 
