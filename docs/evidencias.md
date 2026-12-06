@@ -116,16 +116,35 @@ React detecta cambios de estado por referencia: con un array nuevo vuelve a rend
   - `npm test` → `Test Files 5 passed (5)`, `Tests 19 passed (19)`.
   - `npm run build` genera un chunk aparte: `dist/assets/BriefingMision-BRICWn24.js` (0.68 kB, gzip 0.39 kB), junto al principal `index-CARM5Dd5.js` (234.61 kB). `dist/index.html` no lo carga; el bundle principal solo lo pide con ``import(`./BriefingMision-BRICWn24.js`)``.
   - Pruebas de la plataforma pasadas (sin misión, presupuesto 0, nombre vacío) y captura `docs/capturas/paso07.png`.
+- **Explicación:**
+`?.` lee una propiedad solo si el objeto existe y si no devuelve `undefined`; `??` da un valor por defecto solo cuando el valor es `null` o `undefined`.
+El destructuring saca varias propiedades de un objeto en una línea (y permite renombrarlas, como `nombre: nombreMision`).
+`import()` es la versión dinámica de los módulos ES: carga un módulo cuando se necesita y Vite lo separa en su propio archivo.
 - **Decisión propia:** Usé `??` y no `||` porque `||` reemplaza cualquier valor falso: una misión con presupuesto 0 mostraría 100 créditos y un nombre vacío se volvería «Sin misión». `??` solo usa el valor por defecto con `null` o `undefined`. El briefing se carga con import dinámico porque solo hace falta cuando el usuario lo pide: queda fuera del bundle inicial y su código se descarga al pulsar «Ver briefing».
 - **Commit:** a3d9e7c
 
 ## Módulo 3 · Funciones síncronas y asíncronas
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Distinguir trabajo síncrono y asíncrono: cargar datos con `async`/`await`, varias peticiones en paralelo con `Promise.all`, cancelación con `AbortController` y manejo de errores diferenciado (red, HTTP, validación).
+- **Dónde:**
+  - `packages/dominio/cargar.ts` → `cargarJSON<T>(url, signal?)` (`async`/`await`, rechaza si la respuesta no es `ok`)
+  - `packages/dominio/catalogo.ts` → `cargarHeroes` (`Promise.all` de `/heroes?pagina=1`, `2` y `3`, valida cada página y une sus `results`), `cargarMisiones` (`/misiones`), `validarPaginaHeroes`, `ErrorValidacion` y `clasificarFallo` (cancelado / red / HTTP / validación)
+  - `packages/dominio/esquemas.ts` → `esquemaPaginaHeroes` (`count`, `next`, `previous`, `results`)
+  - `labs/vite/src/App.tsx` → `useEffect` con `new AbortController()` y `return () => controller.abort()`; `cancelarCarga`; estado `"cancelado"` (tipo `EstadoCatalogo`); `?lento=1` con `esperar(2000, signal)` solo con `import.meta.env.DEV`
+  - `packages/dominio/resumir.ts` → `resumirEquipo` es la parte síncrona: la potencia se calcula al instante, sin esperar red
+  - En la interfaz: mientras carga, «Buscando héroes…» con el botón «Cancelar carga»; al cancelar, «Carga cancelada» con «Reintentar» (sin estilo de error); los errores se muestran en rojo con un mensaje distinto para red, HTTP 404 y datos inválidos; en el panel «Mi equipo» la nota «La potencia se calcula al instante con resumirEquipo (síncrono): no espera a la red».
+- **Cómo se comprueba:**
+  - `tests/cargar.test.ts` con `fetch` simulado (`vi.stubGlobal`): JSON con 200, rechazo con 404, `fetch` recibe el `signal`, una petición abortada rechaza con `AbortError`; además `cargarHeroes` une las tres páginas, rechaza con `ErrorValidacion` si una página no cumple el esquema, y `clasificarFallo` distingue cancelado, red, HTTP y validación.
+  - `npm test` → `Test Files 6 passed (6)`, `Tests 26 passed (26)`.
+  - Contra la API real: `cargarHeroes` devuelve 18 héroes sin repetir y `cargarMisiones` 6 misiones; `/heroes?pagina=4` responde 404 y se clasifica como HTTP; abortar la carga se clasifica como cancelado.
+  - `npm run build`: `lento`, el fixture y el retardo de 2 s no aparecen en el bundle de producción.
+  - Pruebas de la plataforma pasadas (JSON con 200, rechazo con 404, envío de la señal a `fetch`) y captura `docs/capturas/paso08.png` (pestaña Network con las peticiones canceladas usando `?lento=1`).
 - **Explicación:**
-- **Commit:**
+Una función síncrona como `resumirEquipo` termina antes de pasar a la línea siguiente; una asíncrona como `cargarJSON` devuelve una promesa y `await` espera su resultado sin bloquear la interfaz.
+`Promise.all` lanza varias promesas a la vez y espera a que todas terminen; si una falla, falla el conjunto.
+`AbortController` crea una señal que se pasa a `fetch`; al llamar `abort()` la petición se corta y la promesa rechaza con `AbortError`.
+- **Decisión propia:** Pido las tres páginas con `Promise.all` porque no dependen entre sí: en paralelo tardan lo que la más lenta y no la suma de las tres; si una falla, no muestro un catálogo incompleto. La cancelación no se trata como error porque la decidió el usuario y no indica ningún fallo: muestro «Carga cancelada» con «Reintentar», sin rojo. Valido cada página por separado con Zod porque cada respuesta llega por su cuenta y puede fallar sola; así el mensaje dice qué página y qué campo falló (por ejemplo «página 2: el campo results[0].coste…»).
+- **Commit:** 2b9f4bc
 
 ## Módulo 4 · Hooks desde cero
 
