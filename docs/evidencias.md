@@ -83,7 +83,7 @@ Por eso elegí cierre léxico en vez de `this`: los datos llegan por props y var
 `filter` descarta lo que no cumple: quita roles repetidos y saca del equipo al héroe que quiero quitar, creando un arreglo nuevo sin mutar el anterior.
 `find` devuelve un solo elemento: el héroe con ese id, para mostrar su nombre en el aviso. `some` responde sí o no: si el héroe ya está en el equipo, no lo agrego.
 La potencia se redondea al final porque cada promedio puede tener decimales; si redondeara héroe por héroe, esos errores pequeños se irían sumando y el total cambiaría.
-- **Commit:**
+- **Commit:** b34803d
 
 ## Módulo 3 · Spread y rest
 
