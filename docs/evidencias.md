@@ -2,6 +2,8 @@
 
 Cada tema necesita implementación y prueba. Este archivo no es una calificación.
 
+> **Nota:** Pasos 1–6 se integraron directamente en main; ver [docs/incidencias.md](incidencias.md) (INC-01). Desde el paso 7 cada paso tiene rama y PR.
+
 ## Módulo 3 · Gestores de paquetes
 
 - **Requisito:** Un solo gestor de paquetes (npm) con instalación reproducible; en el repo solo existe `package-lock.json` y se exige Node 22.12+.

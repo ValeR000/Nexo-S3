@@ -38,6 +38,10 @@ nexo-taller/
 
 No crees apps/web ni labs/signals con plantillas antes de ejecutar sus generadores. Después copia los archivos del paso. Los ZIP de avance incluyen un archivo actual y ejercicios aprobados; no sustituyen el repositorio local ni respaldan modificaciones hechas en VS Code.
 
+## Historial y flujo de trabajo
+
+Pasos 1–6 se integraron directamente en main; ver [docs/incidencias.md](docs/incidencias.md) (INC-01). Desde el paso 7 cada paso tiene rama y PR.
+
 ## Recursos
 
 Catálogo y arte original: https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1/catalogo
