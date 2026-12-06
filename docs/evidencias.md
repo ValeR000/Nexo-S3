@@ -71,10 +71,18 @@ Por eso elegí cierre léxico en vez de `this`: los datos llegan por props y var
 
 ## Módulo 3 · Recorrer arrays y objetos
 
-- **Requisito:**
+- **Requisito:** Usar `map`, `filter`, `find`, `some`/`every` y `reduce` para el catálogo, los requisitos del equipo y el coste; mostrar las estadísticas sin duplicar marcado.
 - **Archivo y símbolo:**
-- **Prueba o captura:**
+  - `packages/dominio/resumir.ts` → `resumirEquipo` (`reduce` para coste y potencia, `map` + `filter` para roles sin duplicados)
+  - `labs/vite/src/App.tsx` → `reclutar`: `equipo.some(...)` evita repetir un héroe (máximo 4, agrega con `[...equipo, heroe]` sin mutar); `quitar`: `equipo.find(...)` obtiene el héroe por id para el aviso y `equipo.filter(...)` lo saca del equipo
+  - `labs/vite/src/TarjetaHeroe.tsx` → `estadisticas.map(([etiqueta, valor]) => <li>…</li>)` sobre un arreglo de pares `[etiqueta, valor]`
+- **Prueba o captura:** pruebas de la plataforma pasadas (equipo vacío → coste 0 y potencia 0; tres héroes → coste 90 y potencia 211; roles sin duplicados) y captura `docs/capturas/paso05.png`.
 - **Explicación:**
+`reduce` acumula: recorre el equipo y va sumando en un solo valor, por eso lo uso para el coste total y la potencia.
+`map` transforma cada elemento en otro: saca el rol de cada héroe y convierte cada par `[etiqueta, valor]` en un `<li>`, así el marcado se escribe una sola vez.
+`filter` descarta lo que no cumple: quita roles repetidos y saca del equipo al héroe que quiero quitar, creando un arreglo nuevo sin mutar el anterior.
+`find` devuelve un solo elemento: el héroe con ese id, para mostrar su nombre en el aviso. `some` responde sí o no: si el héroe ya está en el equipo, no lo agrego.
+La potencia se redondea al final porque cada promedio puede tener decimales; si redondeara héroe por héroe, esos errores pequeños se irían sumando y el total cambiaría.
 - **Commit:**
 
 ## Módulo 3 · Spread y rest
