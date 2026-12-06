@@ -148,11 +148,27 @@ Una función síncrona como `resumirEquipo` termina antes de pasar a la línea s
 
 ## Módulo 4 · Hooks desde cero
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Crear un hook propio (`useCatalogo`) que encapsule la carga con `useEffect`, sus estados (cargando, error, cancelado, listo), el reintento y la cancelación con `AbortController` al desmontar; manejar el equipo con `useReducer` y compartirlo con un Context.
+- **Dónde:**
+  - `labs/vite/src/useCatalogo.ts` → `useCatalogo(url)` devuelve `{ catalogo, misiones, cancelar, reintentar }`; `useEffect` con dependencias `[url, intento]` y limpieza `return () => controller.abort()`; `reintentar` suma 1 a `intento`; `cargarDatos` lanza las peticiones primero y, con `?lento=1`, espera 2 s con `esperar(2000, signal)` bajo el mismo `AbortController`; usa `cargarHeroes` (`Promise.all` + Zod) y `cargarMisiones`, sin `cargarJSON` con tipo sin validar
+  - `labs/vite/src/Catalogo.tsx` → `Catalogo` usa `useCatalogo` (la carga ya no está en `App`)
+  - `packages/dominio/equipoReducer.ts` → `equipoReducer(ids, accion)` con `AccionEquipo` (`añadir`, `retirar`, `vaciar`) y `MAX_EQUIPO`; mismo nombre y API que importa `plantillas/web/context/equipo.tsx`
+  - `labs/vite/src/App.tsx` → `useReducer(equipoReducer, [])`, `EquipoContext.Provider` y el botón que monta o desmonta `<Catalogo>`
+  - `labs/vite/src/EquipoContext.tsx` → `EquipoContext` y `useEquipo()`; `labs/vite/src/PanelEquipo.tsx` → `PanelEquipo` lee `ids` y `despachar` del Context y busca cada héroe en el catálogo con `find`
+  - En la interfaz: botón «Ocultar catálogo / Mostrar catálogo» arriba; con el catálogo oculto se lee «Catálogo oculto · tu equipo conserva N héroes»; «Buscando héroes…» con «Cancelar carga»; «Carga cancelada» y los errores con «Reintentar»; panel «Mi equipo» con «Quitar» y «Vaciar equipo».
+- **Cómo se comprueba:**
+  - `tests/equipoReducer.test.ts`: `añadir` no duplica ni pasa de 4, `retirar` y `vaciar` funcionan, el estado anterior (congelado con `Object.freeze`) no se muta y, si nada cambia, se devuelve el mismo array.
+  - `npm test` → `Test Files 7 passed (7)`, `Tests 33 passed (33)`; `npm run typecheck` sin errores; `npm run build` correcto y sin `lento` ni el fixture en el bundle.
+  - A mano en `npm run dev`: con `?fixture=invalido` aparece el error de validación y «Reintentar» vuelve a pedir sin recargar la página; reclutar, ocultar y volver a mostrar el catálogo conserva el equipo.
+  - Captura `docs/capturas/paso09.png`: pestaña Network con `?lento=1` y la red limitada; al pulsar «Ocultar catálogo» durante la carga, `heroes?pagina=1`, `2`, `3` y `misiones` quedan en «(canceled)».
 - **Explicación:**
-- **Commit:**
+Un hook propio es una función que usa otros hooks; así la lógica de carga se saca del componente y se puede reutilizar.
+`useEffect` corre después de pintar y su función de limpieza corre antes de repetir el efecto o al desmontar el componente; ahí se llama `abort()`.
+Para reintentar, cambio un contador que está en las dependencias: React limpia la carga anterior y lanza otra.
+`useReducer` junta todas las formas de cambiar el equipo en una función pura (`equipoReducer`) que se puede probar sin React.
+El Context deja que `PanelEquipo` lea el equipo sin recibirlo por props.
+- **Decisión propia:** El equipo vive en `App`, por encima del catálogo, porque al ocultar el catálogo su estado se pierde: si el equipo estuviera dentro se vaciaría. Guardo solo los IDs, como pide la plantilla de Next, y el panel busca los héroes en el catálogo. Con `?lento=1` lanzo las peticiones antes de la espera de 2 s y no después, porque si la espera va primero, al ocultar no hay nada en Network que cancelar. No agregué `useMemo` ni `useCallback`: no medí nada que lo justifique (18 héroes, el filtro y `resumirEquipo` son instantáneos), y memorizar sin medir solo agrega código.
+- **Commit:** 5193300
 
 ## Módulo 5 · Gestión de estado global
 

@@ -1,0 +1,41 @@
+import { useState } from "react";
+import type { Heroe } from "../../../packages/dominio/tipos";
+import { MAX_EQUIPO, equipoReducer } from "../../../packages/dominio/equipoReducer";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { useCatalogo } from "./useCatalogo";
+import { useEquipo } from "./EquipoContext";
+import { PanelEquipo } from "./PanelEquipo";
+import { TarjetaHeroe } from "./TarjetaHeroe";
+
+// Catálogo de héroes. La carga vive en useCatalogo: si este componente se desmonta
+// (botón «Ocultar catálogo»), la limpieza del efecto aborta las peticiones en curso.
+export function Catalogo({ url }: { url: string }) {
+  const { catalogo, misiones, cancelar, reintentar } = useCatalogo(url);
+  const { ids, despachar } = useEquipo();
+  const [texto, setTexto] = useState("");
+  const [aviso, setAviso] = useState("");
+  const manejarReclutar = (heroe: Heroe) => {
+    // El reducer es una función pura: lo llamo antes de despachar para saber qué mensaje mostrar.
+    if (equipoReducer(ids, { tipo: "añadir", id: heroe.id }) !== ids) {
+      despachar({ tipo: "añadir", id: heroe.id });
+      setAviso("Reclutaste a " + heroe.nombre);
+    } else if (ids.includes(heroe.id)) {
+      setAviso(heroe.nombre + " ya está en tu equipo");
+    } else {
+      setAviso("Tu equipo ya tiene " + MAX_EQUIPO + " héroes");
+    }
+  };
+  if (catalogo.estado === "cargando") return <div><p role="status">Buscando héroes…</p><button onClick={cancelar}>Cancelar carga</button></div>;
+  if (catalogo.estado === "cancelado") return <div><p role="status">Carga cancelada</p><button onClick={reintentar}>Reintentar</button></div>;
+  if (catalogo.estado === "error") return <div role="alert" className="error"><p>{catalogo.mensaje}</p><button onClick={reintentar}>Reintentar</button></div>;
+  const visibles = filtrarHeroes(catalogo.datos, texto);
+  return <>
+    <h2>{catalogo.datos.length} héroes disponibles</h2>
+    <PanelEquipo heroes={catalogo.datos} misiones={misiones} aviso={aviso} avisar={setAviso} />
+    <label htmlFor="buscar-heroe">Buscar héroe</label>
+    <input id="buscar-heroe" type="search" value={texto} onChange={(evento) => setTexto(evento.target.value)} />
+    {visibles.length === 0
+      ? <p role="status">Ningún héroe coincide con «{texto}»</p>
+      : <div className="catalogo">{visibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={manejarReclutar} />)}</div>}
+  </>;
+}
