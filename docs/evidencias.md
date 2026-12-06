@@ -102,7 +102,7 @@ Rest (`...` en los parámetros) agrupa: `sumarCreditos(...costes: number[])` rec
 React compara el estado anterior con el nuevo por referencia; si devuelvo un array nuevo, nota el cambio y vuelve a renderizar.
 Con `push` modificaría el mismo array: la referencia no cambia, React puede no enterarse y además se altera un estado que debería ser de solo lectura.
 En la prueba, `Object.freeze` congela el equipo de entrada; si `reclutar` intenta mutarlo, lanza un error y la prueba falla, así se detecta la mutación accidental.
-- **Commit:**
+- **Commit:** 5ea7e54
 
 ## Módulo 3 · JavaScript moderno
 
