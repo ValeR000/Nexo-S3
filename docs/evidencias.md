@@ -42,7 +42,7 @@ Los tipos se comparten desde `packages/dominio/tipos.ts`, así Vite y Next usan 
   - `labs/vite/src/App.tsx` → `App`
   - `labs/vite/src/fixtures/catalogo-invalido.json` → fixture con `"coste": "120"` (texto en vez de número)
   - Prueba en la interfaz: `http://localhost:5173/?fixture=invalido` (solo con `npm run dev`).
-  - `tests/catalogo.test.ts` → valida el fixture con `validarCatalogo` y espera el error en `heroes[1].coste` (agregada en el paso 6, al instalar Vitest).
+  - `tests/catalogo.test.ts` → valida el fixture con `validarCatalogo` y espera el error en `heroes[1].coste` (agregada en el commit 5ea7e54).
 - **Prueba o captura:** `npm run typecheck` sin errores; `npm test` pasa `tests/catalogo.test.ts`; con `?fixture=invalido` la interfaz muestra "Catálogo inválido: el campo heroes[1].coste no es válido (Entrada inválida: se esperaba número, recibido texto)" y el botón Reintentar; captura `docs/capturas/paso03.png`.
 - **Explicación:**
 La unión discriminada `EstadoCarga` solo deja leer `datos` cuando `estado` es `"listo"` (y `mensaje` cuando es `"error"`), así que TypeScript me obliga a revisar el estado antes de usar los datos.
