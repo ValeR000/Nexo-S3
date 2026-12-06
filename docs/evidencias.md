@@ -172,11 +172,29 @@ El Context deja que `PanelEquipo` lea el equipo sin recibirlo por props.
 
 ## Módulo 5 · Gestión de estado global
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Separar los tres tipos de estado: remoto (catálogo y misiones de la API), local (equipo con Context + `useReducer`, guardado en `localStorage` con lectura validada) y de URL (búsqueda y misión en `?q=` y `?mision=`), sin duplicar ningún dato.
+- **Dónde:**
+  - Remoto: `labs/vite/src/useCatalogo.ts` → `useCatalogo(url)` (solo lectura de la API v1).
+  - Local: `packages/dominio/equipoReducer.ts` → `equipoReducer` y `Accion` (código que pasó las pruebas de la plataforma); `labs/vite/src/App.tsx` → `useReducer(equipoReducer, null, () => leerEquipoGuardado(leerAlmacen()))`, `useEffect(() => guardarAlmacen(ids), [ids])` y `EquipoContext.Provider`; `labs/vite/src/EquipoContext.tsx` → `useEquipo()`.
+  - Validación de lo guardado: `packages/dominio/equipoGuardado.ts` → `CLAVE_EQUIPO`, `leerEquipoGuardado(texto)` (Zod: hasta 4 enteros positivos sin repetir; si no, `[]`) y `serializarEquipo(ids)` (`null` = borrar la clave).
+  - URL: `packages/dominio/filtrosUrl.ts` → `leerFiltros(search)` y `escribirFiltros(filtros, searchActual)` con `URLSearchParams`; `labs/vite/src/useFiltrosUrl.ts` → `useFiltrosUrl()` con `history.replaceState`.
+  - Sin duplicados: `labs/vite/src/PanelEquipo.tsx` → `PanelEquipo` saca los héroes de los `ids` del reducer y del catálogo remoto con `find`; no guarda copia.
+  - En la interfaz: al escribir en «Buscar héroe» o elegir una «Misión», la barra de direcciones cambia a `?q=…&mision=…`; al recargar, el filtro, la misión y el panel «Mi equipo» siguen iguales; «Vaciar equipo» borra el equipo guardado.
+- **Cómo se comprueba:**
+  - `tests/equipoGuardado.test.ts`: acepta `[3,1,7]` y rechaza (empieza vacío) `null`, texto que no es JSON, objetos, textos, `null` dentro de la lista, decimales, negativos, cero, más de 4 ids y repetidos; `serializarEquipo([])` es `null`; lo que se guarda se vuelve a leer igual.
+  - `tests/filtrosUrl.test.ts`: `leerFiltros("?q=bruma&mision=2")`, espacios y acentos, misión no válida → `null`; `escribirFiltros` quita filtros vacíos, conserva `?lento=1` y lo escrito se vuelve a leer igual.
+  - `tests/equipoReducer.test.ts` (agregada en el commit 5193300, adaptada al reducer de la plataforma): añadir sin duplicar ni pasar de 4, retirar, vaciar, sin mutar el estado anterior.
+  - `npm test` → `Test Files 9 passed (9)`, `Tests 50 passed (50)`; `npm run typecheck` sin errores; `npm run build` correcto.
+  - Pruebas de la plataforma del reducer pasadas: añade y retira IDs sin mutar, rechaza duplicados y quinto ID, vacía el equipo.
+  - Captura `docs/capturas/paso10.png`: la app después de recargar, con el equipo conservado y la URL con `?q=volt&mision=1` visible.
 - **Explicación:**
-- **Commit:**
+El estado remoto viene de la API y solo se lee: la fuente de verdad es el servidor.
+El estado local es del usuario en este navegador: el equipo vive en un reducer, se comparte por Context y se copia en `localStorage` para sobrevivir a la recarga.
+El estado de URL es lo que debe poder compartirse con un enlace: búsqueda y misión.
+`history.replaceState` cambia la URL sin recargar y sin llenar el historial con cada tecla.
+Lo guardado en `localStorage` se trata como dato externo: entra como `unknown` y se valida con Zod.
+- **Decisión propia:** Cada dato vive en un solo sitio según quién lo controla. El catálogo y las misiones son de la API: guardarlos aparte arriesga mostrar datos viejos, así que se piden de nuevo. El equipo es una elección personal y no tiene que ver con un enlace: va en `localStorage`. La búsqueda y la misión sí describen lo que se está mirando y tiene sentido compartirlas, por eso van en la URL. El equipo se guarda como ids y no como héroes completos porque los datos de cada héroe (coste, estadísticas) son de la API y pueden cambiar; con ids el panel siempre muestra los datos actuales del catálogo, lo guardado ocupa poco y es fácil de validar. Uso `replaceState` y no `pushState` para que «Atrás» no recorra cada letra escrita. Al adoptar el reducer de la plataforma, `retirar` y `vaciar` ya no devuelven el mismo array si nada cambia; ajusté dos pruebas y el botón «Vaciar equipo», que ahora mira `ids.length`.
+- **Commit:** c27e9c2
 
 ## Módulo 5 · Formatos de intercambio
 
