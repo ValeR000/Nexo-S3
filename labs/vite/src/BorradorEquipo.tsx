@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { CLAVE_BORRADOR, leerBorradorGuardado, validarBorrador, type Borrador, type ErroresBorrador } from "../../../packages/dominio/borrador";
+import { Formulario } from "./ui/Formulario";
 
 // localStorage puede lanzar (bloqueado o lleno): en ese caso el borrador solo queda en el estado.
 function leerAlmacen(): string | null {
@@ -18,36 +19,23 @@ function guardarAlmacen(borrador: Borrador) {
   }
 }
 
-// Formulario «Guardar borrador del equipo». La API v1 es de solo lectura: el borrador se guarda en este navegador.
-// noValidate desactiva la validación del navegador para que mande Zod y los mensajes sean siempre los mismos.
+// Lógica del borrador del equipo. La API v1 es de solo lectura: el borrador se guarda en este navegador.
+// La parte visual (campos, errores ligados y aviso) está en ui/Formulario.
 export function BorradorEquipo() {
   const [guardado, setGuardado] = useState<Borrador | null>(() => leerBorradorGuardado(leerAlmacen()));
   const [errores, setErrores] = useState<ErroresBorrador>({});
-  const [aviso, setAviso] = useState("");
-  const enviar = (evento: FormEvent<HTMLFormElement>) => {
-    evento.preventDefault();
-    const resultado = validarBorrador(new FormData(evento.currentTarget));
+  const [exito, setExito] = useState("");
+  const enviar = (datos: FormData) => {
+    const resultado = validarBorrador(datos);
     if (!resultado.ok) {
       setErrores(resultado.errores);
-      setAviso("");
+      setExito("");
       return;
     }
     setErrores({});
     setGuardado(resultado.borrador);
     guardarAlmacen(resultado.borrador);
-    setAviso("Borrador guardado: «" + resultado.borrador.nombre + "»");
+    setExito("Borrador guardado: «" + resultado.borrador.nombre + "»");
   };
-  return <form onSubmit={enviar} noValidate aria-labelledby="titulo-borrador">
-    <h3 id="titulo-borrador">Guardar borrador del equipo</h3>
-    <label htmlFor="borrador-nombre">Nombre del equipo</label>
-    <input id="borrador-nombre" name="nombre" defaultValue={guardado?.nombre ?? ""}
-      aria-invalid={errores.nombre ? true : undefined} aria-describedby={errores.nombre ? "error-borrador-nombre" : undefined} />
-    {errores.nombre && <p id="error-borrador-nombre" className="error">{errores.nombre}</p>}
-    <label htmlFor="borrador-nota">Nota (opcional)</label>
-    <textarea id="borrador-nota" name="nota" defaultValue={guardado?.nota ?? ""}
-      aria-invalid={errores.nota ? true : undefined} aria-describedby={errores.nota ? "error-borrador-nota" : undefined} />
-    {errores.nota && <p id="error-borrador-nota" className="error">{errores.nota}</p>}
-    <button type="submit">Guardar borrador</button>
-    <p role="status">{aviso}</p>
-  </form>;
+  return <Formulario inicial={guardado} errores={errores} exito={exito} onEnviar={enviar} />;
 }

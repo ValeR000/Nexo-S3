@@ -3,6 +3,7 @@ import { equipoReducer } from "../../../packages/dominio/equipoReducer";
 import { CLAVE_EQUIPO, leerEquipoGuardado, serializarEquipo } from "../../../packages/dominio/equipoGuardado";
 import { EquipoContext } from "./EquipoContext";
 import { Catalogo } from "./Catalogo";
+import { Aviso } from "./ui/Aviso";
 
 const API_URL =import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
 
@@ -35,10 +36,10 @@ export function App() {
   return <EquipoContext.Provider value={{ ids, despachar }}>
     <main>
       <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
-      <button onClick={() => setVerCatalogo((visible) => !visible)}>{verCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}</button>
+      <button type="button" aria-expanded={verCatalogo} onClick={() => setVerCatalogo((visible) => !visible)}>{verCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}</button>
       {verCatalogo
         ? <Catalogo url={API_URL} />
-        : <p role="status">Catálogo oculto · tu equipo conserva {ids.length} héroe{ids.length === 1 ? "" : "s"}</p>}
+        : <Aviso variante="info">Catálogo oculto · tu equipo conserva {ids.length} héroe{ids.length === 1 ? "" : "s"}</Aviso>}
     </main>
   </EquipoContext.Provider>;
 }

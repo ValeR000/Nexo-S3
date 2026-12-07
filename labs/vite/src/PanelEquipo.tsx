@@ -5,6 +5,7 @@ import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { MAX_EQUIPO, useEquipo } from "./EquipoContext";
 import { BorradorEquipo } from "./BorradorEquipo";
+import { Aviso, type VarianteAviso } from "./ui/Aviso";
 
 // Import dinámico: el briefing va en un chunk aparte y solo se descarga al pulsar "Ver briefing".
 const BriefingMision = lazy(() => import("./BriefingMision"));
@@ -14,13 +15,13 @@ type Props = {
   misiones: Mision[];
   misionId: number | null;
   elegirMision: (mision: number | null) => void;
-  aviso: string;
-  avisar: (texto: string) => void;
+  mensaje: { variante: VarianteAviso; texto: string };
+  avisar: (texto: string, variante?: VarianteAviso) => void;
 };
 
 // Panel «Mi equipo»: lee los IDs del equipo desde EquipoContext y busca cada héroe en el catálogo
 // (no guarda copia de los héroes). La misión elegida llega de la URL a través de Catalogo.
-export function PanelEquipo({ heroes, misiones, misionId, elegirMision, aviso, avisar }: Props) {
+export function PanelEquipo({ heroes, misiones, misionId, elegirMision, mensaje, avisar }: Props) {
   const { ids, despachar } = useEquipo();
   const [verBriefing, setVerBriefing] = useState(false);
   const equipo = ids.flatMap((id) => {
@@ -42,11 +43,11 @@ export function PanelEquipo({ heroes, misiones, misionId, elegirMision, aviso, a
   };
   return <section aria-labelledby="titulo-equipo">
     <h2 id="titulo-equipo">Mi equipo ({equipo.length}/{MAX_EQUIPO})</h2>
-    {equipo.length === 0 ? <p>Aún no has reclutado ningún héroe</p> : <>
+    {equipo.length === 0 ? <p className="vacio">Aún no has reclutado ningún héroe. Abre la ficha de un héroe del catálogo y pulsa «Reclutar».</p> : <>
       <ul>{equipo.map((miembro) => <li key={miembro.id}>
-        {miembro.nombre} <button onClick={() => quitar(miembro)}>Quitar</button>
+        {miembro.nombre} <button type="button" onClick={() => quitar(miembro)}>Quitar</button>
       </li>)}</ul>
-      <button onClick={vaciar}>Vaciar equipo</button>
+      <div className="acciones"><button type="button" onClick={vaciar}>Vaciar equipo</button></div>
     </>}
     <p>Créditos del equipo: {creditos} ·Potencia: {resumen.potencia} · Roles: {resumen.roles.length ? resumen.roles.join(", ") : "ninguno"}</p>
     <p><small>La potencia se calcula al instante con resumirEquipo (síncrono): no espera a la red.</small></p>
@@ -59,11 +60,11 @@ export function PanelEquipo({ heroes, misiones, misionId, elegirMision, aviso, a
       ? "✔ cubiertos"
       : "✘ faltan: " + mision.rolesRequeridos.filter((rol) => !equipo.some((heroe) => heroe.rol === rol)).join(", ")}</p>}
     <p>Misión: {nombreMision} · Presupuesto: {presupuesto} créditos</p>
-    {mision && !verBriefing && <button onClick={() => setVerBriefing(true)}>Ver briefing</button>}
+    {mision && !verBriefing && <button type="button" onClick={() => setVerBriefing(true)}>Ver briefing</button>}
     {mision && verBriefing && <Suspense fallback={<p role="status">Cargando briefing…</p>}>
       <BriefingMision mision={mision} equipo={equipo} />
     </Suspense>}
-    <p role="status">{aviso}</p>
+    <Aviso variante={mensaje.variante}>{mensaje.texto}</Aviso>
     <BorradorEquipo />
   </section>;
 }
