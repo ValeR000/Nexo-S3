@@ -1,5 +1,5 @@
-import type { Heroe, Mision } from "../../../packages/dominio/tipos";
-import { cubreRoles } from "../../../packages/dominio/resumir";
+import type { Heroe, Mision } from "@dominio/tipos";
+import { cubreRoles } from "@dominio/resumir";
 
 // Se carga con React.lazy solo cuando el usuario pulsa "Ver briefing" (chunk JS aparte).
 export function BriefingMision({ mision, equipo }: { mision: Mision; equipo: Heroe[] }) {

@@ -1,5 +1,5 @@
 import { useId, type FormEvent } from "react";
-import type { Borrador, ErroresBorrador } from "../../../../packages/dominio/borrador";
+import type { Borrador, ErroresBorrador } from "@dominio/borrador";
 import { Aviso } from "./Aviso";
 
 type Props = {

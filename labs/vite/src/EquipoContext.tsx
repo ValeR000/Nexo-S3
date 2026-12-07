@@ -1,5 +1,5 @@
 import { createContext, useContext, type Dispatch } from "react";
-import type { Accion } from "../../../packages/dominio/equipoReducer";
+import type { Accion } from "@dominio/equipoReducer";
 
 // Mismo límite que aplica equipoReducer; aquí se usa para los textos de la interfaz.
 export const MAX_EQUIPO = 4;

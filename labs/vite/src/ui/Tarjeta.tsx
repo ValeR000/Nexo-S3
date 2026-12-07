@@ -1,4 +1,4 @@
-import type { Heroe } from "../../../../packages/dominio/tipos";
+import type { Heroe } from "@dominio/tipos";
 
 type Props = {
   heroe: Heroe;

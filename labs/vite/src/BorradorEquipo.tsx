@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CLAVE_BORRADOR, leerBorradorGuardado, validarBorrador, type Borrador, type ErroresBorrador } from "../../../packages/dominio/borrador";
+import { CLAVE_BORRADOR, leerBorradorGuardado, validarBorrador, type Borrador, type ErroresBorrador } from "@dominio/borrador";
 import { Formulario } from "./ui/Formulario";
 
 // localStorage puede lanzar (bloqueado o lleno): en ese caso el borrador solo queda en el estado.

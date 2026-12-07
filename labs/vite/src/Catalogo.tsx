@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { Heroe } from "../../../packages/dominio/tipos";
-import { equipoReducer } from "../../../packages/dominio/equipoReducer";
-import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import type { Heroe } from "@dominio/tipos";
+import { equipoReducer } from "@dominio/equipoReducer";
+import { filtrarHeroes } from "@dominio/filtrar";
 import { useCatalogo } from "./useCatalogo";
 import { MAX_EQUIPO, useEquipo } from "./EquipoContext";
 import { useFiltrosUrl } from "./useFiltrosUrl";

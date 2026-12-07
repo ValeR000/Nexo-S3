@@ -1,8 +1,8 @@
 import { Suspense, lazy, useState } from "react";
-import type { Heroe, Mision } from "../../../packages/dominio/tipos";
-import { cubreRoles, resumirEquipo } from "../../../packages/dominio/resumir";
-import { sumarCreditos } from "../../../packages/dominio/reclutar";
-import { etiquetaMision } from "../../../packages/dominio/etiqueta";
+import type { Heroe, Mision } from "@dominio/tipos";
+import { cubreRoles, resumirEquipo } from "@dominio/resumir";
+import { sumarCreditos } from "@dominio/reclutar";
+import { etiquetaMision } from "@dominio/etiqueta";
 import { MAX_EQUIPO, useEquipo } from "./EquipoContext";
 import { BorradorEquipo } from "./BorradorEquipo";
 import { Aviso, type VarianteAviso } from "./ui/Aviso";
