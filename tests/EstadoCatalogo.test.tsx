@@ -32,13 +32,23 @@ describe("EstadoCatalogo", () => {
   });
 
   it("lista: muestra los nombres recibidos como botones", () => {
-    pintar({ heroes: [{ id: 1, nombre: "Voltaria" }, { id: 37, nombre: "Raíz" }] });
+    pintar({
+      heroes: [
+        { id: 1, nombre: "Voltaria" },
+        { id: 37, nombre: "Raíz" },
+      ],
+    });
     const botones = screen.getAllByRole("button").map((boton) => boton.textContent);
     expect(botones).toEqual(["Voltaria", "Raíz"]);
   });
 
   it("seleccionar a Raíz llama a onSeleccionar(37)", () => {
-    const props = pintar({ heroes: [{ id: 1, nombre: "Voltaria" }, { id: 37, nombre: "Raíz" }] });
+    const props = pintar({
+      heroes: [
+        { id: 1, nombre: "Voltaria" },
+        { id: 37, nombre: "Raíz" },
+      ],
+    });
     fireEvent.click(screen.getByRole("button", { name: "Raíz" }));
     expect(props.onSeleccionar).toHaveBeenCalledWith(37);
     expect(props.onSeleccionar).toHaveBeenCalledTimes(1);

@@ -41,11 +41,15 @@ export function Dialogo({ abierto, titulo, onCerrar, children }: Props) {
     onCerrar();
   };
 
-  return <dialog ref={dialogo} aria-labelledby={idTitulo} onKeyDown={alPulsarTecla} onCancel={alCancelar}>
-    <h2 id={idTitulo}>{titulo}</h2>
-    {children}
-    <div className="acciones">
-      <button type="button" onClick={onCerrar}>Cerrar</button>
-    </div>
-  </dialog>;
+  return (
+    <dialog ref={dialogo} aria-labelledby={idTitulo} onKeyDown={alPulsarTecla} onCancel={alCancelar}>
+      <h2 id={idTitulo}>{titulo}</h2>
+      {children}
+      <div className="acciones">
+        <button type="button" onClick={onCerrar}>
+          Cerrar
+        </button>
+      </div>
+    </dialog>
+  );
 }

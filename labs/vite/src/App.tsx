@@ -1,11 +1,13 @@
 import { useEffect, useReducer, useState } from "react";
-import { equipoReducer } from "../../../packages/dominio/equipoReducer";
-import { CLAVE_EQUIPO, leerEquipoGuardado, serializarEquipo } from "../../../packages/dominio/equipoGuardado";
+import { equipoReducer } from "@dominio/equipoReducer";
+import { CLAVE_EQUIPO, leerEquipoGuardado, serializarEquipo } from "@dominio/equipoGuardado";
+import { validarUrlApi } from "@dominio/entorno";
 import { EquipoContext } from "./EquipoContext";
 import { Catalogo } from "./Catalogo";
 import { Aviso } from "./ui/Aviso";
 
-const API_URL =import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
+// La URL de la API v1 sale del entorno (.env); no hay valor de reserva escondido en el código.
+const API = validarUrlApi(import.meta.env.VITE_NEXO_API);
 
 // localStorage puede lanzar (almacenamiento bloqueado o lleno): en ese caso el equipo funciona sin persistir.
 function leerAlmacen(): string | null {
@@ -33,13 +35,27 @@ export function App() {
   const [verCatalogo, setVerCatalogo] = useState(true);
   // Cada cambio del equipo se guarda; con el equipo vacío («Vaciar equipo») se borra la clave.
   useEffect(() => guardarAlmacen(ids), [ids]);
-  return <EquipoContext.Provider value={{ ids, despachar }}>
-    <main>
-      <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
-      <button type="button" aria-expanded={verCatalogo} onClick={() => setVerCatalogo((visible) => !visible)}>{verCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}</button>
-      {verCatalogo
-        ? <Catalogo url={API_URL} />
-        : <Aviso variante="info">Catálogo oculto · tu equipo conserva {ids.length} héroe{ids.length === 1 ? "" : "s"}</Aviso>}
-    </main>
-  </EquipoContext.Provider>;
+  return (
+    <EquipoContext.Provider value={{ ids, despachar }}>
+      <main>
+        <header>
+          <p>RETO 04 / MI LABORATORIO</p>
+          <h1>NEXO</h1>
+          <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
+        </header>
+        <button type="button" aria-expanded={verCatalogo} onClick={() => setVerCatalogo((visible) => !visible)}>
+          {verCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}
+        </button>
+        {!API.ok ? (
+          <Aviso variante="error">{API.mensaje}</Aviso>
+        ) : verCatalogo ? (
+          <Catalogo url={API.url} />
+        ) : (
+          <Aviso variante="info">
+            Catálogo oculto · tu equipo conserva {ids.length} héroe{ids.length === 1 ? "" : "s"}
+          </Aviso>
+        )}
+      </main>
+    </EquipoContext.Provider>
+  );
 }

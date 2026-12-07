@@ -36,8 +36,7 @@ export async function cargarMisiones(base: string, signal?: AbortSignal): Promis
 }
 
 export type FalloCarga =
-  | { tipo: "cancelado" }
-  | { tipo: "red" | "http" | "validacion" | "desconocido"; mensaje: string };
+  { tipo: "cancelado" } | { tipo: "red" | "http" | "validacion" | "desconocido"; mensaje: string };
 
 // Traduce cualquier error de la carga a un tipo y un mensaje para la interfaz.
 export function clasificarFallo(error: unknown): FalloCarga {

@@ -3,7 +3,11 @@ import { escribirFiltros, leerFiltros } from "../packages/dominio/filtrosUrl";
 
 describe("leerFiltros", () => {
   it("lee el nombre, el rol y la misión de la URL", () => {
-    expect(leerFiltros("?nombre=bruma&rol=Vanguardia&mision=2")).toEqual({ nombre: "bruma", rol: "Vanguardia", mision: 2 });
+    expect(leerFiltros("?nombre=bruma&rol=Vanguardia&mision=2")).toEqual({
+      nombre: "bruma",
+      rol: "Vanguardia",
+      mision: 2,
+    });
   });
 
   it("sin parámetros devuelve filtros vacíos y ninguna misión", () => {
@@ -26,7 +30,9 @@ describe("leerFiltros", () => {
 
 describe("escribirFiltros", () => {
   it("escribe nombre, rol y misión", () => {
-    expect(escribirFiltros({ nombre: "bruma", rol: "Vanguardia", mision: 2 })).toBe("?nombre=bruma&rol=Vanguardia&mision=2");
+    expect(escribirFiltros({ nombre: "bruma", rol: "Vanguardia", mision: 2 })).toBe(
+      "?nombre=bruma&rol=Vanguardia&mision=2",
+    );
   });
 
   it("quita los filtros vacíos y deja la URL limpia", () => {

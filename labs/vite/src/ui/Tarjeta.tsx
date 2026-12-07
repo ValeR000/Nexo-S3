@@ -1,4 +1,4 @@
-import type { Heroe } from "../../../../packages/dominio/tipos";
+import type { Heroe } from "@dominio/tipos";
 
 type Props = {
   heroe: Heroe;
@@ -13,12 +13,22 @@ export function Tarjeta({ heroe, onReclutar }: Props) {
     ["Inteligencia", heroe.inteligencia],
     ["Velocidad", heroe.velocidad],
   ];
-  return <article className="tarjeta" aria-label={"Ficha de " + heroe.nombre}>
-    <h3>{heroe.nombre}</h3>
-    <p>{heroe.rol} · {heroe.coste} créditos</p>
-    <ul>
-      {estadisticas.map(([etiqueta, valor]) => <li key={etiqueta}>{etiqueta}: {valor}</li>)}
-    </ul>
-    <button type="button" onClick={() => onReclutar(heroe)}>Reclutar</button>
-  </article>;
+  return (
+    <article className="tarjeta" aria-label={"Ficha de " + heroe.nombre}>
+      <h3>{heroe.nombre}</h3>
+      <p>
+        {heroe.rol} · {heroe.coste} créditos
+      </p>
+      <ul>
+        {estadisticas.map(([etiqueta, valor]) => (
+          <li key={etiqueta}>
+            {etiqueta}: {valor}
+          </li>
+        ))}
+      </ul>
+      <button type="button" onClick={() => onReclutar(heroe)}>
+        Reclutar
+      </button>
+    </article>
+  );
 }

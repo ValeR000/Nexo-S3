@@ -1,0 +1,13 @@
+dist
+node_modules
+coverage
+.next
+package-lock.json
+plantillas
+docs/capturas
+# Carpeta local de una herramienta, fuera del repositorio.
+.github/modernize
+# Markdown escrito a mano (evidencias y README): Prettier reacomodaría las listas y los saltos de línea de las evidencias.
+*.md
+# Código aprobado por la plataforma: se conserva exacto.
+labs/vite/src/EstadoCatalogo.tsx

@@ -247,11 +247,30 @@ Los tokens son variables CSS: cambiar un color en `:root` lo cambia en toda la a
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Configurar las herramientas del flujo de trabajo: scripts de desarrollo, build con comprobación de tipos, lint, formato y pruebas sin modo watch; alias de importación; variables por ambiente sin secretos; y revisión del cambio por pull request.
+- **Dónde:**
+  - `package.json` → `scripts`: `dev`, `build` (`npm run typecheck && vite build …`), `typecheck`, `lint` (`eslint .`), `format:check` (`prettier --check .`), `test` (`vitest run`), que son los seis aprobados por la plataforma; además `format` (`prettier --write .`) y `preview`, que ya existía. Las devDependencies `eslint` 10.16.0, `@eslint/js` 10.0.1, `typescript-eslint` 8.75.0, `eslint-plugin-react-hooks` 7.1.1, `eslint-plugin-react-refresh` 0.5.8, `globals` 17.15.0 y `prettier` 3.10.2 tienen versión exacta y un solo `package-lock.json`.
+  - `eslint.config.js` → flat config con `js.configs.recommended`, `tseslint.configs.recommended`, `reactHooks.configs.flat["recommended-latest"]` y `reactRefresh.configs.vite`; `globalIgnores` para `dist`, `node_modules`, `plantillas`, `coverage`. No desactiva ninguna regla.
+  - `.prettierrc` (comillas dobles, punto y coma, 2 espacios, `printWidth` 120) y `.prettierignore` (`dist`, `node_modules`, `package-lock.json`, `plantillas`, `docs/capturas`, el Markdown escrito a mano y `labs/vite/src/EstadoCatalogo.tsx`, que es código de la plataforma).
+  - Alias `@dominio` → `packages/dominio` en `tsconfig.json` (`paths`), `labs/vite/vite.config.ts` y `vitest.config.ts` (`resolve.alias`); los imports `../../../packages/dominio/…` de `labs/vite/src` pasan a `@dominio/…`.
+  - Variables por ambiente: `labs/vite/src/vite-env.d.ts` → `ImportMetaEnv.VITE_NEXO_API`; `packages/dominio/entorno.ts` → `validarUrlApi`; `labs/vite/src/App.tsx` → `const API = validarUrlApi(import.meta.env.VITE_NEXO_API)`; `.env.example` con la URL pública de ejemplo. `.env` y `.env.local` quedan ignorados por `.env*` en `.gitignore`; `.env.example` no, gracias a `!.env.example`.
+  - `labs/vite/src/useCatalogo.ts` → `Resultado` y `claveDe`: «cargando» se deriva de la clave de la petición en vez de hacer `setState` dentro del efecto (lo pidió la regla `react-hooks/set-state-in-effect`).
+  - En la interfaz: sin `.env`, en lugar del catálogo aparece en rojo «Falta la variable VITE_NEXO_API. Copia .env.example como .env y reinicia npm run dev.».
+- **Cómo se comprueba:**
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` terminan sin errores («All matched files use Prettier code style!»). `npm test` → `Test Files 14 passed (14)`, `Tests 77 passed (77)`. `npm run build` correcto.
+  - `tests/entorno.test.ts`: la URL pública se acepta sin la barra final; si falta la variable, el mensaje dice cómo arreglarlo; se rechaza lo que no es `http(s)`.
+  - El build falla con un error de tipos: añadí temporalmente `export const errorTemporal: number = "esto no es un número";` a `labs/vite/src/main.tsx` y `npm run build` se detuvo en `typecheck` con `labs/vite/src/main.tsx(7,14): error TS2322: Type 'string' is not assignable to type 'number'.` y código de salida 2, sin llegar a `vite build`. Después lo revertí con `git restore`.
+  - El formateo masivo va en su propio commit, `75910e1` «Formato con Prettier», sin otros cambios, para que el diff del paso se pueda revisar.
+  - Revisión del PR: en el PR #7 (https://github.com/ValeR000/Nexo-S3/pull/7) dejé este comentario sobre `labs/vite/src/useCatalogo.ts`: «Este cambio afecta cómo se muestra "cargando". Agrega una prueba que compruebe que al pulsar Reintentar pasa a "cargando" y luego a "listo".» Lo atiende el commit 559aed3, que agrega `tests/useCatalogo.test.tsx` con `fetch` simulado (las respuestas del reintento quedan pendientes hasta que la prueba las libera). Una prueba usa `renderHook`: error, `reintentar()` → `cargando` sin esperar a la red → `listo` con los 3 héroes. La otra pulsa el botón «Reintentar» del catálogo y ve «Cargando héroes…» y después la lista. Si se rompe la derivación de «cargando», las dos fallan con `expected 'error' to be 'cargando'`. `npm test` → `Test Files 15 passed (15)`, `Tests 79 passed (79)`.
+  - Captura `docs/capturas/paso13.png`: el PR de este paso en GitHub con el comentario de revisión y el commit que lo atiende.
 - **Explicación:**
-- **Commit:**
+ESLint encuentra errores de lógica que TypeScript no ve, como usar mal los hooks; Prettier se ocupa solo de la forma y deja el código igual para todos.
+Los scripts hacen que todo se ejecute con el mismo comando en cualquier máquina y en CI. `vitest run` termina solo, sin modo watch.
+El build ejecuta primero `typecheck` porque Vite quita los tipos sin comprobarlos: sin ese paso, un error de tipos llegaría a producción.
+Un alias cambia `../../../packages/dominio/x` por `@dominio/x`. Tiene que estar en TypeScript, en Vite y en Vitest, porque cada herramienta resuelve los imports por su cuenta.
+Vite solo expone las variables que empiezan por `VITE_` y las copia al código del navegador: por eso `.env.example` no lleva secretos.
+- **Decisión propia:** No desactivé ninguna regla: la única que falló (`set-state-in-effect`) señalaba un render de más en `useCatalogo`, y lo resolví derivando «cargando» de la clave de la petición. Quité el valor de reserva que tenía `App.tsx` para la URL: si falta la variable es mejor ver un error claro que usar en silencio una URL escondida en el código. Dejé fuera de Prettier el Markdown, porque reacomodaba las listas de las evidencias, y `EstadoCatalogo.tsx`, que tiene que quedar igual al que aprobó la plataforma. No metí los archivos `*.config.ts` en `tsconfig.json`: usan `node:url` y comprobarlos obligaría a instalar `@types/node` solo para eso. El formateo masivo va en un commit separado para que el cambio real del paso se lea sin ruido.
+- **Commit:** 099e204 (el formateo masivo está en 75910e1)
 
 ## Módulo 3 · Testing frontend
 
