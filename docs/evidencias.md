@@ -198,11 +198,25 @@ Lo guardado en `localStorage` se trata como dato externo: entra como `unknown` y
 
 ## Módulo 5 · Formatos de intercambio
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Usar y validar tres formatos de intercambio: JSON (respuestas de la API), URLSearchParams (filtros por nombre y rol en la URL, escritos con `serializarFiltros`) y FormData (formulario «Guardar borrador del equipo» validado con Zod, con errores por campo).
+- **Dónde:**
+  - JSON (sin cambios en este paso): `packages/dominio/cargar.ts` → `cargarJSON<unknown>` (`respuesta.json()`); `packages/dominio/catalogo.ts` → `cargarHeroes` + `validarPaginaHeroes` y `cargarMisiones`; `packages/dominio/esquemas.ts` → `esquemaPaginaHeroes`, `validarMisiones`.
+  - URLSearchParams: `packages/dominio/filtros.ts` → `serializarFiltros(nombre, rol)` (código que pasó las pruebas de la plataforma); `packages/dominio/filtrosUrl.ts` → `Filtros` (`nombre`, `rol`, `mision`), `leerFiltros` y `escribirFiltros` (usa `serializarFiltros` y conserva `?mision` y `?lento`); `labs/vite/src/Catalogo.tsx` → `<select id="filtrar-rol">` con los roles del catálogo sin repetir y filtro por rol.
+  - FormData: `packages/dominio/borrador.ts` → `validarBorrador(datos: FormData)`, `leerBorradorGuardado`, `CLAVE_BORRADOR`; `labs/vite/src/BorradorEquipo.tsx` → `BorradorEquipo` (`new FormData(evento.currentTarget)` en `onSubmit`, guarda en `localStorage` con la clave `nexo-borrador`); se muestra dentro de `PanelEquipo`.
+  - En la interfaz: bajo «Buscar héroe» aparece el selector «Rol» («Todos los roles» o uno del catálogo); al escribir o elegir, la barra de direcciones cambia a `?nombre=…&rol=…`. Al final del panel «Mi equipo», el formulario «Guardar borrador del equipo» (nombre y nota) muestra un error en rojo bajo cada campo inválido o «Borrador guardado: «…»».
+- **Cómo se comprueba:**
+  - `tests/filtros.test.ts`: `serializarFiltros` codifica ñ (`Pe%C3%B1a`), espacios (`+`) y `&` (`%26`), admite vacíos (`nombre=&rol=`) y hace ida y vuelta con `new URLSearchParams(...)` sin perder ningún valor.
+  - `tests/filtrosUrl.test.ts` (adaptada de `?q` a `?nombre` y `?rol`): lee y escribe nombre, rol y misión, quita los vacíos, conserva `?lento=1` y lo escrito se vuelve a leer igual.
+  - `tests/borrador.test.ts`: crea un `FormData` en la prueba y comprueba nombre obligatorio, 3–40 caracteres, nota de hasta 200, un error por campo a la vez, un `File` en lugar de texto se rechaza y el borrador guardado se valida al leerlo.
+  - `tests/catalogo.test.ts` y `tests/cargar.test.ts` (agregadas en los commits f0adf3b y 2b9f4bc) siguen validando el JSON de la API.
+  - `npm run typecheck` sin errores; `npm test` → `Test Files 11 passed (11)`, `Tests 65 passed (65)`; `npm run build` correcto.
+  - Captura `docs/capturas/paso11.png`: la app con `?nombre=…&rol=…` en la barra de direcciones y el formulario mostrando un error por campo.
 - **Explicación:**
-- **Commit:**
+JSON: `respuesta.json()` devuelve datos sin tipo, así que entran como `unknown` y Zod los valida. JSON no tiene fechas ni `undefined`: una fecha llega como texto y una propiedad `undefined` desaparece.
+URLSearchParams: en la URL todo es texto. La misión se convierte a número a mano y se rechaza si no es un entero positivo. `URLSearchParams` codifica ñ, espacios y `&` para que no rompan la URL. La URL tiene un límite de longitud, por eso solo guarda filtros cortos.
+FormData: cada campo llega como `string`, `File` o `null`, nunca como número ni ya validado. Por eso se valida igual con Zod, con un mensaje por campo.
+- **Decisión propia:** `serializarFiltros` siempre escribe los dos parámetros, aunque estén vacíos (`nombre=&rol=`). En `escribirFiltros` recorro su resultado y quito los vacíos para que la URL siga limpia, como en el paso 10. Ya no leo `?q`: un enlace viejo con `?q=` simplemente no filtra. El formulario usa `noValidate` para que los mensajes vengan siempre de Zod y no del navegador. El borrador va en su propia clave de `localStorage` junto a `nexo-equipo`, porque la API v1 es de solo lectura. Al leerlo de vuelta se valida con el mismo esquema, porque lo guardado también es un dato externo.
+- **Commit:** c707a97
 
 ## Módulo 4 · Componentes UI modernos
 
