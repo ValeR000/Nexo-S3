@@ -1,17 +1,24 @@
-import type { Heroe } from "../../../packages/dominio/tipos";
+import type { Heroe } from "../../../../packages/dominio/tipos";
 
-export function TarjetaHeroe({ heroe, onReclutar }: { heroe: Heroe; onReclutar: (heroe: Heroe) => void }) {
+type Props = {
+  heroe: Heroe;
+  onReclutar: (heroe: Heroe) => void;
+};
+
+// Ficha de un héroe (antes TarjetaHeroe). Usa los tokens de style.css; con :focus-within
+// el borde cambia al color de foco cuando su botón tiene el foco.
+export function Tarjeta({ heroe, onReclutar }: Props) {
   const estadisticas: [string, number][] = [
     ["Fuerza", heroe.fuerza],
     ["Inteligencia", heroe.inteligencia],
     ["Velocidad", heroe.velocidad],
   ];
-  return <article>
-    <h2>{heroe.nombre}</h2>
+  return <article className="tarjeta" aria-label={"Ficha de " + heroe.nombre}>
+    <h3>{heroe.nombre}</h3>
     <p>{heroe.rol} · {heroe.coste} créditos</p>
     <ul>
       {estadisticas.map(([etiqueta, valor]) => <li key={etiqueta}>{etiqueta}: {valor}</li>)}
     </ul>
-    <button onClick={() => onReclutar(heroe)}>Reclutar</button>
+    <button type="button" onClick={() => onReclutar(heroe)}>Reclutar</button>
   </article>;
 }
