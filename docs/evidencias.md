@@ -220,11 +220,30 @@ FormData: cada campo llega como `string`, `File` o `null`, nunca como número ni
 
 ## Módulo 4 · Componentes UI modernos
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Construir componentes de interfaz reutilizables y accesibles: estados del catálogo (cargando, error, vacío, lista), tarjeta, filtros, formulario con errores ligados al campo, avisos y diálogo modal nativo; tokens CSS con contraste AA, foco visible y diseño responsivo a 360, 768 y 1440 px.
+- **Dónde:**
+  - `labs/vite/src/EstadoCatalogo.tsx` → `EstadoCatalogo` y `Props` (código que pasó las pruebas de la plataforma): `role="status"` al cargar, `role="alert"` con «Reintentar» en error, «Sin héroes» y la lista de nombres como `<button>` que llaman a `onSeleccionar(id)`.
+  - `labs/vite/src/Catalogo.tsx` → `Catalogo` usa `EstadoCatalogo` para cargando / error / lista, conserva «Cancelar carga», el estado «Carga cancelada», `?lento=1` y `?fixture=invalido` (en `useCatalogo`), y abre la ficha en un `Dialogo` con `abrirFicha(id)`.
+  - `labs/vite/src/ui/Tarjeta.tsx` → `Tarjeta` (antes `TarjetaHeroe`; borde con `:focus-within`); `ui/Filtros.tsx` → `Filtros` («Buscar héroe» y «Rol» con `<label htmlFor>`); `ui/Formulario.tsx` → `Formulario` y `Campo` (`aria-invalid` y `aria-describedby` hacia el error); `ui/Aviso.tsx` → `Aviso` (`info` / `exito` con `role="status"`, `error` con `role="alert"`); `ui/Dialogo.tsx` → `Dialogo` (`<dialog>` con `showModal()`, `aria-labelledby`, Esc, botón «Cerrar» y devolución del foco).
+  - `labs/vite/src/BorradorEquipo.tsx` → `BorradorEquipo` conserva la lógica (FormData + Zod + localStorage) y pinta con `Formulario`.
+  - `labs/vite/src/style.css` → tokens en `:root` (`--color-*`, `--espacio-*`, `--radio-*`, `--fuente-base`, `--texto-*`, `--foco-*`), `:focus-visible` para todos los elementos interactivos y `@media (min-width: 768px)` / `(min-width: 1440px)`.
+  - Configuración de pruebas: `vitest.config.ts` (excluye `tests/e2e`); `@testing-library/react` 16.3.3, `@testing-library/dom` 10.4.2 y `jsdom` 31.0.1 como devDependencies exactas.
+  - En la interfaz: los héroes aparecen como botones con su nombre (una columna en móvil, rejilla desde 768 px, cuatro columnas en 1440 px). Al pulsar uno se abre «Ficha de …» con estadísticas, «Reclutar» y «Cerrar». Sin resultados se lee «Ningún héroe coincide…» con «Limpiar filtros» y debajo «Sin héroes». Con el equipo vacío, el panel dice «Aún no has reclutado ningún héroe. Abre la ficha de un héroe del catálogo y pulsa «Reclutar»». Al navegar con Tab, cada control muestra un contorno amarillo.
+- **Cómo se comprueba:**
+  - `tests/EstadoCatalogo.test.tsx` (jsdom + Testing Library): `status` «Cargando héroes…», `alert` con el mensaje y «Reintentar» llama a `onReintentar`, «Sin héroes» sin lista, los nombres recibidos como botones, y pulsar «Raíz» llama a `onSeleccionar(37)`.
+  - `tests/Dialogo.test.tsx`: abre con `showModal`, el título nombra el diálogo por `aria-labelledby`, Esc lo cierra y devuelve el foco al botón que lo abrió, y «Cerrar» lo cierra. jsdom no implementa `showModal()`/`close()`: la prueba los simula con el atributo `open`; el fondo y el foco atrapado solo se ven en el navegador.
+  - Contraste calculado con la fórmula de luminancia de WCAG (AA = 4.5:1): texto/fondo 16.28, texto/superficie 13.17, botón 13.82, error/fondo 7.92, error/superficie 6.41, éxito/fondo 11.77, info/fondo 11.40, foco/fondo 12.54; borde de los campos/fondo 5.99 (AA pide 3:1 en lo que no es texto). Los valores están anotados en `style.css`.
+  - `npm run typecheck` sin errores; `npm test` → `Test Files 13 passed (13)`, `Tests 74 passed (74)`; con un `tests/e2e/temporal.spec.ts` que falla a propósito siguen 13 archivos (se ignora); `npm run build` correcto.
+  - Pruebas de la plataforma de `EstadoCatalogo` pasadas: carga y error accesibles, lista vacía y nombres recibidos, reintentar y seleccionar llaman al callback.
+  - Captura `docs/capturas/paso12.png`: el diálogo abierto con la ficha de un héroe en vista móvil de 360 px (DevTools).
 - **Explicación:**
-- **Commit:**
+Un componente reutilizable recibe todo por props tipadas y no sabe de dónde vienen los datos: `EstadoCatalogo` solo pinta un estado.
+Los roles ARIA dicen al lector de pantalla qué pasa: `status` anuncia sin interrumpir y `alert` interrumpe porque es un error.
+`aria-invalid` y `aria-describedby` unen cada campo con su error, así se lee el mensaje al llegar al campo.
+`<dialog>` con `showModal()` ya trae lo difícil de un modal: bloquea el resto de la página, encierra el foco y tiene fondo propio.
+Los tokens son variables CSS: cambiar un color en `:root` lo cambia en toda la app y el contraste se revisa en un solo sitio.
+- **Decisión propia:** Uso `<dialog>` nativo en vez de un `div` con `position: fixed` porque el navegador ya vuelve inerte el resto de la página y encierra el foco; hacerlo a mano necesita mucho código y es fácil dejar huecos. Esc lo gestiono en `onKeyDown` para que el cierre pase siempre por `onCerrar`, igual que el botón, y guardo el elemento que tenía el foco para devolvérselo al cerrar. Todo lo que se pulsa es `<button type="button">` y no un `div` con `onClick`: el botón ya se enfoca con Tab, se activa con Enter y Espacio, y el lector lo anuncia como botón. Por eso la lista de héroes es de botones y la ficha completa va en el diálogo. Los tokens parten de los colores que ya tenía el laboratorio (fondo `#0c181a`, acento `#c9ee85`). Añadí `--color-borde` más claro (`#7f9a95`), porque el anterior (`#415755`) no llegaba a 3:1 sobre el fondo, y un foco amarillo (`#ffd166`) distinto del acento. El foco va separado del botón con `outline-offset`, porque sobre el verde del botón daría 1.10:1. Calculé cada contraste con la fórmula de WCAG y lo anoté junto a los tokens.
+- **Commit:** 9fec15e (el commit anterior, 9dfc8b5, solo contiene el renombrado de `TarjetaHeroe.tsx` a `ui/Tarjeta.tsx`: un `git add` falló y se hizo el commit solo con ese cambio)
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
