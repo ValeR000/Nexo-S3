@@ -42,47 +42,87 @@ export function Catalogo({ url }: { url: string }) {
   };
 
   if (catalogo.estado === "cancelado") {
-    return <div className="acciones">
-      <Aviso variante="info">Carga cancelada</Aviso>
-      <button type="button" onClick={reintentar}>Reintentar</button>
-    </div>;
+    return (
+      <div className="acciones">
+        <Aviso variante="info">Carga cancelada</Aviso>
+        <button type="button" onClick={reintentar}>
+          Reintentar
+        </button>
+      </div>
+    );
   }
   if (catalogo.estado === "cargando") {
-    return <div className="lista-heroes">
-      <EstadoCatalogo estado="cargando" heroes={[]} onReintentar={reintentar} onSeleccionar={abrirFicha} />
-      <button type="button" onClick={cancelar}>Cancelar carga</button>
-    </div>;
+    return (
+      <div className="lista-heroes">
+        <EstadoCatalogo estado="cargando" heroes={[]} onReintentar={reintentar} onSeleccionar={abrirFicha} />
+        <button type="button" onClick={cancelar}>
+          Cancelar carga
+        </button>
+      </div>
+    );
   }
   if (catalogo.estado === "error") {
-    return <div className="lista-heroes">
-      <EstadoCatalogo estado="error" error={catalogo.mensaje} heroes={[]} onReintentar={reintentar} onSeleccionar={abrirFicha} />
-    </div>;
+    return (
+      <div className="lista-heroes">
+        <EstadoCatalogo
+          estado="error"
+          error={catalogo.mensaje}
+          heroes={[]}
+          onReintentar={reintentar}
+          onSeleccionar={abrirFicha}
+        />
+      </div>
+    );
   }
 
   // Roles del catálogo sin repetir, para el filtro por rol (?rol=).
   const roles = [...new Set(catalogo.datos.map((heroe) => heroe.rol))];
-  const visibles = filtrarHeroes(catalogo.datos, filtros.nombre).filter((heroe) => !filtros.rol || heroe.rol === filtros.rol);
+  const visibles = filtrarHeroes(catalogo.datos, filtros.nombre).filter(
+    (heroe) => !filtros.rol || heroe.rol === filtros.rol,
+  );
   const heroe = catalogo.datos.find((h) => h.id === seleccionado);
   const hayFiltros = filtros.nombre !== "" || filtros.rol !== "";
-  return <>
-    <h2>{catalogo.datos.length} héroes disponibles</h2>
-    <PanelEquipo heroes={catalogo.datos} misiones={misiones} misionId={filtros.mision}
-      elegirMision={(mision) => cambiarFiltros({ mision })} mensaje={mensaje} avisar={avisar} />
-    <h2>Catálogo</h2>
-    <Filtros nombre={filtros.nombre} rol={filtros.rol} roles={roles}
-      onNombre={(nombre) => cambiarFiltros({ nombre })} onRol={(rol) => cambiarFiltros({ rol })} />
-    {visibles.length === 0 && hayFiltros && <div className="acciones">
-      <Aviso variante="info">
-        Ningún héroe coincide{filtros.nombre && " con «" + filtros.nombre + "»"}{filtros.rol && " en el rol " + filtros.rol}.
-      </Aviso>
-      <button type="button" onClick={() => cambiarFiltros({ nombre: "", rol: "" })}>Limpiar filtros</button>
-    </div>}
-    <div className="lista-heroes">
-      <EstadoCatalogo estado="listo" heroes={visibles} onReintentar={reintentar} onSeleccionar={abrirFicha} />
-    </div>
-    <Dialogo abierto={heroe !== undefined} titulo={heroe ? "Ficha de " + heroe.nombre : ""} onCerrar={() => setSeleccionado(null)}>
-      {heroe && <Tarjeta heroe={heroe} onReclutar={manejarReclutar} />}
-      <Aviso variante={mensaje.variante}>{mensaje.texto}</Aviso>
-    </Dialogo>
-  </>;
+  return (
+    <>
+      <h2>{catalogo.datos.length} héroes disponibles</h2>
+      <PanelEquipo
+        heroes={catalogo.datos}
+        misiones={misiones}
+        misionId={filtros.mision}
+        elegirMision={(mision) => cambiarFiltros({ mision })}
+        mensaje={mensaje}
+        avisar={avisar}
+      />
+      <h2>Catálogo</h2>
+      <Filtros
+        nombre={filtros.nombre}
+        rol={filtros.rol}
+        roles={roles}
+        onNombre={(nombre) => cambiarFiltros({ nombre })}
+        onRol={(rol) => cambiarFiltros({ rol })}
+      />
+      {visibles.length === 0 && hayFiltros && (
+        <div className="acciones">
+          <Aviso variante="info">
+            Ningún héroe coincide{filtros.nombre && " con «" + filtros.nombre + "»"}
+            {filtros.rol && " en el rol " + filtros.rol}.
+          </Aviso>
+          <button type="button" onClick={() => cambiarFiltros({ nombre: "", rol: "" })}>
+            Limpiar filtros
+          </button>
+        </div>
+      )}
+      <div className="lista-heroes">
+        <EstadoCatalogo estado="listo" heroes={visibles} onReintentar={reintentar} onSeleccionar={abrirFicha} />
+      </div>
+      <Dialogo
+        abierto={heroe !== undefined}
+        titulo={heroe ? "Ficha de " + heroe.nombre : ""}
+        onCerrar={() => setSeleccionado(null)}
+      >
+        {heroe && <Tarjeta heroe={heroe} onReclutar={manejarReclutar} />}
+        <Aviso variante={mensaje.variante}>{mensaje.texto}</Aviso>
+      </Dialogo>
+    </>
+  );
 }

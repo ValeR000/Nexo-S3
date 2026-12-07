@@ -1,11 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2020",
-    "lib": [
-      "ES2020",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
@@ -14,14 +10,8 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "paths": {
-      "@dominio/*": [
-        "./packages/dominio/*"
-      ]
+      "@dominio/*": ["./packages/dominio/*"]
     }
   },
-  "include": [
-    "labs/vite/src",
-    "packages/dominio",
-    "tests"
-  ]
+  "include": ["labs/vite/src", "packages/dominio", "tests"]
 }

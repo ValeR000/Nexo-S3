@@ -30,7 +30,12 @@ describe("serializarFiltros", () => {
   });
 
   it("ida y vuelta con URLSearchParams devuelve los mismos valores", () => {
-    const casos: [string, string][] = [["Peña & Ñu", "Vanguardia"], ["  dos  espacios ", "Señal"], ["", ""], ["50%=?#/", "a+b"]];
+    const casos: [string, string][] = [
+      ["Peña & Ñu", "Vanguardia"],
+      ["  dos  espacios ", "Señal"],
+      ["", ""],
+      ["50%=?#/", "a+b"],
+    ];
     for (const [nombre, rol] of casos) {
       const parametros = new URLSearchParams(serializarFiltros(nombre, rol));
       expect({ nombre: parametros.get("nombre"), rol: parametros.get("rol") }).toEqual({ nombre, rol });

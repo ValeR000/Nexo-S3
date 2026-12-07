@@ -11,10 +11,7 @@ const esquemaBorrador = z.object({
     .min(1, "El nombre del equipo es obligatorio")
     .min(3, "El nombre debe tener al menos 3 caracteres")
     .max(40, "El nombre puede tener como máximo 40 caracteres"),
-  nota: z
-    .string({ error: "La nota debe ser texto" })
-    .trim()
-    .max(200, "La nota puede tener como máximo 200 caracteres"),
+  nota: z.string({ error: "La nota debe ser texto" }).trim().max(200, "La nota puede tener como máximo 200 caracteres"),
 });
 
 export type Borrador = z.infer<typeof esquemaBorrador>;

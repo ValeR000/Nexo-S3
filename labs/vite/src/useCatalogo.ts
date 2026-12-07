@@ -12,11 +12,21 @@ function esperar(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) return reject(signal.reason);
     const id = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => { clearTimeout(id); reject(signal.reason); }, { once: true });
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(id);
+        reject(signal.reason);
+      },
+      { once: true },
+    );
   });
 }
 
-async function cargarDatos(url: string, signal: AbortSignal): Promise<{ heroes: EstadoCarga<Heroe[]>; misiones: Mision[] }> {
+async function cargarDatos(
+  url: string,
+  signal: AbortSignal,
+): Promise<{ heroes: EstadoCarga<Heroe[]>; misiones: Mision[] }> {
   const parametros = new URLSearchParams(window.location.search);
   // Solo en desarrollo: ?fixture=invalido carga un catálogo con un coste como texto para ver el error de validación.
   if (import.meta.env.DEV && parametros.get("fixture") === "invalido") {
@@ -25,10 +35,7 @@ async function cargarDatos(url: string, signal: AbortSignal): Promise<{ heroes: 
     return { heroes: validarCatalogo(datos), misiones: [] };
   }
   // Las peticiones salen ya; el mismo signal las corta si se cancela o se desmonta el catálogo.
-  const peticiones = Promise.all([
-    cargarHeroes(url, signal),
-    cargarMisiones(url, signal).catch((): Mision[] => []),
-  ]);
+  const peticiones = Promise.all([cargarHeroes(url, signal), cargarMisiones(url, signal).catch((): Mision[] => [])]);
   // Solo en desarrollo: ?lento=1 mantiene el estado "cargando" al menos 2 s, con las peticiones ya en curso
   // y bajo el mismo AbortController, para poder pulsar "Cancelar carga" u "Ocultar catálogo".
   const [[heroes, misiones]] = await Promise.all([
@@ -63,7 +70,8 @@ export function useCatalogo(url: string) {
       .catch((error) => {
         if (controller.signal.aborted) return;
         const fallo = clasificarFallo(error);
-        const catalogo: EstadoCatalogo = fallo.tipo === "cancelado" ? { estado: "cancelado" } : { estado: "error", mensaje: fallo.mensaje };
+        const catalogo: EstadoCatalogo =
+          fallo.tipo === "cancelado" ? { estado: "cancelado" } : { estado: "error", mensaje: fallo.mensaje };
         setResultado({ clave: claveCarga, catalogo, misiones: [] });
       });
     return () => controller.abort();

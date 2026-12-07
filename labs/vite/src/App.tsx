@@ -35,15 +35,27 @@ export function App() {
   const [verCatalogo, setVerCatalogo] = useState(true);
   // Cada cambio del equipo se guarda; con el equipo vacío («Vaciar equipo») se borra la clave.
   useEffect(() => guardarAlmacen(ids), [ids]);
-  return <EquipoContext.Provider value={{ ids, despachar }}>
-    <main>
-      <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
-      <button type="button" aria-expanded={verCatalogo} onClick={() => setVerCatalogo((visible) => !visible)}>{verCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}</button>
-      {!API.ok
-        ? <Aviso variante="error">{API.mensaje}</Aviso>
-        : verCatalogo
-        ? <Catalogo url={API.url} />
-        : <Aviso variante="info">Catálogo oculto · tu equipo conserva {ids.length} héroe{ids.length === 1 ? "" : "s"}</Aviso>}
-    </main>
-  </EquipoContext.Provider>;
+  return (
+    <EquipoContext.Provider value={{ ids, despachar }}>
+      <main>
+        <header>
+          <p>RETO 04 / MI LABORATORIO</p>
+          <h1>NEXO</h1>
+          <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
+        </header>
+        <button type="button" aria-expanded={verCatalogo} onClick={() => setVerCatalogo((visible) => !visible)}>
+          {verCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}
+        </button>
+        {!API.ok ? (
+          <Aviso variante="error">{API.mensaje}</Aviso>
+        ) : verCatalogo ? (
+          <Catalogo url={API.url} />
+        ) : (
+          <Aviso variante="info">
+            Catálogo oculto · tu equipo conserva {ids.length} héroe{ids.length === 1 ? "" : "s"}
+          </Aviso>
+        )}
+      </main>
+    </EquipoContext.Provider>
+  );
 }

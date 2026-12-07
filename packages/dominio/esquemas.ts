@@ -14,13 +14,15 @@ export const esquemaHeroe: z.ZodType<Heroe> = z.object({
   fuerza: z.number(),
   inteligencia: z.number(),
   velocidad: z.number(),
-  arte: z.object({
-    retrato: z.string(),
-    columna: z.number(),
-    fila: z.number(),
-    columnas: z.number(),
-    filas: z.number(),
-  }).optional(),
+  arte: z
+    .object({
+      retrato: z.string(),
+      columna: z.number(),
+      fila: z.number(),
+      columnas: z.number(),
+      filas: z.number(),
+    })
+    .optional(),
 });
 
 export const esquemaListaHeroes = z.array(esquemaHeroe);
@@ -51,7 +53,10 @@ export const esquemaPaginaHeroes = z.object({
 });
 
 export function rutaLegible(ruta: PropertyKey[], inicio = "heroes"): string {
-  return ruta.reduce<string>((texto, parte) => typeof parte === "number" ? texto + "[" + parte + "]" : texto + "." + String(parte), inicio);
+  return ruta.reduce<string>(
+    (texto, parte) => (typeof parte === "number" ? texto + "[" + parte + "]" : texto + "." + String(parte)),
+    inicio,
+  );
 }
 
 // Recibe la respuesta cruda de /catalogo y devuelve un EstadoCarga ya validado.
@@ -65,7 +70,10 @@ export function validarCatalogo(respuesta: unknown): EstadoCarga<Heroe[]> {
   const resultado = esquemaListaHeroes.safeParse(respuesta.heroes);
   if (!resultado.success) {
     const problema = resultado.error.issues[0];
-    return { estado: "error", mensaje: "Catálogo inválido: el campo " + rutaLegible(problema.path) + " no es válido (" + problema.message + ")" };
+    return {
+      estado: "error",
+      mensaje: "Catálogo inválido: el campo " + rutaLegible(problema.path) + " no es válido (" + problema.message + ")",
+    };
   }
   return { estado: "listo", datos: resultado.data };
 }

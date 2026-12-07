@@ -41,30 +41,78 @@ export function PanelEquipo({ heroes, misiones, misionId, elegirMision, mensaje,
     despachar({ tipo: "vaciar" });
     avisar("Vaciaste el equipo");
   };
-  return <section aria-labelledby="titulo-equipo">
-    <h2 id="titulo-equipo">Mi equipo ({equipo.length}/{MAX_EQUIPO})</h2>
-    {equipo.length === 0 ? <p className="vacio">Aún no has reclutado ningún héroe. Abre la ficha de un héroe del catálogo y pulsa «Reclutar».</p> : <>
-      <ul>{equipo.map((miembro) => <li key={miembro.id}>
-        {miembro.nombre} <button type="button" onClick={() => quitar(miembro)}>Quitar</button>
-      </li>)}</ul>
-      <div className="acciones"><button type="button" onClick={vaciar}>Vaciar equipo</button></div>
-    </>}
-    <p>Créditos del equipo: {creditos} ·Potencia: {resumen.potencia} · Roles: {resumen.roles.length ? resumen.roles.join(", ") : "ninguno"}</p>
-    <p><small>La potencia se calcula al instante con resumirEquipo (síncrono): no espera a la red.</small></p>
-    <label htmlFor="elegir-mision">Misión</label>
-    <select id="elegir-mision" value={misionId ?? ""} onChange={(evento) => elegirMision(evento.target.value ? Number(evento.target.value) : null)}>
-      <option value="">Elige una misión</option>
-      {misiones.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}
-    </select>
-    {mision && <p>Roles requeridos: {cubreRoles(equipo, mision.rolesRequeridos)
-      ? "✔ cubiertos"
-      : "✘ faltan: " + mision.rolesRequeridos.filter((rol) => !equipo.some((heroe) => heroe.rol === rol)).join(", ")}</p>}
-    <p>Misión: {nombreMision} · Presupuesto: {presupuesto} créditos</p>
-    {mision && !verBriefing && <button type="button" onClick={() => setVerBriefing(true)}>Ver briefing</button>}
-    {mision && verBriefing && <Suspense fallback={<p role="status">Cargando briefing…</p>}>
-      <BriefingMision mision={mision} equipo={equipo} />
-    </Suspense>}
-    <Aviso variante={mensaje.variante}>{mensaje.texto}</Aviso>
-    <BorradorEquipo />
-  </section>;
+  return (
+    <section aria-labelledby="titulo-equipo">
+      <h2 id="titulo-equipo">
+        Mi equipo ({equipo.length}/{MAX_EQUIPO})
+      </h2>
+      {equipo.length === 0 ? (
+        <p className="vacio">
+          Aún no has reclutado ningún héroe. Abre la ficha de un héroe del catálogo y pulsa «Reclutar».
+        </p>
+      ) : (
+        <>
+          <ul>
+            {equipo.map((miembro) => (
+              <li key={miembro.id}>
+                {miembro.nombre}{" "}
+                <button type="button" onClick={() => quitar(miembro)}>
+                  Quitar
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="acciones">
+            <button type="button" onClick={vaciar}>
+              Vaciar equipo
+            </button>
+          </div>
+        </>
+      )}
+      <p>
+        Créditos del equipo: {creditos} ·Potencia: {resumen.potencia} · Roles:{" "}
+        {resumen.roles.length ? resumen.roles.join(", ") : "ninguno"}
+      </p>
+      <p>
+        <small>La potencia se calcula al instante con resumirEquipo (síncrono): no espera a la red.</small>
+      </p>
+      <label htmlFor="elegir-mision">Misión</label>
+      <select
+        id="elegir-mision"
+        value={misionId ?? ""}
+        onChange={(evento) => elegirMision(evento.target.value ? Number(evento.target.value) : null)}
+      >
+        <option value="">Elige una misión</option>
+        {misiones.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.nombre}
+          </option>
+        ))}
+      </select>
+      {mision && (
+        <p>
+          Roles requeridos:{" "}
+          {cubreRoles(equipo, mision.rolesRequeridos)
+            ? "✔ cubiertos"
+            : "✘ faltan: " +
+              mision.rolesRequeridos.filter((rol) => !equipo.some((heroe) => heroe.rol === rol)).join(", ")}
+        </p>
+      )}
+      <p>
+        Misión: {nombreMision} · Presupuesto: {presupuesto} créditos
+      </p>
+      {mision && !verBriefing && (
+        <button type="button" onClick={() => setVerBriefing(true)}>
+          Ver briefing
+        </button>
+      )}
+      {mision && verBriefing && (
+        <Suspense fallback={<p role="status">Cargando briefing…</p>}>
+          <BriefingMision mision={mision} equipo={equipo} />
+        </Suspense>
+      )}
+      <Aviso variante={mensaje.variante}>{mensaje.texto}</Aviso>
+      <BorradorEquipo />
+    </section>
+  );
 }

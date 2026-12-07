@@ -20,12 +20,16 @@ afterEach(cleanup);
 
 function Prueba() {
   const [abierto, setAbierto] = useState(false);
-  return <>
-    <button type="button" onClick={() => setAbierto(true)}>Ver ficha</button>
-    <Dialogo abierto={abierto} titulo="Ficha de Raíz" onCerrar={() => setAbierto(false)}>
-      <p>Control · 20 créditos</p>
-    </Dialogo>
-  </>;
+  return (
+    <>
+      <button type="button" onClick={() => setAbierto(true)}>
+        Ver ficha
+      </button>
+      <Dialogo abierto={abierto} titulo="Ficha de Raíz" onCerrar={() => setAbierto(false)}>
+        <p>Control · 20 créditos</p>
+      </Dialogo>
+    </>
+  );
 }
 
 function dialogo(): HTMLDialogElement {

@@ -5,7 +5,10 @@ export type UrlApi = { ok: true; url: string } | { ok: false; mensaje: string };
 export function validarUrlApi(valor: string | undefined, nombre = "VITE_NEXO_API"): UrlApi {
   const texto = valor?.trim() ?? "";
   if (!texto) {
-    return { ok: false, mensaje: "Falta la variable " + nombre + ". Copia .env.example como .env y reinicia npm run dev." };
+    return {
+      ok: false,
+      mensaje: "Falta la variable " + nombre + ". Copia .env.example como .env y reinicia npm run dev.",
+    };
   }
   let url: URL;
   try {
