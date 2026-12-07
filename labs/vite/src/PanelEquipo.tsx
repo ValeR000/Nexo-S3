@@ -4,6 +4,7 @@ import { cubreRoles, resumirEquipo } from "../../../packages/dominio/resumir";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { MAX_EQUIPO, useEquipo } from "./EquipoContext";
+import { BorradorEquipo } from "./BorradorEquipo";
 
 // Import dinámico: el briefing va en un chunk aparte y solo se descarga al pulsar "Ver briefing".
 const BriefingMision = lazy(() => import("./BriefingMision"));
@@ -63,5 +64,6 @@ export function PanelEquipo({ heroes, misiones, misionId, elegirMision, aviso, a
       <BriefingMision mision={mision} equipo={equipo} />
     </Suspense>}
     <p role="status">{aviso}</p>
+    <BorradorEquipo />
   </section>;
 }

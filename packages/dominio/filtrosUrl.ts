@@ -1,22 +1,28 @@
-// Estado que vive en la URL: el texto de búsqueda (?q=) y la misión elegida (?mision=).
-export type Filtros = { q: string; mision: number | null };
+import { serializarFiltros } from "./filtros";
 
-// Lee los filtros de un location.search ("?q=bruma&mision=2"). Una misión que no sea un entero positivo se ignora.
+// Estado que vive en la URL: el nombre buscado (?nombre=), el rol elegido (?rol=) y la misión (?mision=).
+export type Filtros = { nombre: string; rol: string; mision: number | null };
+
+// Lee los filtros de un location.search ("?nombre=bruma&rol=Vanguardia&mision=2").
+// En la URL todo es texto: la misión se convierte a número y, si no es un entero positivo, se ignora.
 export function leerFiltros(search: string): Filtros {
   const parametros = new URLSearchParams(search);
   const mision = parametros.get("mision") ?? "";
   return {
-    q: parametros.get("q") ?? "",
+    nombre: parametros.get("nombre") ?? "",
+    rol: parametros.get("rol") ?? "",
     mision: /^[1-9]\d*$/.test(mision) ? Number(mision) : null,
   };
 }
 
 // Devuelve el nuevo search con los filtros, conservando los demás parámetros (por ejemplo ?lento=1).
-// Los filtros vacíos se quitan para que la URL quede limpia.
+// nombre y rol se codifican con serializarFiltros; los filtros vacíos se quitan para que la URL quede limpia.
 export function escribirFiltros(filtros: Filtros, searchActual = ""): string {
   const parametros = new URLSearchParams(searchActual);
-  if (filtros.q) parametros.set("q", filtros.q);
-  else parametros.delete("q");
+  for (const [clave, valor] of new URLSearchParams(serializarFiltros(filtros.nombre, filtros.rol))) {
+    if (valor) parametros.set(clave, valor);
+    else parametros.delete(clave);
+  }
   if (filtros.mision !== null) parametros.set("mision", String(filtros.mision));
   else parametros.delete("mision");
   const texto = parametros.toString();
