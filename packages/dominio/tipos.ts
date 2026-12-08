@@ -35,3 +35,12 @@ export type Mision = {
   objetivo: number;
   rolesRequeridos: string[];
 };
+
+// Usuario autenticado de la API v2 (contrato OpenAPI «Usuario»): respuesta de GET /auth/me.
+// El registro siempre crea operadores; la docente habilita las cuentas coordinadoras.
+export type Rol = "operador" | "coordinador";
+export type Usuario = { id: number; usuario: string; rol: Rol };
+
+// Sesión de la API v2 (contrato «Sesion»): respuesta de POST /auth/registro (201) y POST /auth/login (200).
+// expiraEn es una fecha ISO: el token dura ocho horas y POST /auth/logout lo revoca antes.
+export type Sesion = { token: string; expiraEn: string; usuario: Usuario };

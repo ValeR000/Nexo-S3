@@ -1,27 +1,134 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import type { Sesion, Usuario } from "@dominio/tipos";
+import { cerrarSesion, iniciarSesion, obtenerUsuarioActual, registrarUsuario, type Credenciales } from "../lib/acceso";
+import { esErrorHttp } from "../lib/http";
 
-export type Usuario = { id: number; usuario: string; rol: "operador" | "coordinador" };
-export type Sesion = { token: string; expiraEn: string; usuario: Usuario };
+export type { Rol, Sesion, Usuario } from "@dominio/tipos";
+
+// Qué está esperando la sesión: la interfaz desactiva botones y muestra «Ingresando…» o «Saliendo…».
+export type Operacion = "ingresando" | "registrando" | "saliendo";
 
 type ValorSesion = {
   sesion: Sesion | null;
-  guardarSesion: (sesion: Sesion) => void;
-  limpiarSesion: () => void;
+  usuario: Usuario | null;
+  // Token para Authorization; "" sin sesión (la API responde 401).
+  token: string;
+  cargando: boolean;
+  operacion: Operacion | null;
+  // Por qué se cerró la sesión sin pulsar «Salir» (401): se muestra en /ingresar.
+  aviso: string | null;
+  iniciar: (datos: Credenciales) => Promise<void>;
+  registrar: (datos: Credenciales) => Promise<void>;
+  salir: () => Promise<void>;
+  // Para los servicios con token: ante un 401 con sesión abierta la limpia y devuelve true.
+  atenderRechazo: (error: unknown) => boolean;
+};
+
+type Props = {
+  children: ReactNode;
+  // Se llama cuando la sesión termina (salir con 204 o un 401): Proveedores lleva al login con el router.
+  onSesionTerminada?: () => void;
 };
 
 const SesionContext = createContext<ValorSesion | null>(null);
 
-// La API docente pide guardar el token solo en memoria: nada de localStorage
-// ni cookies. Al recargar, la persona vuelve a iniciar sesión (paso 19).
-export function SesionProveedor({ children }: { children: ReactNode }) {
+const es401 = (error: unknown) => esErrorHttp(error) && error.status === 401;
+
+// Sesión de la API docente (paso 19). Se guarda SOLO en memoria (useState): nada de localStorage ni cookies,
+// así otro script de la página no puede leer el token de un almacenamiento y al recargar se vuelve a ingresar.
+export function SesionProveedor({ children, onSesionTerminada }: Props) {
   const [sesion, setSesion] = useState<Sesion | null>(null);
-  return (
-    <SesionContext.Provider value={{ sesion, guardarSesion: setSesion, limpiarSesion: () => setSesion(null) }}>
-      {children}
-    </SesionContext.Provider>
+  const [operacion, setOperacion] = useState<Operacion | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const token = sesion?.token ?? "";
+
+  // Vacía la sesión local; los componentes con datos privados dependen de ella y se desmontan o se vacían.
+  const terminar = useCallback(
+    (motivo: string | null) => {
+      setSesion(null);
+      setAviso(motivo);
+      onSesionTerminada?.();
+    },
+    [onSesionTerminada],
   );
+
+  // GET /auth/me al tener un token: confirma la sesión y trae el rol vigente (la docente puede habilitar el rol
+  // coordinador después del registro). La limpieza marca la respuesta como vencida: si llega después de salir o de
+  // cambiar de cuenta, se descarta y no vuelve a poner un usuario en el Context.
+  useEffect(() => {
+    if (!token) return;
+    let vigente = true;
+    obtenerUsuarioActual(token)
+      .then((usuario) => {
+        if (vigente) setSesion((actual) => (actual ? { ...actual, usuario } : actual));
+      })
+      .catch((error: unknown) => {
+        // 401: el token venció o fue revocado. Un fallo de red no cierra la sesión: se conserva la del login.
+        if (vigente && es401(error)) terminar("Tu sesión venció o fue cerrada. Vuelve a ingresar.");
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [token, terminar]);
+
+  async function entrar(tipo: Operacion, pedirSesion: () => Promise<Sesion>) {
+    setOperacion(tipo);
+    try {
+      const nueva = await pedirSesion();
+      setSesion(nueva);
+      setAviso(null);
+    } finally {
+      setOperacion(null);
+    }
+  }
+
+  // Los errores (401, 409, 400, red) se propagan al formulario, que muestra el mensaje según el estado.
+  const iniciar = (datos: Credenciales) => entrar("ingresando", () => iniciarSesion(datos));
+  const registrar = (datos: Credenciales) => entrar("registrando", () => registrarUsuario(datos));
+
+  // POST /auth/logout. Con 204 vacía la sesión. Con 401 el token ya no servía: también se vacía.
+  // Con la red caída (o un 5xx) NO se confirma el cierre: el error sube a la cabecera, que ofrece reintentar,
+  // porque el token seguiría vivo en la API aunque la app lo olvidara.
+  async function salir() {
+    if (!sesion) return;
+    setOperacion("saliendo");
+    try {
+      await cerrarSesion(sesion.token);
+      terminar(null);
+    } catch (error: unknown) {
+      if (!es401(error)) throw error;
+      terminar(null);
+    } finally {
+      setOperacion(null);
+    }
+  }
+
+  // Estable mientras no cambie el token: los efectos que lo usan no vuelven a pedir datos en cada render.
+  // Sin sesión un 401 no limpia nada: la interfaz solo muestra el mensaje y el enlace a /ingresar.
+  const atenderRechazo = useCallback(
+    (error: unknown): boolean => {
+      if (!token || !es401(error)) return false;
+      terminar("Tu sesión venció o fue cerrada. Vuelve a ingresar.");
+      return true;
+    },
+    [token, terminar],
+  );
+
+  const valor: ValorSesion = {
+    sesion,
+    usuario: sesion?.usuario ?? null,
+    token,
+    cargando: operacion !== null,
+    operacion,
+    aviso,
+    iniciar,
+    registrar,
+    salir,
+    atenderRechazo,
+  };
+  return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>;
 }
 
 export function useSesion() {
@@ -30,8 +137,7 @@ export function useSesion() {
   return valor;
 }
 
-// Punto único de lectura del token para los servicios con sesión (paso 18). Mientras no exista el inicio de
-// sesión (paso 19), devuelve "" y la API responde 401: la interfaz muestra ese mensaje con un enlace a /ingresar.
+// Punto único de lectura del token para los servicios con sesión (pasos 18 y 19). Sin sesión devuelve "".
 export function useToken(): string {
-  return useSesion().sesion?.token ?? "";
+  return useSesion().token;
 }

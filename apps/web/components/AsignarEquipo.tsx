@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { Asignacion, Equipo } from "@dominio/tipos";
-import { useToken } from "../context/sesion";
+import { useSesion } from "../context/sesion";
 import { crearAsignacion, listarAsignaciones } from "../lib/asignaciones";
 import { listarEquipos } from "../lib/equipos";
 import { AvisoApi } from "./AvisoApi";
@@ -20,7 +20,8 @@ type Props = {
 // crearAsignacion({ equipoId, misionId }). Después vuelve a consultar las asignaciones de la API.
 // Un 409 (ese equipo ya está en esta misión) se muestra junto al botón con el mensaje de la API.
 export function AsignarEquipo({ misionId, version }: Props) {
-  const token = useToken();
+  // Paso 19: un 401 con sesión abierta (token vencido o revocado) la limpia y lleva al login.
+  const { token, atenderRechazo } = useSesion();
   const [carga, setCarga] = useState<Carga>({ estado: "cargando" });
   const [recargas, setRecargas] = useState(0);
   const [equipoId, setEquipoId] = useState("");
@@ -32,11 +33,15 @@ export function AsignarEquipo({ misionId, version }: Props) {
     let vigente = true;
     Promise.all([listarEquipos(token), listarAsignaciones(token)])
       .then(([equipos, asignaciones]) => vigente && setCarga({ estado: "listo", datos: { equipos, asignaciones } }))
-      .catch((fallo: unknown) => vigente && setCarga({ estado: "error", error: fallo }));
+      .catch((fallo: unknown) => {
+        if (!vigente) return;
+        atenderRechazo(fallo);
+        setCarga({ estado: "error", error: fallo });
+      });
     return () => {
       vigente = false;
     };
-  }, [token, version, recargas]);
+  }, [token, version, recargas, atenderRechazo]);
 
   const recargar = () => setRecargas((numero) => numero + 1);
 
@@ -50,6 +55,7 @@ export function AsignarEquipo({ misionId, version }: Props) {
       setAviso(`Equipo asignado a la misión (asignación n.º ${asignacion.id}).`);
       recargar();
     } catch (fallo: unknown) {
+      atenderRechazo(fallo);
       setError(fallo);
     } finally {
       setEnviando(false);

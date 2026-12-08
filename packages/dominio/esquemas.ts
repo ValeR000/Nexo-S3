@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Asignacion, Equipo, Heroe, Mision } from "./tipos";
+import type { Asignacion, Equipo, Heroe, Mision, Sesion, Usuario } from "./tipos";
 import { esObjeto, type EstadoCarga } from "./estado";
 
 // Mensajes de error de Zod en español.
@@ -85,6 +85,21 @@ export const esquemaAsignacion: z.ZodType<Asignacion> = z.object({
 });
 
 export const esquemaListaAsignaciones = z.array(esquemaAsignacion);
+
+// Usuario de la API v2 (contrato «Usuario»): respuesta de GET /auth/me. El rol solo puede ser uno de los dos.
+export const esquemaUsuario: z.ZodType<Usuario> = z.object({
+  id: z.number().int().positive(),
+  usuario: z.string(),
+  rol: z.enum(["operador", "coordinador"]),
+});
+
+// Sesión de la API v2 (contrato «Sesion»): respuesta de registro (201) y login (200).
+// Un token vacío no sirve para Authorization: se rechaza aquí y no llega al Context.
+export const esquemaSesion: z.ZodType<Sesion> = z.object({
+  token: z.string().min(1),
+  expiraEn: z.string(),
+  usuario: esquemaUsuario,
+});
 
 export function rutaLegible(ruta: PropertyKey[], inicio = "heroes"): string {
   return ruta.reduce<string>(

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { Asignacion, Equipo, Mision } from "@dominio/tipos";
-import { useToken } from "../context/sesion";
+import { useSesion } from "../context/sesion";
 import {
   actualizarAsignacion,
   eliminarAsignacion,
@@ -23,7 +23,8 @@ type Borrado = { tipo: "equipo" | "asignacion"; id: number; titulo: string };
 // del nombre), reemplazarEquipo (PUT de los integrantes) y eliminarEquipo (DELETE 204, con confirmación).
 // Después de cada escritura se vuelve a consultar la API en vez de cambiar la lista a mano.
 export function MisEquipos({ misiones }: { misiones: Mision[] }) {
-  const token = useToken();
+  // Paso 19: un 401 (token vencido o revocado) limpia la sesión del Context y lleva al login.
+  const { token, atenderRechazo } = useSesion();
   const [carga, setCarga] = useState<Carga>({ estado: "cargando" });
   const [version, setVersion] = useState(0);
   const [actualizando, setActualizando] = useState(false);
@@ -35,12 +36,16 @@ export function MisEquipos({ misiones }: { misiones: Mision[] }) {
     let vigente = true;
     Promise.all([listarEquipos(token), listarAsignaciones(token)])
       .then(([equipos, asignaciones]) => vigente && setCarga({ estado: "listo", datos: { equipos, asignaciones } }))
-      .catch((error: unknown) => vigente && setCarga({ estado: "error", error }))
+      .catch((error: unknown) => {
+        if (!vigente) return;
+        atenderRechazo(error);
+        setCarga({ estado: "error", error });
+      })
       .finally(() => vigente && setActualizando(false));
     return () => {
       vigente = false;
     };
-  }, [token, version]);
+  }, [token, version, atenderRechazo]);
 
   // Se llama desde eventos (después de escribir o al reintentar); el efecto vuelve a consultar la API.
   const recargar = () => {
@@ -58,6 +63,7 @@ export function MisEquipos({ misiones }: { misiones: Mision[] }) {
       setBorrado(null);
       recargar();
     } catch (error: unknown) {
+      atenderRechazo(error);
       setErrorBorrado(error);
     } finally {
       setBorrando(false);
@@ -192,6 +198,7 @@ type PropsFila = {
 };
 
 function FilaEquipo({ equipo, token, onCambio, onEliminar }: PropsFila) {
+  const { atenderRechazo } = useSesion();
   const [editando, setEditando] = useState(false);
   const [nombre, setNombre] = useState(equipo.nombre);
   const [integrantes, setIntegrantes] = useState(equipo.integrantes.join(", "));
@@ -208,6 +215,7 @@ function FilaEquipo({ equipo, token, onCambio, onEliminar }: PropsFila) {
       await operacion();
     } catch (fallo: unknown) {
       // Los campos no se borran: con un 400 se corrige lo escrito y se vuelve a enviar.
+      atenderRechazo(fallo);
       setError({ accion, error: fallo });
     } finally {
       setOcupado(false);
@@ -324,6 +332,7 @@ type PropsAsignacion = {
 // Fila de una asignación: obtenerAsignacion («Ver detalle»), actualizarAsignacion (PATCH solo de la misión),
 // reemplazarAsignacion (PUT de equipo y misión) y eliminarAsignacion (con confirmación).
 function FilaAsignacion({ asignacion, token, texto, equipos, misiones, onCambio, onEliminar }: PropsAsignacion) {
+  const { atenderRechazo } = useSesion();
   const [modificando, setModificando] = useState(false);
   const [equipoId, setEquipoId] = useState(asignacion.equipoId);
   const [misionId, setMisionId] = useState(asignacion.misionId);
@@ -337,6 +346,7 @@ function FilaAsignacion({ asignacion, token, texto, equipos, misiones, onCambio,
     try {
       await operacion();
     } catch (fallo: unknown) {
+      atenderRechazo(fallo);
       setError({ accion, error: fallo });
     } finally {
       setOcupado(false);
