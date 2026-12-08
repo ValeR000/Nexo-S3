@@ -696,7 +696,7 @@ Cada paso corta el job si falla: con la prueba rota, CI se detuvo en `npm test` 
 La protección de `main` exige el check `verificar` en verde para fusionar, y se aplica también a mí como administradora.
 Vercel desplegará `main` en el paso 28, así que a producción solo llega código que pasó lint, tipos, pruebas y builds.
 - **Decisión propia:** Los cinco comandos aprobados se quedan tal cual y en su orden. Lo que la plataforma pide además (app web, signals) va en pasos nuevos después de `npm run build`, para que cada fallo se vea con su propio nombre. Agregué `build:wasm` y `format:check` porque en los pasos 24 y 25 fueron justo los que se rompían sin que lo notara. `NEXT_PUBLIC_NEXO_API` es pública (llega al navegador), así que va como `env` del workflow y no como secreto. Antes, `apps/web` funcionaba solo porque `config.ts` tiene un valor por defecto. En la protección activé `enforce_admins`: si no, como dueña del repositorio podría fusionar con el check en rojo, y ya no sería cierto que a main solo llega código en verde. No pedí revisiones para poder fusionar sola. Rompí la prueba en la rama y no en main, y la revertí con un commit nuevo en vez de borrar el commit, para no reescribir historial y para que las tres ejecuciones queden enlazadas.
-- **Commit:** 7d54626 (workflow) y PENDIENTE
+- **Commit:** 7d54626 (workflow) y f4d24a3 (docs/ci.md, protección de main y evidencia)
 
 ## Módulo 6 · Despliegue en producción
 
