@@ -452,7 +452,7 @@ El token vive solo en memoria (Context) para no dejarlo en `localStorage`, donde
 Cerrar sesión es pedirle a la API que revoque el token: si la red falla, el token sigue vivo, por eso la app no dice que salió.
 Ocultar «Coordinación» a un operador es solo comodidad; la protección real es la respuesta de la API.
 - **Decisión propia:** Antes de escribir `/ingresar` revisé `recorrido.spec.ts`. Busca el campo con `getByLabel(/alias/i)` y, con dos formularios visibles (login y registro), encontraría dos campos y fallaría. Por eso hice un solo formulario con dos modos. El botón «Salir» no cambia de texto mientras espera (la prueba busca `^salir$`); la carga se anuncia aparte. La navegación al login va en `Proveedores` (prop `onSesionTerminada`) y no dentro del Context, así el Context se prueba sin el router de Next. `atenderRechazo` solo limpia si hay sesión: `AsignarEquipo` consulta al montar `/formacion/1` y, sin esa condición, mandaría al login a quien solo está mirando. Lo hice estable con `useCallback` para usarlo como dependencia de los efectos sin desactivar ESLint. Un logout con 401 también vacía la sesión, porque el token ya no servía; un fallo de red en `/auth/me` no la cierra. La primera versión de la prueba de `/auth/me` tardía pasaba aun sin la limpieza del efecto. La reescribí con un segundo login de otra cuenta y verifiqué que falla al quitar `vigente = false`. Al leer el E2E vi que, tras ingresar, usa `page.goto`, que recarga la página: con la sesión solo en memoria se pierde y el guardado recibiría 401. No toqué la prueba; queda para el paso 26.
-- **Commit:**
+- **Commit:** 6f5c00b
 
 ## Módulo 5 · Formularios complejos
 
