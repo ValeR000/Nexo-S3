@@ -38,7 +38,7 @@ Un tema por fila, en el orden del enunciado. El detalle de cada uno está en su 
 | 6.3 | CI/CD y DevOps | `.github/workflows/ci.yml` → `verificar` | [ejecución roja](https://github.com/ValeR000/Nexo-S3/actions/runs/48150247455) y [verde](https://github.com/ValeR000/Nexo-S3/actions/runs/48150474999) | 7d54626, f4d24a3 |
 | 6.4 | Despliegue en producción | _pendiente (paso 28, PR #22)_ | | |
 | 6.5 | WebAssembly | `wasm/potencia.wat` → `media` | `tests/potenciaWasm.test.ts` | 02a50ce |
-| 6.6 | Profesionalización frontend | `packages/dominio/revisarEntrega.ts` → `revisarEntrega` | `tests/revisarEntrega.test.ts` | PENDIENTE |
+| 6.6 | Profesionalización frontend | `packages/dominio/revisarEntrega.ts` → `revisarEntrega` | `tests/revisarEntrega.test.ts` | 3ea5e3b |
 
 ## Módulo 3 · Gestores de paquetes
 
@@ -775,4 +775,4 @@ Las evidencias envejecen: el código se reorganiza en pasos posteriores y una ru
 La prueba E2E fallaba por diseño, no por mala suerte: `page.goto` recarga la página y la sesión vivía solo en memoria.
 El README, las licencias, las incidencias y la demo son lo que lee quien revisa antes de abrir el código.
 - **Decisión propia:** No toqué `recorrido.spec.ts`: la guía dice que solo se cambia el objeto `textos`. Elegí `sessionStorage` y no `localStorage`, porque dura lo que la pestaña y no queda en disco. Lo leído se valida como un dato externo y se borra con cualquier 401; una cookie `HttpOnly` necesitaría un backend, que está prohibido. Añadí `restaurando` porque, sin él, `/equipos` mostraría «Necesitas una sesión» durante un instante antes de restaurarla. El script reveló referencias reales desactualizadas (por ejemplo, `TarjetaHeroe.tsx` se renombró en el paso 12); las corregí apuntando al código actual y dejando entre paréntesis dónde estaba en su commit. Algunas rutas se citan justamente porque no existen (no hay `pnpm-lock.yaml`, ni `.env.local` en git); quedan en una lista explícita con su motivo, en vez de relajar la comprobación. No inventé la 6.4: queda marcada como faltante hasta que exista la URL de Vercel. Los `<Pendiente>` del esqueleto que quedaban eran funciones sin hacer (puestos y diálogo), así que las implementé con su prueba en vez de solo borrar el aviso. `tsx` entra con la misma versión y en el mismo lugar que en el paso 28, para que los dos PR no choquen.
-- **Commit:** PENDIENTE
+- **Commit:** 3ea5e3b
