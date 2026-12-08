@@ -7,6 +7,8 @@ export default defineConfig({
   // Mismo alias que tsconfig.json (paths) y labs/vite/vite.config.ts.
   resolve: { alias: { "@dominio": fileURLToPath(new URL("./packages/dominio", import.meta.url)) } },
   test: {
+    // jest-dom: matchers para el DOM (toBeInTheDocument, toHaveTextContent…).
+    setupFiles: ["tests/setup.ts"],
     exclude: [...configDefaults.exclude, "tests/e2e/**", "dist/**", ".next/**"],
   },
 });
