@@ -3,8 +3,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Asignacion, Equipo } from "@dominio/tipos";
 import { useSesion } from "../context/sesion";
-import { crearAsignacion, listarAsignaciones } from "../lib/asignaciones";
+import { listarAsignaciones } from "../lib/asignaciones";
 import { listarEquipos } from "../lib/equipos";
+import { asignarEquipo } from "../lib/graphql";
 import { AvisoApi } from "./AvisoApi";
 
 type Datos = { equipos: Equipo[]; asignaciones: Asignacion[] };
@@ -16,9 +17,10 @@ type Props = {
   version: number;
 };
 
-// Asignar un equipo guardado a esta misión por REST (paso 18): elige uno de listarEquipos y lo envía con
-// crearAsignacion({ equipoId, misionId }). Después vuelve a consultar las asignaciones de la API.
-// Un 409 (ese equipo ya está en esta misión) se muestra junto al botón con el mensaje de la API.
+// Asignar un equipo guardado a esta misión: elige uno de listarEquipos (REST) y lo envía con la mutación GraphQL
+// asignarEquipo({ equipoId, misionId }) (paso 22; antes crearAsignacion por REST, paso 18). Después vuelve a
+// consultar las asignaciones de la API. Los errors de GraphQL llegan con el status de extensions aunque el HTTP
+// sea 200: un 409 (ese equipo ya está en esta misión) se muestra junto al botón y un 401 limpia la sesión.
 export function AsignarEquipo({ misionId, version }: Props) {
   // Paso 19: un 401 con sesión abierta (token vencido o revocado) la limpia y lleva al login.
   const { token, atenderRechazo } = useSesion();
@@ -45,13 +47,18 @@ export function AsignarEquipo({ misionId, version }: Props) {
 
   const recargar = () => setRecargas((numero) => numero + 1);
 
-  async function asignar(evento: FormEvent<HTMLFormElement>) {
+  function asignar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    void enviar(Number(equipoId));
+  }
+
+  // Separado del submit para que «Reintentar» (red caída) repita la misma mutación.
+  async function enviar(id: number) {
     setEnviando(true);
     setError(null);
     setAviso("");
     try {
-      const asignacion = await crearAsignacion(token, { equipoId: Number(equipoId), misionId });
+      const asignacion = await asignarEquipo(token, { equipoId: id, misionId });
       setAviso(`Equipo asignado a la misión (asignación n.º ${asignacion.id}).`);
       recargar();
     } catch (fallo: unknown) {
@@ -77,7 +84,7 @@ export function AsignarEquipo({ misionId, version }: Props) {
         />
       )}
       {carga.estado === "listo" && (
-        <form onSubmit={(evento) => void asignar(evento)}>
+        <form onSubmit={asignar}>
           <p>
             Asignaciones de esta misión:{" "}
             {carga.datos.asignaciones.filter((asignacion) => asignacion.misionId === misionId).length}
@@ -106,7 +113,14 @@ export function AsignarEquipo({ misionId, version }: Props) {
       )}
       {enviando && <p role="status">Enviando a la API…</p>}
       {aviso && <p role="status">{aviso}</p>}
-      {error !== null && <AvisoApi error={error} accion="asignar el equipo" onRefrescar={recargar} />}
+      {error !== null && (
+        <AvisoApi
+          error={error}
+          accion="asignar el equipo"
+          onRefrescar={recargar}
+          onReintentar={() => void enviar(Number(equipoId))}
+        />
+      )}
     </section>
   );
 }

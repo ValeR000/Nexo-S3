@@ -24,3 +24,4 @@ apps/web/lib/operaciones.ts
 apps/web/lib/autenticacion.ts
 apps/web/lib/formulario.ts
 apps/web/lib/respuestaEquipo.ts
+apps/web/lib/consultas.ts
