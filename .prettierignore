@@ -18,3 +18,4 @@ tests/e2e/recorrido.spec.ts
 apps/web/next-env.d.ts
 # Código aprobado por la plataforma: se conserva exacto.
 apps/web/components/EnlaceHeroe.tsx
+apps/web/lib/catalogoServidor.ts

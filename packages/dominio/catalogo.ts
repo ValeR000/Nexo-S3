@@ -1,7 +1,7 @@
 import type { Heroe, Mision } from "./tipos";
 import { cargarJSON } from "./cargar";
 import { esObjeto } from "./estado";
-import { esquemaHeroe, esquemaPaginaHeroes, rutaLegible, validarMisiones } from "./esquemas";
+import { esquemaCatalogo, esquemaHeroe, esquemaPaginaHeroes, rutaLegible, validarMisiones } from "./esquemas";
 
 export const PAGINAS_HEROES = [1, 2, 3];
 
@@ -50,6 +50,20 @@ export async function cargarHeroe(base: string, id: number, signal?: AbortSignal
     const problema = resultado.error.issues[0];
     const campo = rutaLegible(problema.path, "").replace(/^\./, "");
     throw new ErrorValidacion("héroe " + id + ": el campo " + campo + " no es válido (" + problema.message + ")");
+  }
+  return resultado.data;
+}
+
+// Valida la respuesta cruda de /catalogo (llega como unknown, por ejemplo de cargarCatalogoServidor).
+// A diferencia de validarMisiones, no devuelve [] si algo falla: lanza ErrorValidacion para que la página
+// muestre app/error.tsx en vez de una lista vacía que parezca correcta.
+export function interpretarCatalogo(datos: unknown): { heroes: Heroe[]; misiones: Mision[] } {
+  const resultado = esquemaCatalogo.safeParse(datos);
+  if (!resultado.success) {
+    const problema = resultado.error.issues[0];
+    throw new ErrorValidacion(
+      "catálogo: el campo " + rutaLegible(problema.path, "catalogo") + " no es válido (" + problema.message + ")",
+    );
   }
   return resultado.data;
 }

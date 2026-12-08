@@ -44,6 +44,14 @@ export function validarMisiones(respuesta: unknown): Mision[] {
   return resultado.success ? resultado.data : [];
 }
 
+// Respuesta completa de /catalogo (API v2) que usa Next en el servidor: héroes y misiones obligatorios.
+// z.object descarta los campos que no están en el esquema (slug, poder, descripcion…), así al componente
+// cliente solo llegan datos validados y serializables.
+export const esquemaCatalogo = z.object({
+  heroes: esquemaListaHeroes,
+  misiones: z.array(esquemaMision),
+});
+
 // Forma de una página de la API v1: { count, next, previous, results }.
 export const esquemaPaginaHeroes = z.object({
   count: z.number(),

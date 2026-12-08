@@ -328,11 +328,32 @@ Un workspace de npm deja varias apps en un mismo repositorio con un solo `packag
 
 ## Módulo 4 · Arquitecturas de rendering
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Mostrar las cuatro estrategias de rendering con un ejemplo cada una (SSG, SSR, RSC y CSR), cargar el catálogo en el servidor con `cargarCatalogoServidor` (URL recibida, `no-store`, sin datos fijos, propaga errores HTTP y de red), validar con Zod antes de usarlo y explicar qué llega en el HTML inicial y qué se hidrata.
+- **Dónde:**
+  - `apps/web/lib/catalogoServidor.ts` → `cargarCatalogoServidor(api)` (código que pasó las pruebas de la plataforma; excluido de Prettier para conservarlo exacto).
+  - `packages/dominio/esquemas.ts` → `esquemaCatalogo`; `packages/dominio/catalogo.ts` → `interpretarCatalogo(datos: unknown)`: devuelve `{ heroes, misiones }` validados o lanza `ErrorValidacion` con la ruta del campo.
+  - SSG: `apps/web/app/acerca/page.tsx` → `Acerca` (qué es NEXO y las reglas del equipo, sin fetch).
+  - SSR + RSC: `apps/web/app/catalogo/page.tsx` → `Catalogo` (servidor: `cargarCatalogoServidor(API_NEXO)` + `interpretarCatalogo`) y `apps/web/components/FiltrosCatalogo.tsx` → `FiltrosCatalogo` (`"use client"`: `useSearchParams` + `leerFiltros`, `filtrarHeroes`, `escribirFiltros` que usa `serializarFiltros`, `router.replace`; cada héroe con `EnlaceHeroe`).
+  - CSR: `apps/web/components/Planificador.tsx` → `Planificador` (`"use client"`: `useEffect` pide `/catalogo`, `useReducer(equipoReducer)`, `resumirEquipo` para coste y potencia), usado en `apps/web/app/formacion/[id]/page.tsx`.
+  - Campaña: `apps/web/app/(campana)/page.tsx` → `Campana` (misiones con `cargarCatalogoServidor`, una tarjeta por misión con nombre, presupuesto, objetivo y roles, enlazada a `/formacion/[id]`), `apps/web/app/(campana)/loading.tsx` y `campana.module.css`. El error lo sigue mostrando `apps/web/app/error.tsx` con «Reintentar».
+  - `vitest.config.ts` → `resolve.dedupe: ["react", "react-dom"]`. `docs/rendering.md` → qué llega en el HTML y qué se hidrata en `/acerca`, `/catalogo` y el planificador.
+  - En la interfaz: «Acerca» en la cabecera abre `/acerca`. En `/catalogo`, «Buscar por nombre» y «Rol» filtran la lista y cambian la URL (`/catalogo?nombre=vol&rol=Vanguardia`); al abrir ese enlace la lista ya sale filtrada. En `/` aparecen las tarjetas de misión y el botón «Empezar con «Apagón en el puerto»». En `/formacion/1`, el «Planificador» con «Planificar con …», coste y potencia.
+- **Cómo se comprueba:**
+  - `tests/catalogoServidor.test.ts` (fetch simulado): pide `{api}/catalogo` con `{ cache: "no-store" }` con y sin barra final (también `///`); usa la URL recibida y devuelve lo que responde la API; un 503 o un 404 rechazan con `message: "HTTP 503"` y `status: 503`; el error de red se propaga tal cual. `interpretarCatalogo`: descarta campos extra, lanza `ErrorValidacion` con `catalogo.heroes[0].coste` y rechaza respuestas sin misiones o que no son objetos.
+  - `tests/FiltrosCatalogo.test.tsx` (`next/navigation` simulado): sin filtros muestra todos con enlace a `/heroes/{id}`; lee `?nombre=vol&rol=Control` de la URL inicial; al escribir filtra y llama a `router.replace("/catalogo?nombre=VOL")`; conserva `?lento=1` y quita los filtros vacíos; avisa «Ningún héroe coincide».
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores; `npm test` → `Test Files 19 passed (19)`, `Tests 108 passed (108)`; `npm run build` correcto; `npx playwright test --list` → 1 prueba (sin ejecutar, pendiente del paso 26).
+  - `npm run build:web`: `○ /acerca`, `/_not-found`, `/coordinacion`, `/equipos`, `/ingresar` (estáticas); `ƒ /`, `/catalogo`, `/formacion/[id]`, `/heroes/[id]` (dinámicas).
+  - Con `next start`: `/`, `/catalogo`, `/acerca`, `/formacion/1` y `/heroes/1` → 200; `/heroes/abc`, `/heroes/99999`, `/heroes/0` y `/no-existe` → 404. El HTML de `/catalogo` trae los 18 enlaces a `/heroes/{id}`; el de `/formacion/1` solo «Cargando planificador…», sin nombres de héroes.
+  - Captura `docs/capturas/paso16.png`: código fuente (Ctrl+U) de `/catalogo` con los nombres de los héroes ya en el HTML.
 - **Explicación:**
-- **Commit:**
+SSG genera el HTML una vez en el build: sirve para `/acerca`, que no cambia ni depende de la API.
+SSR lo genera en cada petición: `/catalogo` pide `/catalogo` con `no-store` y siempre sale con datos frescos.
+Con RSC la página de servidor carga y valida, y solo pasa al componente cliente datos simples; el filtro corre en el navegador sin volver a pedir nada.
+CSR deja el trabajo al navegador: el HTML del planificador llega vacío y los héroes aparecen después de hidratar.
+Guardar los filtros en la URL permite compartir un enlace y que el servidor ya lo entregue filtrado.
+Validar con Zod en el servidor evita que datos malos lleguen a la pantalla: si fallan, se ve `error.tsx`.
+- **Decisión propia:** La campaña necesitaba un `loading.tsx` y en el paso 15 uno en `app/` convertía el 404 de `/heroes/abc` en 200. Moví la página a un grupo de rutas `app/(campana)/` con su propio `loading.tsx`: la URL sigue siendo `/` y comprobé con `next start` que `/heroes/abc` responde 404. Quité `connection()` del catálogo porque ahora el `no-store` del archivo aprobado ya lo hace dinámico; `build:web` lo confirma con ƒ. Escribí `interpretarCatalogo` en vez de reutilizar `validarMisiones`, que devuelve `[]` si algo falla: una lista vacía parecería correcta y prefiero que se vea el error. En el esqueleto, `/formacion/[id]` usaba `FiltrosCatalogo` sin héroes; como ahora los recibe por props y la lista de reclutar es de los pasos 17 y 25, ahí puse el `Planificador` mínimo con un equipo local y dejé el `EquipoContext` para su paso. La prueba del filtro fallaba con «reading 'useState'» porque había dos React (19 en `apps/web`, 18 en la raíz); lo resolví con `dedupe` en `vitest.config.ts` en vez de instalar otra versión. Los botones del planificador dicen «Planificar con …» y no «Reclutar», para no chocar con el texto que buscará el E2E.
+- **Commit:** 213fedb
 
 ## Módulo 5 · Servicios web
 
