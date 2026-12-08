@@ -609,7 +609,7 @@ Por eso la app siempre tiene la fórmula en JS: si el `.wasm` no llega, la poten
 Las dos versiones suman las medias sin redondear y redondean al final, por eso dan exactamente lo mismo.
 Para una media de tres números, WASM no compensa: pagar la carga y cruzar de JS a WASM en cada héroe cuesta más que el cálculo.
 - **Decisión propia:** No di por hecho que WASM fuera más rápido. La primera medición sí decía que WASM ganaba (0,1 ms frente a 0,4 ms con 1 000 equipos), pero comparaba cosas distintas: `resumirEquipo` también suma costes y lista roles, y `performance.now()` en el navegador solo mide de 0,1 en 0,1 ms. Añadí una columna con el mismo bucle en JS. Ahora cada medida repite el cálculo hasta cubrir 100 000 equipos, hace una pasada de calentamiento y rota el orden de los motores. Con eso WASM empata o pierde, y lo escribí así. Antes de llamar a `instantiateStreaming` miro `respuesta.ok`: un 404 da un motivo claro («HTTP 404») en vez de un error de MIME. Compruebo que `media` sea una función de 3 parámetros antes de usarla, porque las exportaciones llegan sin tipo y no quería usar `as`. `?wasm=roto` solo funciona con `import.meta.env.DEV`, para que nadie pueda romper la app publicada con un enlace. La medición va en un chunk aparte para no pesar en la app normal. La lint fallaba por la carpeta `dist` del laboratorio de signals: era un fallo del paso 23 que no se vio porque allí la lint corrió antes del build, y lo corregí ignorando `**/dist`.
-- **Commit:**
+- **Commit:** 02a50ce
 
 ## Módulo 6 · Performance web
 
