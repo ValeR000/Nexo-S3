@@ -14,21 +14,21 @@ function pintar(cambios: Partial<Props>) {
 describe("EstadoCatalogo", () => {
   it("cargando: anuncia la carga con role=status", () => {
     pintar({ estado: "cargando" });
-    expect(screen.getByRole("status").textContent).toBe("Cargando héroes…");
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando héroes…");
   });
 
   it("error: muestra el mensaje con role=alert y Reintentar llama al callback", () => {
     const props = pintar({ estado: "error", error: "La API respondió con error HTTP 500" });
     const alerta = screen.getByRole("alert");
-    expect(alerta.textContent).toContain("La API respondió con error HTTP 500");
+    expect(alerta).toHaveTextContent("La API respondió con error HTTP 500");
     fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     expect(props.onReintentar).toHaveBeenCalledTimes(1);
   });
 
   it("lista vacía: muestra «Sin héroes»", () => {
     pintar({ estado: "listo", heroes: [] });
-    expect(screen.getByText("Sin héroes")).toBeTruthy();
-    expect(screen.queryByRole("list")).toBeNull();
+    expect(screen.getByText("Sin héroes")).toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
   it("lista: muestra los nombres recibidos como botones", () => {

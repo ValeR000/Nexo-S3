@@ -10,7 +10,16 @@ import tseslint from "typescript-eslint";
 export default defineConfig([
   // plantillas se copia a apps/web en el paso 15 y tendrá su propio lint con Next.
   // .github/modernize es una carpeta local de una herramienta, fuera del repositorio (tiene su propio .gitignore).
-  globalIgnores(["dist", "node_modules", "plantillas", "coverage", ".next", ".github/modernize"]),
+  globalIgnores([
+    "dist",
+    "node_modules",
+    "plantillas",
+    "coverage",
+    ".next",
+    ".github/modernize",
+    "playwright-report",
+    "test-results",
+  ]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [

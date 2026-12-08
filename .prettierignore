@@ -11,3 +11,6 @@ docs/capturas
 *.md
 # Código aprobado por la plataforma: se conserva exacto.
 labs/vite/src/EstadoCatalogo.tsx
+# Código de la plataforma y del curso: se conserva exacto.
+tests/equipo.contrato.ts
+tests/e2e/recorrido.spec.ts

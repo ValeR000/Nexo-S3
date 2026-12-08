@@ -1,0 +1,3 @@
+// Se carga antes de cada archivo de prueba (vitest.config.ts → setupFiles).
+// Añade a expect los matchers de jest-dom: toBeInTheDocument, toHaveTextContent, toHaveFocus, toHaveAttribute…
+import "@testing-library/jest-dom/vitest";

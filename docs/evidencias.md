@@ -274,11 +274,29 @@ Vite solo expone las variables que empiezan por `VITE_` y las copia al código d
 
 ## Módulo 3 · Testing frontend
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Probar el frontend en varios niveles: reglas de negocio con pruebas unitarias y un contrato que distinga implementaciones correctas de defectuosas; componentes con estados de carga y error con Testing Library; y dejar listo el E2E con Playwright para el flujo con sesión.
+- **Dónde:**
+  - `tests/equipo.contrato.ts` → `probarReducer(reducer)` (código que pasó las pruebas de la plataforma; excluido de Prettier para conservarlo exacto).
+  - `tests/equipo.test.ts` → `equipoReducerLibre` (adapta `equipoReducer` validando la acción con `comoAccion`, sin `as`) y seis versiones defectuosas: `aceptaDuplicados`, `aceptaQuinto`, `mutaConPush`, `retirarNoQuita`, `vaciarNoVacia` y `lanza`.
+  - `tests/setup.ts` → `import "@testing-library/jest-dom/vitest"`, cargado por `vitest.config.ts` (`setupFiles`). Los matchers se usan en `tests/EstadoCatalogo.test.tsx`, `tests/Dialogo.test.tsx` y `tests/useCatalogo.test.tsx` (`toBeInTheDocument`, `toHaveTextContent`, `toHaveAttribute("open")`, `toHaveFocus`).
+  - `playwright.config.ts` y `tests/e2e/recorrido.spec.ts`, copiados sin cambios de `nexo-taller-nuevo`; script `test:e2e` (`playwright test`) en `package.json`. Vitest los ignora (`exclude: tests/e2e/**`) y quedan fuera de Prettier.
+  - Dependencias con versión exacta: `@testing-library/jest-dom` 8.0.0, `@playwright/test` 1.65.2 y `@types/node` 22.20.7 (`recorrido.spec.ts` usa `process.env` y sin estos tipos el typecheck fallaba).
+- **Cómo se comprueba:**
+  - Hecho · reglas de equipos: `tests/equipo.test.ts`. `probarReducer` devuelve `true` con el `equipoReducer` del paso 10 y `false` con cada una de las seis versiones defectuosas; además, el adaptador lanza con una acción desconocida, para no esconder errores.
+  - Hecho · reglas de equipos, pruebas unitarias: `tests/equipoReducer.test.ts` (agregada en el commit 5193300).
+  - Hecho · componentes con carga y error: `tests/EstadoCatalogo.test.tsx` (agregada en el commit 9fec15e): `status`, `alert` con «Reintentar», «Sin héroes» y `onSeleccionar(37)`. `tests/useCatalogo.test.tsx` (agregada en el commit 559aed3): con `fetch` simulado, error → «Reintentar» → «Cargando héroes…» → lista. `tests/Dialogo.test.tsx` (agregada en el commit 9fec15e): abre, Esc cierra y devuelve el foco.
+  - `npm test` → `Test Files 16 passed (16)`, `Tests 87 passed (87)`; `typecheck`, `lint`, `format:check` y `build` sin errores. `npx playwright test --list` encuentra `recorrido.spec.ts › flujo completo…` (1 prueba), sin ejecutarla.
+  - Pendiente (se completa en el paso 20) · E2E de inicio de sesión con Playwright, y caso negativo de autorización: un usuario sin permiso recibe 403 en `/coordinacion` y, sin sesión, `/equipos` enlaza a `/ingresar`.
+  - Pendiente (se completa en el paso 26) · E2E de creación y persistencia con Playwright: `tests/e2e/recorrido.spec.ts` contra la app Next y la API v2 (ingresar → reclutar en `/formacion/1` → guardar → recargar y encontrar el equipo en `/equipos` → editar → eliminar → salir).
+  - Captura `docs/capturas/paso14.png`: la terminal con `npm test` pasando.
 - **Explicación:**
-- **Commit:**
+Una prueba unitaria comprueba una función pura sin interfaz; un contrato es una batería que cualquier implementación debe cumplir.
+Probar el contrato contra versiones con errores demuestra que de verdad los detecta, y no que pasa con cualquier cosa.
+Testing Library busca por rol y por texto, como un lector de pantalla, y no por clases CSS. Así la prueba no se rompe al cambiar estilos.
+`jest-dom` agrega comprobaciones del DOM (`toBeInTheDocument`, `toHaveFocus`) con mensajes de error más claros que comparar `textContent`.
+El E2E con Playwright abre un navegador real y recorre la app entera contra la API; por eso necesita la app Next y una sesión.
+- **Decisión propia:** El reducer real exige la unión `Accion` y el contrato pasa `tipo: string`, así que no se puede pasar directo. En vez de forzar el tipo con `as`, que el proyecto prohíbe, escribí un adaptador que valida la acción y lanza con una desconocida. Cada versión defectuosa tiene un solo error y en lo demás delega en el reducer real, para que un `false` señale exactamente ese defecto. Para el error de `process` en el E2E instalé `@types/node`, que es lo estándar y lo trae igual Next en el paso 15, en lugar de declarar a mano un tipo que podría no coincidir. Los archivos de la plataforma y del curso (`equipo.contrato.ts`, `recorrido.spec.ts`) quedan fuera de Prettier para conservarlos exactos. No ejecuté el E2E: necesita rutas y sesión que todavía no existen. Los pasos 20 y 26 los deduje de los marcadores de `plantillas/web`: acceso en 19–20; edición y eliminación de equipos en 18, 21 y 26.
+- **Commit:** 8eec9fd
 
 ## Módulo 4 · Meta-frameworks
 

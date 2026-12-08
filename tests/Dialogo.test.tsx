@@ -41,9 +41,9 @@ function dialogo(): HTMLDialogElement {
 describe("Dialogo", () => {
   it("empieza cerrado y se abre con showModal al pulsar el botón", () => {
     render(<Prueba />);
-    expect(dialogo().open).toBe(false);
+    expect(dialogo()).not.toHaveAttribute("open");
     fireEvent.click(screen.getByRole("button", { name: "Ver ficha" }));
-    expect(dialogo().open).toBe(true);
+    expect(dialogo()).toHaveAttribute("open");
   });
 
   it("el título da nombre al diálogo con aria-labelledby", () => {
@@ -51,7 +51,7 @@ describe("Dialogo", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ver ficha" }));
     const idTitulo = dialogo().getAttribute("aria-labelledby");
     expect(idTitulo).toBeTruthy();
-    expect(document.getElementById(idTitulo ?? "")?.textContent).toBe("Ficha de Raíz");
+    expect(document.getElementById(idTitulo ?? "")).toHaveTextContent("Ficha de Raíz");
   });
 
   it("se cierra con Esc y el foco vuelve al botón que lo abrió", () => {
@@ -59,16 +59,16 @@ describe("Dialogo", () => {
     const abrir = screen.getByRole("button", { name: "Ver ficha" });
     abrir.focus();
     fireEvent.click(abrir);
-    expect(dialogo().open).toBe(true);
+    expect(dialogo()).toHaveAttribute("open");
     fireEvent.keyDown(dialogo(), { key: "Escape" });
-    expect(dialogo().open).toBe(false);
-    expect(document.activeElement).toBe(abrir);
+    expect(dialogo()).not.toHaveAttribute("open");
+    expect(abrir).toHaveFocus();
   });
 
   it("se cierra con el botón Cerrar", () => {
     render(<Prueba />);
     fireEvent.click(screen.getByRole("button", { name: "Ver ficha" }));
     fireEvent.click(screen.getByRole("button", { name: "Cerrar", hidden: true }));
-    expect(dialogo().open).toBe(false);
+    expect(dialogo()).not.toHaveAttribute("open");
   });
 });

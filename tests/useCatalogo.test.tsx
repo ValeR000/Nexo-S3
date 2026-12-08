@@ -81,16 +81,16 @@ describe("Catalogo · botón Reintentar", () => {
       </EquipoContext.Provider>,
     );
     const reintentar = await screen.findByRole("button", { name: "Reintentar" });
-    expect(screen.getByRole("alert").textContent).toContain("HTTP 500");
+    expect(screen.getByRole("alert")).toHaveTextContent("HTTP 500");
 
     falla = false;
     fireEvent.click(reintentar);
-    expect(screen.getByRole("status").textContent).toBe("Cargando héroes…");
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando héroes…");
 
     await waitFor(() => expect(pendientes).toHaveLength(4));
     await liberar();
-    expect(await screen.findByRole("button", { name: "Héroe 1" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Héroe 3" })).toBeTruthy();
-    expect(screen.queryByText("Cargando héroes…")).toBeNull();
+    expect(await screen.findByRole("button", { name: "Héroe 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Héroe 3" })).toBeInTheDocument();
+    expect(screen.queryByText("Cargando héroes…")).not.toBeInTheDocument();
   });
 });
