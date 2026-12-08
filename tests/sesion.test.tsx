@@ -256,11 +256,21 @@ async function ingresarConFormulario(clave = CLAVE) {
 
 describe("Integración: /ingresar, cabecera, roles y 401", () => {
   it("login correcto: «Ingresando…», cabecera con alias y rol, botón «Salir» y vuelta a la campaña", async () => {
-    simularApi();
+    const api = simularApi();
+    // El login queda retenido hasta soltarlo, para ver «Ingresando…» (la validación de RHF es asíncrona).
+    let soltar = () => {};
+    const responder = api.fetchFalso.getMockImplementation();
+    api.fetchFalso.mockImplementationOnce(
+      (url: string, opciones?: RequestInit) =>
+        new Promise((resolver) => {
+          soltar = () => resolver(responder ? responder(url, opciones) : Promise.reject(new Error("sin API")));
+        }),
+    );
     montarApp(null);
     expect(screen.getByRole("link", { name: "Ingresar" })).toHaveAttribute("href", "/ingresar");
     await ingresarConFormulario();
-    expect(screen.getByRole("status")).toHaveTextContent("Ingresando…");
+    expect(await screen.findByRole("status")).toHaveTextContent("Ingresando…");
+    soltar();
     expect(await screen.findByRole("button", { name: /^salir$/i })).toBeInTheDocument();
     expect(screen.getByText("operadora_demo · operador")).toBeInTheDocument();
     expect(empujar).toHaveBeenCalledWith("/");

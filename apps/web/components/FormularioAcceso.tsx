@@ -1,11 +1,17 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { z } from "zod";
+import { esquemaCredenciales } from "@dominio/formularios";
 import { useSesion } from "../context/sesion";
 import { describirError, esErrorHttp, tipoDeFallo } from "../lib/http";
 
 type Modo = "ingresar" | "registrar";
+type CamposAcceso = z.input<typeof esquemaCredenciales>;
+type DatosAcceso = z.output<typeof esquemaCredenciales>;
 
 // Texto del error según el estado HTTP (paso 19). La API dice qué falló; aquí se explica qué hacer.
 function explicar(error: unknown, modo: Modo): string {
@@ -21,21 +27,27 @@ function explicar(error: unknown, modo: Modo): string {
   return `No se pudo ${modo === "ingresar" ? "ingresar" : "crear la cuenta"}. ${describirError(error)}`;
 }
 
-// Formulario de acceso (paso 19): un solo formulario con dos modos para que solo haya un campo «Alias» y uno
-// «Clave» en la página (la prueba E2E los busca por su etiqueta). Ingresar → POST /auth/login;
-// Crear cuenta → POST /auth/registro. La sesión queda en el Context, en memoria.
+// Formulario de acceso (pasos 19 y 20): un solo formulario con dos modos para que solo haya un campo «Alias» y uno
+// «Clave» en la página (la prueba E2E los busca por su etiqueta). React Hook Form + zodResolver(esquemaCredenciales)
+// muestra el error junto a cada campo y solo envía si pasa. Ingresar → POST /auth/login; Crear cuenta →
+// POST /auth/registro. La sesión queda en el Context, en memoria.
 export function FormularioAcceso() {
   const router = useRouter();
   const { iniciar, registrar, operacion, aviso } = useSesion();
   const [modo, setModo] = useState<Modo>("ingresar");
-  const [alias, setAlias] = useState("");
-  const [clave, setClave] = useState("");
   const [error, setError] = useState<unknown>(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<CamposAcceso, unknown, DatosAcceso>({
+    resolver: zodResolver(esquemaCredenciales),
+    defaultValues: { usuario: "", clave: "" },
+  });
 
-  async function enviar() {
+  async function enviar(datos: DatosAcceso) {
     setError(null);
     try {
-      const datos = { usuario: alias.trim(), clave };
       if (modo === "ingresar") await iniciar(datos);
       else await registrar(datos);
       router.push("/");
@@ -45,11 +57,6 @@ export function FormularioAcceso() {
     }
   }
 
-  function alEnviar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    void enviar();
-  }
-
   function cambiarModo() {
     setModo(modo === "ingresar" ? "registrar" : "ingresar");
     setError(null);
@@ -57,33 +64,45 @@ export function FormularioAcceso() {
 
   const esperando = operacion === "ingresando" || operacion === "registrando";
   const reintentable = error !== null && tipoDeFallo(error) === "reintentable";
+  const errorAlias = errors.usuario?.message;
+  const errorClave = errors.clave?.message;
 
   return (
-    <form onSubmit={alEnviar} aria-labelledby="titulo-acceso" noValidate>
+    <form onSubmit={handleSubmit(enviar)} aria-labelledby="titulo-acceso" noValidate>
       <h2 id="titulo-acceso">{modo === "ingresar" ? "Inicia sesión" : "Crea tu cuenta de operador"}</h2>
       {aviso && <p role="status">{aviso}</p>}
       <p>
         <label htmlFor="acceso-alias">Alias</label>{" "}
         <input
           id="acceso-alias"
-          value={alias}
-          onChange={(evento) => setAlias(evento.target.value)}
+          {...register("usuario")}
           autoComplete="username"
           autoCapitalize="none"
-          required
+          aria-invalid={errorAlias ? true : undefined}
+          aria-describedby={errorAlias ? "acceso-alias-error" : undefined}
         />
       </p>
+      {errorAlias && (
+        <p id="acceso-alias-error" className="error-campo">
+          {errorAlias}
+        </p>
+      )}
       <p>
         <label htmlFor="acceso-clave">Clave</label>{" "}
         <input
           id="acceso-clave"
           type="password"
-          value={clave}
-          onChange={(evento) => setClave(evento.target.value)}
+          {...register("clave")}
           autoComplete={modo === "ingresar" ? "current-password" : "new-password"}
-          required
+          aria-invalid={errorClave ? true : undefined}
+          aria-describedby={errorClave ? "acceso-clave-error" : undefined}
         />
       </p>
+      {errorClave && (
+        <p id="acceso-clave-error" className="error-campo">
+          {errorClave}
+        </p>
+      )}
       <button type="submit" className="boton-primario" disabled={esperando}>
         {modo === "ingresar" ? "Ingresar" : "Crear cuenta"}
       </button>{" "}
@@ -96,7 +115,7 @@ export function FormularioAcceso() {
         <div role="alert">
           <p>{explicar(error, modo)}</p>
           {reintentable && (
-            <button type="button" onClick={() => void enviar()} disabled={esperando}>
+            <button type="button" onClick={() => void handleSubmit(enviar)()} disabled={esperando}>
               Reintentar
             </button>
           )}

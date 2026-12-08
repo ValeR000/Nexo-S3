@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { interpretarCatalogo } from "@dominio/catalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
 import { Pendiente } from "../../../components/Pendiente";
 import { Planificador } from "../../../components/Planificador";
+import { cargarCatalogoServidor } from "../../../lib/catalogoServidor";
+import { API_NEXO } from "../../../lib/config";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -12,6 +15,9 @@ type Props = {
 export default async function Formacion({ params }: Props) {
   const { id } = await params;
   const misionId = Number(id);
+  // Paso 20: el formulario «Guardar equipo» valida contra el presupuesto y los roles de esta misión.
+  const { heroes, misiones } = interpretarCatalogo(await cargarCatalogoServidor(API_NEXO));
+  const mision = misiones.find((candidata) => candidata.id === misionId);
   return (
     <main className="pagina tema-formacion">
       <Link href="/">← Volver a la campaña</Link>
@@ -31,7 +37,7 @@ export default async function Formacion({ params }: Props) {
             están (paso 17).
           </Pendiente>
         </section>
-        <PanelEquipo misionId={misionId} />
+        <PanelEquipo misionId={misionId} heroes={heroes} mision={mision} />
       </div>
     </main>
   );

@@ -47,3 +47,9 @@ a {
     color-scheme: dark;
   }
 }
+
+/* Paso 20: error de validación junto a su campo. */
+.error-campo {
+  color: light-dark(#b3261e, #ff8a80);
+  margin-top: 0.25rem;
+}

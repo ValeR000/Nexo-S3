@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MisEquipos } from "../apps/web/components/MisEquipos";
 import { SesionProveedor } from "../apps/web/context/sesion";
 
@@ -93,6 +93,22 @@ describe("MisEquipos (/equipos)", () => {
       "GET /equipos",
       "GET /asignaciones",
     ]);
+  });
+
+  it("la edición usa el mismo esquema: nombre corto o IDs repetidos dan error junto al campo y no envían", async () => {
+    const llamadas = simularApi({ equipos: [alfa], asignaciones: [] });
+    montar();
+    fireEvent.click(within(await screen.findByRole("listitem")).getByRole("button", { name: "Editar" }));
+    const campoNombre = screen.getByLabelText("Nombre del equipo");
+    fireEvent.change(campoNombre, { target: { value: " ab " } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() => expect(campoNombre).toHaveAttribute("aria-invalid", "true"));
+    expect(campoNombre).toHaveAccessibleDescription("El nombre debe tener al menos 3 caracteres");
+    const campoIntegrantes = screen.getByLabelText("Integrantes (IDs separados por comas)");
+    fireEvent.change(campoIntegrantes, { target: { value: "1, 1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Reemplazar integrantes" }));
+    await waitFor(() => expect(campoIntegrantes).toHaveAccessibleDescription("Los integrantes deben ser distintos"));
+    expect(llamadas).toEqual(["GET /equipos", "GET /asignaciones"]);
   });
 
   it("Eliminar pide confirmación en un <dialog>; 204 cierra y vuelve a consultar", async () => {

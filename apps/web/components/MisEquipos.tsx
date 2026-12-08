@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { z } from "zod";
 import type { Asignacion, Equipo, Mision } from "@dominio/tipos";
 import { useSesion } from "../context/sesion";
 import {
@@ -11,6 +14,7 @@ import {
   reemplazarAsignacion,
 } from "../lib/asignaciones";
 import { actualizarEquipo, eliminarEquipo, listarEquipos, obtenerEquipo, reemplazarEquipo } from "../lib/equipos";
+import { esquemaIntegrantesTexto, esquemaNombreEquipo } from "../lib/formularioEquipo";
 import { AvisoApi } from "./AvisoApi";
 import { ConfirmarDialogo } from "./ConfirmarDialogo";
 
@@ -180,15 +184,10 @@ export function MisEquipos({ misiones }: { misiones: Mision[] }) {
   );
 }
 
-// Convierte «1, 2, 3» en [1, 2, 3]. Devuelve null si algo no es un entero positivo.
-function leerIds(texto: string): number[] | null {
-  const partes = texto
-    .split(",")
-    .map((parte) => parte.trim())
-    .filter(Boolean);
-  if (!partes.every((parte) => /^[1-9]\d*$/.test(parte))) return null;
-  return partes.map(Number);
-}
+type CamposIntegrantes = z.input<typeof esquemaIntegrantesTexto>;
+type DatosIntegrantes = z.output<typeof esquemaIntegrantesTexto>;
+type CamposNombre = z.input<typeof esquemaNombreEquipo>;
+type DatosNombre = z.output<typeof esquemaNombreEquipo>;
 
 type PropsFila = {
   equipo: Equipo;
@@ -200,8 +199,19 @@ type PropsFila = {
 function FilaEquipo({ equipo, token, onCambio, onEliminar }: PropsFila) {
   const { atenderRechazo } = useSesion();
   const [editando, setEditando] = useState(false);
-  const [nombre, setNombre] = useState(equipo.nombre);
-  const [integrantes, setIntegrantes] = useState(equipo.integrantes.join(", "));
+  // Paso 20: la edición valida con las mismas reglas de equipoSchema que «Guardar equipo» (lib/formularioEquipo.ts).
+  const formNombre = useForm<CamposNombre, unknown, DatosNombre>({
+    resolver: zodResolver(esquemaNombreEquipo),
+    defaultValues: { nombre: equipo.nombre },
+  });
+  const formIntegrantes = useForm<CamposIntegrantes, unknown, DatosIntegrantes>({
+    resolver: zodResolver(esquemaIntegrantesTexto),
+    defaultValues: { integrantes: equipo.integrantes.join(", ") },
+  });
+  const errorNombre = formNombre.formState.errors.nombre?.message;
+  const errorIntegrantes = formIntegrantes.formState.errors.integrantes?.message;
+  const idErrorNombre = `equipo-${equipo.id}-nombre-error`;
+  const idErrorIntegrantes = `equipo-${equipo.id}-integrantes-error`;
   const [detalle, setDetalle] = useState<Equipo | null>(null);
   const [error, setError] = useState<{ accion: string; error: unknown } | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -227,29 +237,20 @@ function FilaEquipo({ equipo, token, onCambio, onEliminar }: PropsFila) {
       setDetalle(await obtenerEquipo(token, equipo.id));
     });
 
-  function guardarNombre(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    void ejecutar("guardar los cambios", async () => {
-      const actualizado = await actualizarEquipo(token, equipo.id, { nombre: nombre.trim() });
+  // handleSubmit solo llama a la API si el esquema aprueba el nombre (ya recortado por trim).
+  function guardarNombre({ nombre }: DatosNombre) {
+    return ejecutar("guardar los cambios", async () => {
+      const actualizado = await actualizarEquipo(token, equipo.id, { nombre });
       setEditando(false);
       setAviso(`Nombre cambiado a «${actualizado.nombre}».`);
       onCambio();
     });
   }
 
-  function guardarIntegrantes(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    const ids = leerIds(integrantes);
-    if (ids === null) {
-      setError({
-        accion: "reemplazar los integrantes",
-        error: new Error("Escribe IDs de héroes separados por comas."),
-      });
-      return;
-    }
-    void ejecutar("reemplazar los integrantes", async () => {
+  function guardarIntegrantes({ integrantes }: DatosIntegrantes) {
+    return ejecutar("reemplazar los integrantes", async () => {
       // PUT reemplaza el recurso completo: se manda también el nombre actual.
-      await reemplazarEquipo(token, equipo.id, { nombre: equipo.nombre, integrantes: ids });
+      await reemplazarEquipo(token, equipo.id, { nombre: equipo.nombre, integrantes });
       setEditando(false);
       setAviso("Integrantes reemplazados.");
       onCambio();
@@ -270,8 +271,8 @@ function FilaEquipo({ equipo, token, onCambio, onEliminar }: PropsFila) {
         type="button"
         onClick={() => {
           setEditando(!editando);
-          setNombre(equipo.nombre);
-          setIntegrantes(equipo.integrantes.join(", "));
+          formNombre.reset({ nombre: equipo.nombre });
+          formIntegrantes.reset({ integrantes: equipo.integrantes.join(", ") });
           setError(null);
         }}
         aria-expanded={editando}
@@ -289,23 +290,41 @@ function FilaEquipo({ equipo, token, onCambio, onEliminar }: PropsFila) {
       )}
       {editando && (
         <>
-          <form onSubmit={guardarNombre}>
+          <form onSubmit={formNombre.handleSubmit(guardarNombre)} noValidate>
             <label>
               Nombre del equipo{" "}
-              <input value={nombre} onChange={(evento) => setNombre(evento.target.value)} required maxLength={60} />
+              <input
+                {...formNombre.register("nombre")}
+                aria-invalid={errorNombre ? true : undefined}
+                aria-describedby={errorNombre ? idErrorNombre : undefined}
+              />
             </label>{" "}
             <button type="submit" disabled={ocupado}>
               Guardar cambios
             </button>
+            {errorNombre && (
+              <p id={idErrorNombre} className="error-campo">
+                {errorNombre}
+              </p>
+            )}
           </form>
-          <form onSubmit={guardarIntegrantes}>
+          <form onSubmit={formIntegrantes.handleSubmit(guardarIntegrantes)} noValidate>
             <label>
               Integrantes (IDs separados por comas){" "}
-              <input value={integrantes} onChange={(evento) => setIntegrantes(evento.target.value)} required />
+              <input
+                {...formIntegrantes.register("integrantes")}
+                aria-invalid={errorIntegrantes ? true : undefined}
+                aria-describedby={errorIntegrantes ? idErrorIntegrantes : undefined}
+              />
             </label>{" "}
             <button type="submit" disabled={ocupado}>
               Reemplazar integrantes
             </button>
+            {errorIntegrantes && (
+              <p id={idErrorIntegrantes} className="error-campo">
+                {errorIntegrantes}
+              </p>
+            )}
           </form>
         </>
       )}
