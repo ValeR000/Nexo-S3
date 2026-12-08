@@ -4,6 +4,42 @@ Cada tema necesita implementación y prueba. Este archivo no es una calificació
 
 > **Nota:** Pasos 1–6 se integraron directamente en main; ver [docs/incidencias.md](incidencias.md) (INC-01). Desde el paso 7 cada paso tiene rama y PR.
 
+## Matriz resumen
+
+Un tema por fila, en el orden del enunciado. El detalle de cada uno está en su sección. `npm run revisar-entrega` comprueba con `revisarEntrega` que haya una evidencia completa por tema y que las rutas citadas existan.
+
+| Tema | | Archivo principal → símbolo | Prueba | Commit |
+| --- | --- | --- | --- | --- |
+| 3.1 | Funciones síncronas y asíncronas | `packages/dominio/cargar.ts` → `cargarJSON` | `tests/cargar.test.ts` | 2b9f4bc |
+| 3.2 | Funciones flecha y anónimas | `packages/dominio/filtrar.ts` → `filtrarHeroes` | `tests/filtrar.test.ts` | 43932df |
+| 3.3 | Recorrer arrays y objetos | `packages/dominio/resumir.ts` → `resumirEquipo` | `tests/resumir.test.ts` | 9b6b4d9 |
+| 3.4 | Spread y rest | `packages/dominio/reclutar.ts` → `reclutar` | `tests/reclutar.test.ts` | 5ea7e54 |
+| 3.5 | Gestores de paquetes | `package.json` → `engines.node` | `npm ci` y `npm run build` | 744d82f |
+| 3.6 | JavaScript moderno | `packages/dominio/etiqueta.ts` → `etiquetaMision` | `tests/etiqueta.test.ts` | a3d9e7c |
+| 3.7 | TypeScript profundizado | `packages/dominio/estado.ts` → `EstadoCarga` | `tests/catalogo.test.ts` | f0adf3b |
+| 3.8 | Tooling y flujo de desarrollo | `package.json` → `scripts` | `tests/entorno.test.ts` y revisión del PR #7 | 099e204, 75910e1 |
+| 3.9 | Testing frontend | `tests/equipo.contrato.ts` → `probarReducer` | `tests/equipo.test.ts` | 8eec9fd |
+| 4.1 | Primer proyecto React y Vite | `labs/vite/src/ui/Tarjeta.tsx` → `Tarjeta` | salida de `npm run build` | e1f1adc |
+| 4.2 | Hooks desde cero | `labs/vite/src/useCatalogo.ts` → `useCatalogo` | `tests/equipoReducer.test.ts` | 5193300 |
+| 4.3 | Arquitecturas de rendering | `apps/web/lib/catalogoServidor.ts` → `cargarCatalogoServidor` | `tests/catalogoServidor.test.ts` | 213fedb |
+| 4.4 | Meta-frameworks | `apps/web` → `rutaHeroe` | `tests/heroe.test.ts` | 764f418, 589a953 |
+| 4.5 | Reactividad y signals | `labs/signals/src/presupuesto.ts` → `crearPresupuesto` | `tests/presupuesto.test.ts` | 36a3c8f |
+| 4.6 | Componentes UI modernos | `labs/vite/src/EstadoCatalogo.tsx` → `EstadoCatalogo` | `tests/EstadoCatalogo.test.tsx` | 9fec15e, 9dfc8b5 |
+| 5.1 | Servicios web | `apps/web/lib/servicios.ts` → `obtenerHeroes` | `tests/servicios.test.ts` | 3362dc6 |
+| 5.2 | REST API | `apps/web/lib/operaciones.ts` → `pedirConToken` | `tests/operaciones.test.ts` | 6d9d66c |
+| 5.3 | GraphQL | `apps/web/lib/consultas.ts` → `consultarMision` | `tests/graphql.test.ts` | f3707e4 |
+| 5.4 | APIs type-safe | `apps/web/lib/respuestaEquipo.ts` → `Equipo` | `tests/respuestaEquipo.test.ts` | 2b74348 |
+| 5.5 | Formatos de intercambio | `packages/dominio/cargar.ts` → `cargarJSON` | `tests/filtros.test.ts` | c707a97 |
+| 5.6 | Gestión de estado global | `labs/vite/src/useCatalogo.ts` → `useCatalogo` | `tests/equipoGuardado.test.ts` | c27e9c2 |
+| 5.7 | Formularios complejos | `apps/web/lib/formulario.ts` → `equipoSchema` | `tests/formulario.test.ts` | 6d78259 |
+| 5.8 | Autenticación y autorización | `apps/web/lib/autenticacion.ts` → `registrarUsuario` | `tests/autenticacion.test.ts` | 6f5c00b |
+| 6.1 | Performance web | `scripts/performance/medir.mjs` → `lighthouse` | `tests/cacheCatalogo.test.ts` y `docs/performance.md` | 891c2f0, 465e0a1 |
+| 6.2 | Desarrollo asistido por IA | `packages/dominio/normalizarIds.ts` → `normalizarIds` | `tests/normalizarIds.test.ts` | b8342c9 |
+| 6.3 | CI/CD y DevOps | `.github/workflows/ci.yml` → `verificar` | [ejecución roja](https://github.com/ValeR000/Nexo-S3/actions/runs/48150247455) y [verde](https://github.com/ValeR000/Nexo-S3/actions/runs/48150474999) | 7d54626, f4d24a3 |
+| 6.4 | Despliegue en producción | _pendiente (paso 28, PR #22)_ | | |
+| 6.5 | WebAssembly | `wasm/potencia.wat` → `media` | `tests/potenciaWasm.test.ts` | 02a50ce |
+| 6.6 | Profesionalización frontend | `packages/dominio/revisarEntrega.ts` → `revisarEntrega` | `tests/revisarEntrega.test.ts` | PENDIENTE |
+
 ## Módulo 3 · Gestores de paquetes
 
 - **Requisito:** Un solo gestor de paquetes (npm) con instalación reproducible; en el repo solo existe `package-lock.json` y se exige Node 22.12+.
@@ -22,7 +58,7 @@ Use npm ci porque instala exactamente las versiones del package-lock.json y fall
 
 - **Requisito:** Laboratorio Vite que consume el catálogo de la API v1 y comparte tipos con Next.js; explicar las diferencias de build.
 - **Dónde:**
-  - `labs/vite/src/TarjetaHeroe.tsx` → `TarjetaHeroe`
+  - `labs/vite/src/ui/Tarjeta.tsx` → `Tarjeta` (en el commit e1f1adc era labs/vite/src/TarjetaHeroe.tsx → TarjetaHeroe; se renombró en el paso 12)
   - `labs/vite/src/App.tsx` → `App`
   - `packages/dominio/tipos.ts` → `Heroe`
   - En la interfaz: las tarjetas del catálogo (nombre, rol · coste y botón Reclutar).
@@ -57,8 +93,10 @@ La unión discriminada `EstadoCarga` solo deja leer `datos` cuando `estado` es `
 - **Requisito:** Usar funciones flecha como callbacks de filtros y de eventos, y decidir entre `this` y cierre léxico con un ejemplo del proyecto.
 - **Dónde:**
   - `packages/dominio/filtrar.ts` → `filtrarHeroes`
-  - `labs/vite/src/App.tsx` → `onChange={(evento) => setTexto(evento.target.value)}` del buscador y el callback `(heroe) => heroe.nombre.toLowerCase().includes(busqueda)` del `.filter`
-  - `labs/vite/src/TarjetaHeroe.tsx` → `onClick={() => onReclutar(heroe)}`
+  - `packages/dominio/filtrar.ts` → callback `(heroe) => heroe.nombre.toLowerCase().includes(busqueda)` del `.filter`
+  - `labs/vite/src/ui/Filtros.tsx` → `onChange={(evento) => onNombre(evento.target.value)}` del buscador
+  - `labs/vite/src/ui/Tarjeta.tsx` → `onClick={() => onReclutar(heroe)}`
+  - (En el commit 43932df el buscador estaba en App.tsx y la tarjeta en TarjetaHeroe.tsx; en el paso 12 pasaron a `labs/vite/src/ui/`.)
   - En la interfaz: el campo «Buscar héroe» sobre el catálogo; si nada coincide aparece «Ningún héroe coincide con «texto»».
 - **Cómo se comprueba:**
   - `tests/filtrar.test.ts` → `"BRUMA"` → Bruma, texto vacío conserva todos, texto inexistente → `[]` (agregada en el commit f9c2a85).
@@ -75,8 +113,10 @@ Las flechas no tienen `this` propio y en componentes de función no hace falta `
 - **Dónde:**
   - `packages/dominio/resumir.ts` → `resumirEquipo` (`reduce` para coste y potencia, `map` + `filter` para roles sin duplicados)
   - `packages/dominio/resumir.ts` → `cubreRoles`: `rolesRequeridos.every((rol) => equipo.some((heroe) => heroe.rol === rol))`
-  - `labs/vite/src/App.tsx` → `some` evita repetir un héroe al reclutar; `quitar`: `equipo.find(...)` obtiene el héroe por id para el aviso y `equipo.filter(...)` lo saca del equipo
-  - `labs/vite/src/TarjetaHeroe.tsx` → `estadisticas.map(([etiqueta, valor]) => <li>…</li>)` sobre un arreglo de pares `[etiqueta, valor]`
+  - `packages/dominio/equipoReducer.ts` → `equipoReducer`: `includes` evita repetir un héroe al reclutar y `filter` lo saca al retirarlo
+  - `labs/vite/src/PanelEquipo.tsx` → `heroes.find((h) => h.id === id)` obtiene cada héroe del equipo por id
+  - `labs/vite/src/ui/Tarjeta.tsx` → `estadisticas.map(([etiqueta, valor]) => <li>…</li>)` sobre un arreglo de pares `[etiqueta, valor]`
+  - (En el commit 9b6b4d9, `some`, `find` y `filter` del equipo estaban en App.tsx; en el paso 9 pasaron a `equipoReducer` y en el paso 12 la tarjeta pasó a `ui/Tarjeta.tsx`.)
   - En la interfaz: el panel «Mi equipo» (nombres con botón Quitar, coste, potencia y roles) y el selector de misión, que muestra «Roles requeridos: ✔ cubiertos / ✘ faltan: …».
 - **Cómo se comprueba:**
   - `tests/resumir.test.ts` → equipo vacío → coste 0 y potencia 0, roles sin duplicados, `cubreRoles` con `every` (todos cubiertos, falta uno, misión sin roles) (agregada en el commit f9c2a85).
@@ -92,7 +132,9 @@ La potencia se redondea al final para no acumular errores de redondeo héroe por
 - **Requisito:** Actualizar el equipo sin mutar el estado, una función de agregación con parámetro rest y una prueba que detecte una mutación accidental.
 - **Dónde:**
   - `packages/dominio/reclutar.ts` → `reclutar` (devuelve `[...equipo, heroe]`), `sumarCreditos(...costes)`
-  - `labs/vite/src/App.tsx` → `manejarReclutar` llama a `reclutar(equipo, heroe)` y elige el aviso según el caso; `sumarCreditos(...equipo.map((h) => h.coste))` calcula los créditos del equipo
+  - `labs/vite/src/PanelEquipo.tsx` → `sumarCreditos(...equipo.map((h) => h.coste))` calcula los créditos del equipo
+  - `packages/dominio/equipoReducer.ts` → `equipoReducer` añade con `[...estado, accion.id]`, sin mutar; `labs/vite/src/Catalogo.tsx` → `manejarReclutar` elige el aviso comparando referencias
+  - (En el commit 5ea7e54, `manejarReclutar` estaba en App.tsx y llamaba a `reclutar`. Desde el paso 9 el equipo se actualiza con `equipoReducer`, que usa el mismo spread; `reclutar` sigue en `packages/dominio` con sus pruebas.)
   - En la interfaz: el botón Reclutar de cada tarjeta, el aviso bajo el panel «Mi equipo» y la línea «Créditos del equipo».
 - **Cómo se comprueba:**
   - `tests/reclutar.test.ts` → array nuevo sin modificar el original congelado con `Object.freeze`, sin duplicados ni quinto integrante, `sumarCreditos(20, 30, 40) === 90` y `sumarCreditos() === 0`.
@@ -201,7 +243,7 @@ Lo guardado en `localStorage` se trata como dato externo: entra como `unknown` y
 - **Requisito:** Usar y validar tres formatos de intercambio: JSON (respuestas de la API), URLSearchParams (filtros por nombre y rol en la URL, escritos con `serializarFiltros`) y FormData (formulario «Guardar borrador del equipo» validado con Zod, con errores por campo).
 - **Dónde:**
   - JSON (sin cambios en este paso): `packages/dominio/cargar.ts` → `cargarJSON<unknown>` (`respuesta.json()`); `packages/dominio/catalogo.ts` → `cargarHeroes` + `validarPaginaHeroes` y `cargarMisiones`; `packages/dominio/esquemas.ts` → `esquemaPaginaHeroes`, `validarMisiones`.
-  - URLSearchParams: `packages/dominio/filtros.ts` → `serializarFiltros(nombre, rol)` (código que pasó las pruebas de la plataforma); `packages/dominio/filtrosUrl.ts` → `Filtros` (`nombre`, `rol`, `mision`), `leerFiltros` y `escribirFiltros` (usa `serializarFiltros` y conserva `?mision` y `?lento`); `labs/vite/src/Catalogo.tsx` → `<select id="filtrar-rol">` con los roles del catálogo sin repetir y filtro por rol.
+  - URLSearchParams: `packages/dominio/filtros.ts` → `serializarFiltros(nombre, rol)` (código que pasó las pruebas de la plataforma); `packages/dominio/filtrosUrl.ts` → `Filtros` (`nombre`, `rol`, `mision`), `leerFiltros` y `escribirFiltros` (usa `serializarFiltros` y conserva `?mision` y `?lento`); `labs/vite/src/ui/Filtros.tsx` → `<select id="filtrar-rol">`, con los roles del catálogo sin repetir que calcula `labs/vite/src/Catalogo.tsx` (`[...new Set(...)]`) y filtro por rol.
   - FormData: `packages/dominio/borrador.ts` → `validarBorrador(datos: FormData)`, `leerBorradorGuardado`, `CLAVE_BORRADOR`; `labs/vite/src/BorradorEquipo.tsx` → `BorradorEquipo` (`new FormData(evento.currentTarget)` en `onSubmit`, guarda en `localStorage` con la clave `nexo-borrador`); se muestra dentro de `PanelEquipo`.
   - En la interfaz: bajo «Buscar héroe» aparece el selector «Rol» («Todos los roles» o uno del catálogo); al escribir o elegir, la barra de direcciones cambia a `?nombre=…&rol=…`. Al final del panel «Mi equipo», el formulario «Guardar borrador del equipo» (nombre y nota) muestra un error en rojo bajo cada campo inválido o «Borrador guardado: «…»».
 - **Cómo se comprueba:**
@@ -288,8 +330,7 @@ Vite solo expone las variables que empiezan por `VITE_` y las copia al código d
   - `npm test` → `Test Files 16 passed (16)`, `Tests 87 passed (87)`; `typecheck`, `lint`, `format:check` y `build` sin errores. `npx playwright test --list` encuentra `recorrido.spec.ts › flujo completo…` (1 prueba), sin ejecutarla.
   - Hecho (paso 19) · caso negativo de autorización en la interfaz: un operador ve «Acceso solo para coordinación» en `/coordinacion`, sin sesión `/equipos` enlaza a `/ingresar`, y un 401 limpia la sesión y muestra el login. Están en `tests/sesion.test.tsx` (agregada en el commit del paso 19, ver tema Autenticación y autorización). La prueba con la API real la hace la estudiante, con la captura `docs/capturas/paso19.png`.
   - Hecho (paso 20) · 403 de coordinación: `tests/FormularioMision.test.tsx` (agregada en el commit 6d78259): con una cuenta operadora, «Intentar publicar igualmente» envía `POST /misiones`, la API simulada responde 403 y se muestra «Acceso denegado». La prueba con la API real la hace la estudiante.
-  - Pendiente (se completa en el paso 26) · E2E de inicio de sesión con Playwright, dentro del recorrido de `tests/e2e/recorrido.spec.ts`.
-  - Pendiente (se completa en el paso 26) · E2E de creación y persistencia con Playwright: `tests/e2e/recorrido.spec.ts` contra la app Next y la API v2 (ingresar → reclutar en `/formacion/1` → guardar → recargar y encontrar el equipo en `/equipos` → editar → eliminar → salir).
+  - E2E de inicio de sesión, creación y persistencia con Playwright: `tests/e2e/recorrido.spec.ts` contra la app Next y la API v2 (ingresar → reclutar en `/formacion/1` → guardar → recargar y encontrar el equipo en `/equipos` → editar → eliminar → salir). Estaba anotado para el paso 26, pero la prueba fallaba porque `page.goto` recarga la página y la sesión vivía solo en memoria. Se corrigió en el paso 29 sin tocar la prueba ([ADR-002](decisiones/ADR-002-sesion.md)). La ejecuta la estudiante con su cuenta de prueba y las credenciales solo en variables de entorno de la terminal; el comando está en el README.
   - Captura `docs/capturas/paso14.png`: la terminal con `npm test` pasando.
 - **Explicación:**
 Una prueba unitaria comprueba una función pura sin interfaz; un contrato es una batería que cualquier implementación debe cumplir.
@@ -365,7 +406,7 @@ Validar con Zod en el servidor evita que datos malos lleguen a la pantalla: si f
   - `apps/web/lib/http.ts` → `BASE` (de `NEXT_PUBLIC_NEXO_API`), `extraerMensaje`, `pedir` (misma lógica que el código aprobado), `esErrorHttp` y `describirError`.
   - `apps/web/lib/catalogo.ts` → `obtenerHeroes(pagina)` (valida con `esquemaPaginaHeroes`), `obtenerHeroe(id)` (valida con `esquemaHeroe`) y `obtenerTodosLosHeroes()` (sigue `next` hasta `null`). `apps/web/lib/equipos.ts` → `crearEquipo(token, datos)` (valida la respuesta 201 con `esquemaEquipo`).
   - `packages/dominio`: `esquemaEquipo` y `PaginaHeroes` (`esquemas.ts`), tipo `Equipo` (`tipos.ts`), `validarConEsquema` y `paginaDesdeNext` (`catalogo.ts`).
-  - Interfaz: `components/TarjetaHeroe.tsx` (con `Retrato.tsx` y `Estadisticas.tsx`) en `/catalogo` y en el planificador; `app/heroes/[id]/page.tsx` → `obtenerHeroe` y 404 → `notFound()`; `components/Planificador.tsx` → `obtenerTodosLosHeroes` desde el navegador, con «Cargando planificador…», error con «Reintentar» y botones «Reclutar»; `components/GuardarEquipo.tsx` → formulario «Guardar equipo» en `PanelEquipo`; `context/equipo.tsx` → `useReducer(equipoReducer)`.
+  - Interfaz: `components/TarjetaHeroe.tsx` (con `Retrato.tsx` y `Estadisticas.tsx`) en `/catalogo` y en el planificador; `app/heroes/[id]/page.tsx` → `obtenerHeroe` y 404 → `notFound()`; `components/Planificador.tsx` → `cacheHeroes` (desde el paso 25; llama a `obtenerTodosLosHeroes` de `lib/catalogo.ts`) desde el navegador, con «Cargando planificador…», error con «Reintentar» y botones «Reclutar»; `components/GuardarEquipo.tsx` → formulario «Guardar equipo» en `PanelEquipo`; `context/equipo.tsx` → `useReducer(equipoReducer)`.
   - `docs/servicios.md` → diagrama navegador → Next → API, métodos, estados HTTP, CORS y límite de confianza.
   - En la interfaz: `/catalogo` muestra 18 tarjetas con retrato y estadísticas. `/heroes/1` muestra el expediente de Voltaria y `/heroes/abc` muestra «Héroe no encontrado». En `/formacion/1`, «Reclutar» añade héroes al equipo («Misión 1 · 2 de 4 héroes»). Con «Nombre del equipo» + «Guardar equipo» aparece «No se pudo guardar. La API respondió 401: Inicia sesión» y el enlace «Ingresa para guardar tu equipo».
 - **Cómo se comprueba:**
@@ -429,6 +470,7 @@ Después de escribir se vuelve a consultar la API: así la pantalla muestra lo q
   - `apps/web/lib/acceso.ts` → los mismos cuatro métodos con el `pedir` común de `lib/http.ts` (base de `NEXT_PUBLIC_NEXO_API`, 204 sin `json()`) y respuestas validadas con Zod; tipo `Credenciales`.
   - `packages/dominio`: `esquemaSesion` y `esquemaUsuario` (`esquemas.ts`, según los contratos «Sesion» y «Usuario» de `/api/nexo/v2/openapi`), tipos `Sesion`, `Usuario` y `Rol` (`tipos.ts`).
   - `apps/web/context/sesion.tsx` → `SesionProveedor` (`useState`, sin `localStorage`) con `usuario`, `token`, `iniciar`, `registrar`, `salir`, `cargando`/`operacion`, `aviso` y `atenderRechazo(error)`; un `useEffect` consulta `/auth/me` y su limpieza (`vigente = false`) descarta respuestas tardías. `useSesion` y `useToken`.
+  - Cambio posterior (paso 29): la sesión también se conserva en `sessionStorage` (clave `nexo.sesion`), validada con Zod al leerla (`apps/web/lib/acceso.ts` → `leerSesionGuardada`) y borrada al salir o con un 401. Ver [docs/decisiones/ADR-002-sesion.md](decisiones/ADR-002-sesion.md) y el tema Profesionalización frontend.
   - `apps/web/components/Proveedores.tsx` → `onSesionTerminada` lleva a `/ingresar` con el router. `components/FormularioAcceso.tsx` → formulario de `/ingresar` (`app/ingresar/page.tsx`). `components/Cabecera.tsx` → alias · rol, «Salir» y «Reintentar». `components/RequiereSesion.tsx` → guarda de sesión y de rol, usada en `app/equipos/page.tsx` y `app/coordinacion/page.tsx`. `MisEquipos.tsx`, `AsignarEquipo.tsx` y `GuardarEquipo.tsx` llaman a `atenderRechazo` en cada error.
   - En la interfaz: `/ingresar` tiene un formulario con «Alias», «Clave», «Ingresar» y «No tengo cuenta: registrarme» (cambia a «Crear cuenta»). Mientras espera muestra «Ingresando…» o «Creando la cuenta…». Los errores dicen «Alias o clave incorrectos» (401), «Ese alias ya está registrado» (409), «Revisa los datos…» (400) o «No se pudo conectar con la API» con «Reintentar» (red). Con sesión, la cabecera muestra «alias · rol» y «Salir»; sin sesión, el enlace «Ingresar». «Coordinación» solo aparece para el rol coordinador; un operador que abre `/coordinacion` ve «Acceso solo para coordinación». Sin sesión, `/equipos` pide ingresar.
 - **Cómo se comprueba:**
@@ -438,7 +480,7 @@ Después de escribir se vuelve a consultar la API: así la pantalla muestra lo q
     - 401, 409 y 400 rechazan con `status` y el mensaje de la API; sin JSON queda «HTTP 500»; la red caída rechaza con `TypeError`;
     - Zod rechaza una sesión sin token y un rol que no es operador ni coordinador.
   - `tests/sesion.test.tsx` (API simulada que emite y revoca tokens):
-    - Context: el login guarda la sesión en memoria (`localStorage` y `sessionStorage` vacíos) con carga «ingresando»; el registro también; un 401 la limpia con aviso; un 404 no la toca; `/auth/me` con 401 la limpia y con otro rol la actualiza;
+    - Context: el login guarda la sesión en memoria (`localStorage` y `sessionStorage` vacíos; desde el paso 29 la prueba exige `localStorage` vacío y en `sessionStorage` solo la sesión validada) con carga «ingresando»; el registro también; un 401 la limpia con aviso; un 404 no la toca; `/auth/me` con 401 la limpia y con otro rol la actualiza;
     - salir con 204 la vacía; con la red caída no la vacía, propaga el error y el reintento la cierra;
     - una respuesta de `/auth/me` que llega después de salir y volver a entrar con otra cuenta se descarta. Comprobé que esta prueba falla si se quita `vigente = false`;
     - tras `cerrarSesion`, el mismo token recibe 401 en `listarEquipos`;
@@ -450,10 +492,10 @@ Después de escribir se vuelve a consultar la API: así la pantalla muestra lo q
 - **Explicación:**
 Autenticación es saber quién eres: el login cambia alias y clave por un token que va en `Authorization: Bearer` en cada petición privada.
 Autorización es qué puedes hacer: la API decide con ese token y responde 401 (no hay sesión válida), 403 (tu rol no alcanza) o 404 (no es tuyo).
-El token vive solo en memoria (Context) para no dejarlo en `localStorage`, donde cualquier script de la página podría leerlo; al recargar se vuelve a ingresar.
+En este paso el token vivía solo en memoria (Context) para no dejarlo en `localStorage`, donde cualquier script de la página podría leerlo; desde el paso 29 se conserva en `sessionStorage` de la pestaña (ADR-002).
 Cerrar sesión es pedirle a la API que revoque el token: si la red falla, el token sigue vivo, por eso la app no dice que salió.
 Ocultar «Coordinación» a un operador es solo comodidad; la protección real es la respuesta de la API.
-- **Decisión propia:** Antes de escribir `/ingresar` revisé `recorrido.spec.ts`. Busca el campo con `getByLabel(/alias/i)` y, con dos formularios visibles (login y registro), encontraría dos campos y fallaría. Por eso hice un solo formulario con dos modos. El botón «Salir» no cambia de texto mientras espera (la prueba busca `^salir$`); la carga se anuncia aparte. La navegación al login va en `Proveedores` (prop `onSesionTerminada`) y no dentro del Context, así el Context se prueba sin el router de Next. `atenderRechazo` solo limpia si hay sesión: `AsignarEquipo` consulta al montar `/formacion/1` y, sin esa condición, mandaría al login a quien solo está mirando. Lo hice estable con `useCallback` para usarlo como dependencia de los efectos sin desactivar ESLint. Un logout con 401 también vacía la sesión, porque el token ya no servía; un fallo de red en `/auth/me` no la cierra. La primera versión de la prueba de `/auth/me` tardía pasaba aun sin la limpieza del efecto. La reescribí con un segundo login de otra cuenta y verifiqué que falla al quitar `vigente = false`. Al leer el E2E vi que, tras ingresar, usa `page.goto`, que recarga la página: con la sesión solo en memoria se pierde y el guardado recibiría 401. No toqué la prueba; queda para el paso 26.
+- **Decisión propia:** Antes de escribir `/ingresar` revisé `recorrido.spec.ts`. Busca el campo con `getByLabel(/alias/i)` y, con dos formularios visibles (login y registro), encontraría dos campos y fallaría. Por eso hice un solo formulario con dos modos. El botón «Salir» no cambia de texto mientras espera (la prueba busca `^salir$`); la carga se anuncia aparte. La navegación al login va en `Proveedores` (prop `onSesionTerminada`) y no dentro del Context, así el Context se prueba sin el router de Next. `atenderRechazo` solo limpia si hay sesión: `AsignarEquipo` consulta al montar `/formacion/1` y, sin esa condición, mandaría al login a quien solo está mirando. Lo hice estable con `useCallback` para usarlo como dependencia de los efectos sin desactivar ESLint. Un logout con 401 también vacía la sesión, porque el token ya no servía; un fallo de red en `/auth/me` no la cierra. La primera versión de la prueba de `/auth/me` tardía pasaba aun sin la limpieza del efecto. La reescribí con un segundo login de otra cuenta y verifiqué que falla al quitar `vigente = false`. Al leer el E2E vi que, tras ingresar, usa `page.goto`, que recarga la página: con la sesión solo en memoria se pierde y el guardado recibiría 401. No toqué la prueba. No se resolvió en el paso 26; se resolvió en el paso 29 conservando la sesión en `sessionStorage`, sin cambiar la prueba ([ADR-002](decisiones/ADR-002-sesion.md)).
 - **Commit:** 6f5c00b
 
 ## Módulo 5 · Formularios complejos
@@ -601,7 +643,7 @@ Con muchas actualizaciones esa diferencia importa. Con un equipo de 4 héroes no
   - En Chrome (lanzado con Playwright): el build carga `potencia.wasm` con `Content-Type: application/wasm` y muestra «WASM». En el build, `?wasm=roto` no hace nada; en desarrollo muestra «JS (fallback)». La potencia es 184 en los dos casos.
   - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores. `npm test` → `Test Files 35 passed (35)`, `Tests 462 passed (462)`. `npm run build` correcto. `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:signals`, `npm run build:wasm` (el `.wasm` queda idéntico) y `npm run build:web` correctos.
   - Medición (`docs/wasm.md`): carga 4,2 ms; 57 B de binario y 357 B transferidos. Con 100 000 equipos: JS 7,5 ms, JS con el mismo bucle 7,8 ms y WASM 8,5 ms. WASM no gana en ningún tamaño.
-  - Captura `docs/capturas/paso24.png` (se toma al final del proyecto): la página `?medir=wasm` con los resultados y, junto a ella, el panel «Mi equipo» con «Motor de la potencia: WASM».
+  - Captura `docs/capturas/paso24.png`: la página `?medir=wasm` con los resultados y, junto a ella, el panel «Mi equipo» con «Motor de la potencia: WASM».
 - **Explicación:**
 WebAssembly es un formato binario que el navegador compila a código máquina. El WAT es su versión en texto y wabt lo convierte en `.wasm`.
 `instantiateStreaming` descarga, compila e instancia a la vez, pero exige `Content-Type: application/wasm`. Si el servidor manda otra cosa, falla.
@@ -632,7 +674,7 @@ Para una media de tres números, WASM no compensa: pagar la carga y cruzar de JS
   - `tests/ActualizarCatalogo.test.tsx` (Testing Library, fetch simulado): el planificador montado otra vez no vuelve a pedir; «Actualizar» invalida y recarga; «Reintentar» tras un error hace una carga nueva. En `/catalogo`, al montar no se pide nada; «Actualizar» queda desactivado mientras carga, muestra la lista nueva y deja la caché lista para el planificador; si falla, avisa, conserva la lista y otro clic reintenta.
   - Revisión visual en Chrome con `next start`: los retratos se recortan bien, `/_next/image` responde `image/webp` (atlas de 65 KB a 640 px) y no hay errores en la consola.
   - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores. `npm test` → `Test Files 37 passed (37)`, `Tests 473 passed (473)`. `npm run build` correcto. `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:signals`, `npm run build:wasm` (el `.wasm` queda igual) y `npm run build:web` correctos.
-  - Captura `docs/capturas/paso25.png` (se toma al final del proyecto): los informes `docs/mediciones/antes/lighthouse-catalogo-2.report.html` y `docs/mediciones/despues/lighthouse-catalogo-2.report.html` uno al lado del otro, con las métricas a la vista.
+  - Captura `docs/capturas/paso25.png`: los informes `docs/mediciones/antes/lighthouse-catalogo-2.report.html` y `docs/mediciones/despues/lighthouse-catalogo-2.report.html` uno al lado del otro, con las métricas a la vista.
 - **Explicación:**
 Primero medí sin cambiar nada; si no, no hay forma de saber si un cambio ayuda.
 Lighthouse da LCP (cuándo aparece lo más grande), CLS (cuánto salta el diseño) y TBT (cuánto se bloquea el hilo al cargar). Es laboratorio: TBT no es INP.
@@ -664,7 +706,7 @@ Cargar Zod solo cuando hace falta sacó unos 60 KB del JS que bloquea la primera
     - Componente: carga los válidos y lista los descartados; reemplaza el equipo anterior sin pasar de 4; sin ids válidos no toca el equipo; un JSON roto avisa sin cambiar nada; acepta un archivo .json.
   - Explicación técnica del uso 2 comprobada: el `OPTIONS` de la API responde `Access-Control-Allow-Origin: *` sin `Allow-Credentials`, incompatible con `credentials: "include"`.
   - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores. `npm test` → `Test Files 39 passed (39)`, `Tests 490 passed (490)`. `npm run build` correcto. `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:signals`, `npm run build:wasm` (el `.wasm` queda igual) y `npm run build:web` correctos.
-  - Captura `docs/capturas/paso26.png` (se toma al final del proyecto): «Importar equipo» en `/formacion/1` después de importar una lista con valores inválidos, con el mensaje de cargados y la lista de descartados.
+  - Captura `docs/capturas/paso26.png`: «Importar equipo» en `/formacion/1` después de importar una lista con valores inválidos, con el mensaje de cargados y la lista de descartados.
 - **Explicación:**
 La IA propone rápido, pero la propuesta hay que medirla contra el requisito, no contra si «parece funcionar».
 `map(Number).filter(Boolean)` convierte en silencio: `"2"` pasa a 2 y `true` a 1, y deja pasar `-3`, `1.5` y duplicados.
@@ -678,7 +720,7 @@ Los usos de [docs/ia.md](ia.md) muestran lo mismo: probar lo que sugiere la IA, 
 
 - **Requisito:** Usar el workflow aprobado («Calidad», en `push` y `pull_request`, job `verificar`). Debe hacer checkout y preparar Node antes de instalar, y ejecutar `npm ci`, lint, typecheck, test y build en orden, sin ignorar errores. Incluir `apps/web` y `labs/signals`. Demostrar que un fallo bloquea la integración. Proteger `main` para que solo se fusione con el check en verde, porque de ahí despliega Vercel. Documentarlo en [docs/ci.md](ci.md).
 - **Dónde:**
-  - `.github/workflows/ci.yml` → job `verificar`: los cinco comandos aprobados en su orden y, después, `build:web`, `build:signals`, `build:wasm` y `format:check`, cada uno en su propio `run`. `NEXT_PUBLIC_NEXO_API` va como `env` del job, con la URL pública de la API v2. Playwright no se ejecuta.
+  - `.github/workflows/ci.yml` → `verificar` (job): los cinco comandos aprobados en su orden y, después, `build:web`, `build:signals`, `build:wasm` y `format:check`, cada uno en su propio `run`. `NEXT_PUBLIC_NEXO_API` va como `env` del job, con la URL pública de la API v2. Playwright no se ejecuta.
   - Protección de rama de `main` (GitHub, creada con `gh api`): check obligatorio `verificar`, se aplica también a administradores, sin revisiones obligatorias y sin force push ni borrado.
   - [docs/ci.md](ci.md) → qué hace cada paso, por qué `npm ci`, cómo se bloquea la integración, los enlaces de las ejecuciones y la protección de main.
   - En GitHub: pestaña Actions del repositorio (workflow «Calidad») y el check «Calidad / verificar» en cada PR.
@@ -688,7 +730,7 @@ Los usos de [docs/ia.md](ia.md) muestran lo mismo: probar lo que sugiere la IA, 
   - Ejecución en verde otra vez tras revertir (commit `653b0f8` «CI: revertir prueba fallida»): https://github.com/ValeR000/Nexo-S3/actions/runs/48150474999. En CI: `Test Files 39 passed (39)` y `Tests 490 passed (490)`, con todos los builds correctos.
   - `gh api repos/ValeR000/Nexo-S3/branches/main/protection` → `required_status_checks.contexts: ["verificar"]`, `enforce_admins: true`, sin `required_pull_request_reviews`.
   - En local: `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores. `npm test` → `Test Files 39 passed (39)`, `Tests 490 passed (490)`. `npm run build` correcto. `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:signals`, `npm run build:wasm` (el `.wasm` queda igual) y `npm run build:web` correctos.
-  - Captura `docs/capturas/paso27.png` (se toma al final del proyecto): la pestaña Actions, workflow «Calidad», con las tres ejecuciones de `paso-27` (verde, roja y verde) a la vista.
+  - Captura `docs/capturas/paso27.png`: la pestaña Actions, workflow «Calidad», con las tres ejecuciones de `paso-27` (verde, roja y verde) a la vista.
 - **Explicación:**
 CI repite en una máquina limpia lo mismo que hago en local, en cada push y en cada PR, para que «en mi equipo funciona» no baste.
 `npm ci` instala exactamente lo que dice el lockfile y falla si no coincide con `package.json`, así que se prueba lo que de verdad subí.
@@ -700,6 +742,8 @@ Vercel desplegará `main` en el paso 28, así que a producción solo llega códi
 
 ## Módulo 6 · Despliegue en producción
 
+> Sin completar a propósito: el paso 28 (PR #22, rama `paso-28`) está abierto, esperando la URL de Vercel. Se llena allí con la prueba de humo y el ensayo de rollback. `npm run revisar-entrega` lo marca como faltante hasta entonces.
+
 - **Requisito:**
 - **Archivo y símbolo:**
 - **Prueba o captura:**
@@ -708,8 +752,27 @@ Vercel desplegará `main` en el paso 28, así que a producción solo llega códi
 
 ## Módulo 6 · Profesionalización frontend
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Usar `revisarEntrega` (aprobado) con un script que lea las 29 evidencias de este archivo y corregir los huecos que encuentre. Revisar las 29 secciones (formato, rutas y símbolos que existan en main, pendientes antiguos) y agregar una matriz resumen. Resolver por qué fallaba la prueba de recorrido E2E. Dejar un README ejecutable, licencias, incidencias reales y un guion de demo con una mejora tras feedback.
+- **Dónde:**
+  - `packages/dominio/revisarEntrega.ts` → `revisarEntrega` (código que pasó las pruebas de la plataforma; excluido de Prettier).
+  - `scripts/evidencias.ts` → `TEMAS` (los 29 temas en el orden del enunciado), `leerSecciones`, `armarEvidencias`, `rutasCitadas` y `AUSENTES_A_PROPOSITO`. `scripts/revisar-entrega.ts` y el script `npm run revisar-entrega` (`tsx` 4.23.15, la misma versión que el paso 28).
+  - `apps/web/context/sesion.tsx` → `SesionProveedor`: conserva la sesión en `sessionStorage` (`CLAVE_SESION`), con `restaurando` mientras la lee. `apps/web/lib/acceso.ts` → `leerSesionGuardada` (JSON, Zod y `expiraEn`). `components/RequiereSesion.tsx` muestra «Comprobando la sesión…» mientras tanto. Decisión en [docs/decisiones/ADR-002-sesion.md](decisiones/ADR-002-sesion.md).
+  - Sin marcadores del esqueleto: `components/PuestosEscuadron.tsx` → `PuestosEscuadron` (cuatro puestos con «Retirar») y `components/BriefingEnDialogo.tsx` → `BriefingEnDialogo` (briefing en un `<dialog>` modal) reemplazan los `<Pendiente>` de los pasos 6/10 y 12. Se quitó el de `/equipos` (paso 26) y se borró el componente Pendiente.tsx, que ya no tenía uso.
+  - `README.md` (qué es, requisitos, `npm ci`, variables, scripts, E2E con PowerShell, estructura y enlaces), [docs/licencias.md](licencias.md), [docs/incidencias.md](incidencias.md) (INC-02 a INC-11), [docs/demo.md](demo.md) y la matriz al inicio de este archivo.
+  - Correcciones en este archivo: rutas y símbolos que cambiaron de sitio después de su paso (`ui/Tarjeta.tsx`, `ui/Filtros.tsx`, `equipoReducer`, `cacheHeroes`), el formato del símbolo de 6.3 y los pendientes del paso 26 en Testing frontend y en Autenticación.
+  - En la interfaz: en `/formacion/1`, «Ver briefing de la misión» abre el diálogo, y en el panel están los «Puestos del escuadrón» con «Retirar». Con sesión, recargar `/equipos` ya no lleva al login.
+- **Cómo se comprueba:**
+  - `tests/revisarEntrega.test.ts`: 29 completas → `lista: true`; faltan pasos; campos vacíos o con espacios; un paso duplicado (también con una copia vacía); pasos fuera de rango o no enteros ignorados. También el lector: los 29 temas en orden, campos multilínea, ruta inexistente, sección de plantilla vacía, filtros de `rutasCitadas` y `primerSimbolo`.
+  - `npm run revisar-entrega` antes de corregir: `faltantes=[6.3, 6.4, 6.6]` y 10 rutas citadas que no existían. Después: `lista=false, faltantes=[6.4]`, solo el despliegue, que espera el paso 28.
+  - `tests/sesionGuardada.test.ts` (sesión válida, nada guardado, JSON roto, esquema inválido, vencida, `expiraEn` que no es fecha) y el bloque «Sesión guardada en sessionStorage (paso 29)» de `tests/sesion.test.tsx` (restaurar y confirmar con `/auth/me`, «Comprobando la sesión…», descartar y borrar lo inválido, 401 de `/auth/me`, «Salir» y 401 en una petición).
+  - `tests/PuestosBriefing.test.tsx`: cuatro puestos y «Retirar»; el diálogo no consulta GraphQL hasta abrirse; «Cerrar» y Esc lo cierran y devuelven el foco al botón.
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores. `npm test` → `Test Files 42 passed (42)`, `Tests 528 passed (528)`. `npm run build`, `build:web`, `build:signals` y `build:wasm` (el `.wasm` queda igual) correctos. `npx playwright test --list` → 1 prueba.
+  - Prueba de recorrido contra la API real: la ejecuta la estudiante con su cuenta de prueba, con el comando del README (credenciales con `Read-Host`, solo en la terminal).
 - **Explicación:**
-- **Commit:**
+Profesionalizar es que otra persona pueda clonar, instalar, probar y entender el proyecto sin preguntarme nada.
+`revisarEntrega` pide exactamente una evidencia completa por tema; el script la alimenta desde este archivo y además comprueba que lo citado exista.
+Las evidencias envejecen: el código se reorganiza en pasos posteriores y una ruta vieja ya no prueba nada.
+La prueba E2E fallaba por diseño, no por mala suerte: `page.goto` recarga la página y la sesión vivía solo en memoria.
+El README, las licencias, las incidencias y la demo son lo que lee quien revisa antes de abrir el código.
+- **Decisión propia:** No toqué `recorrido.spec.ts`: la guía dice que solo se cambia el objeto `textos`. Elegí `sessionStorage` y no `localStorage`, porque dura lo que la pestaña y no queda en disco. Lo leído se valida como un dato externo y se borra con cualquier 401; una cookie `HttpOnly` necesitaría un backend, que está prohibido. Añadí `restaurando` porque, sin él, `/equipos` mostraría «Necesitas una sesión» durante un instante antes de restaurarla. El script reveló referencias reales desactualizadas (por ejemplo, `TarjetaHeroe.tsx` se renombró en el paso 12); las corregí apuntando al código actual y dejando entre paréntesis dónde estaba en su commit. Algunas rutas se citan justamente porque no existen (no hay `pnpm-lock.yaml`, ni `.env.local` en git); quedan en una lista explícita con su motivo, en vez de relajar la comprobación. No inventé la 6.4: queda marcada como faltante hasta que exista la URL de Vercel. Los `<Pendiente>` del esqueleto que quedaban eran funciones sin hacer (puestos y diálogo), así que las implementé con su prueba en vez de solo borrar el aviso. `tsx` entra con la misma versión y en el mismo lugar que en el paso 28, para que los dos PR no choquen.
+- **Commit:** PENDIENTE
