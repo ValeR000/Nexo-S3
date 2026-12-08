@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { Heroe, Mision } from "./tipos";
 import { cargarJSON } from "./cargar";
 import { esObjeto } from "./estado";
@@ -66,6 +67,31 @@ export function interpretarCatalogo(datos: unknown): { heroes: Heroe[]; misiones
     );
   }
   return resultado.data;
+}
+
+// Valida cualquier respuesta de la API con su esquema Zod. Si no cumple, lanza ErrorValidacion con
+// el nombre del recurso y la ruta del primer campo inválido (por ejemplo «héroe 7: el campo coste…»).
+export function validarConEsquema<T>(esquema: z.ZodType<T>, datos: unknown, recurso: string): T {
+  const resultado = esquema.safeParse(datos);
+  if (!resultado.success) {
+    const problema = resultado.error.issues[0];
+    const campo = rutaLegible(problema.path, "").replace(/^\./, "") || "(raíz)";
+    throw new ErrorValidacion(recurso + ": el campo " + campo + " no es válido (" + problema.message + ")");
+  }
+  return resultado.data;
+}
+
+// Número de página que trae el campo next de /heroes («…/heroes?pagina=2» → 2). null si no hay más páginas
+// o si next no trae un número de página válido, para no seguir pidiendo sin fin.
+export function paginaDesdeNext(next: string | null): number | null {
+  if (next === null) return null;
+  let pagina: string | null;
+  try {
+    pagina = new URL(next, "http://base.invalida").searchParams.get("pagina");
+  } catch {
+    return null;
+  }
+  return pagina !== null && /^[1-9]\d*$/.test(pagina) ? Number(pagina) : null;
 }
 
 export async function cargarMisiones(base: string, signal?: AbortSignal): Promise<Mision[]> {

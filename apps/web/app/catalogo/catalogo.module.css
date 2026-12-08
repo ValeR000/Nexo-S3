@@ -6,6 +6,11 @@
    negrita y se subraya al pasar el mouse o al recibir foco con teclado. */
 .lista {
   --color-enlace: #4a6a14;
+  /* Rejilla de tarjetas (paso 17): una columna en móvil, varias según el ancho. */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+  list-style: none;
 }
 
 @media (prefers-color-scheme: dark) {

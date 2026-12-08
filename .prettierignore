@@ -19,3 +19,4 @@ apps/web/next-env.d.ts
 # Código aprobado por la plataforma: se conserva exacto.
 apps/web/components/EnlaceHeroe.tsx
 apps/web/lib/catalogoServidor.ts
+apps/web/lib/servicios.ts

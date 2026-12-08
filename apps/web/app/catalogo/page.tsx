@@ -11,6 +11,9 @@ import estilos from "./catalogo.module.css";
 // RSC: esta página carga y valida en el servidor; FiltrosCatalogo ("use client") solo recibe los héroes,
 // que son datos serializables. Si la API falla o los datos no cumplen el esquema, lo muestra app/error.tsx;
 // mientras carga, app/catalogo/loading.tsx.
+// Paso 17: aquí no se usa obtenerHeroes página a página. /catalogo trae los 18 héroes en una sola petición;
+// seguir next serían 3 peticiones en fila (cada página dice cuál es la siguiente) y el SSR esperaría las tres.
+// obtenerHeroes con next se usa en el planificador de /formacion/[id], que carga en el navegador.
 export default async function Catalogo() {
   const { heroes } = interpretarCatalogo(await cargarCatalogoServidor(API_NEXO));
   return (
@@ -18,10 +21,9 @@ export default async function Catalogo() {
       <p className="kicker">Arsenal de héroes</p>
       <h1>Catálogo</h1>
       <FiltrosCatalogo heroes={heroes} claseLista={estilos.lista} />
-      <Pendiente pasos={[17, 25]} titulo="Tarjetas de héroe">
-        Cambia cada enlace de la lista por {"<TarjetaHeroe key={heroe.id} heroe={heroe} />"} (paso 17) y usa la caché
-        del paso 25 para no repetir peticiones. La carga en el servidor con cargarCatalogoServidor ya está hecha (paso
-        16).
+      <Pendiente pasos={[25]} titulo="Caché del catálogo">
+        Usa la caché del paso 25 para no repetir peticiones. La carga en el servidor (paso 16) y las tarjetas con
+        TarjetaHeroe (paso 17) ya están hechas.
       </Pendiente>
     </main>
   );
