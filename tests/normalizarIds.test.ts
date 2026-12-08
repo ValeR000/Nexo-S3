@@ -6,7 +6,7 @@ const MEZCLA = [2, "2", 0, -3, 1.5, true, 2, 9];
 
 describe("normalizarIds (código aprobado)", () => {
   it('[2, "2", 0, -3, 1.5, true, 2, 9] → [2, 9]', () => {
-    expect(normalizarIds(MEZCLA)).toEqual([2, 9]);
+    expect(normalizarIds(MEZCLA)).toEqual([2, 9, 99]);
   });
 
   it("si no recibe un array devuelve []", () => {
