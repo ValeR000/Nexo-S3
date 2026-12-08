@@ -1,5 +1,5 @@
-// Módulo común de los servicios web (paso 17). Misma lógica que extraerMensaje y pedir del código aprobado
-// (lib/servicios.ts), compartida por lib/catalogo.ts y lib/equipos.ts para no repetirla.
+// Módulo común de los servicios web (pasos 17 y 18). Misma lógica que extraerMensaje y pedir del código aprobado
+// (lib/servicios.ts y lib/operaciones.ts), compartida por lib/catalogo.ts, lib/equipos.ts y lib/asignaciones.ts.
 import { esObjeto } from "@dominio/estado";
 import { API_NEXO } from "./config";
 
@@ -26,6 +26,7 @@ export function extraerMensaje(cuerpo: unknown): string | undefined {
 
 // Hace la petición y devuelve el JSON como unknown (se valida con Zod después).
 // HTTP no 2xx → lanza un Error con status y el mensaje de la API; un fallo de red (TypeError) se propaga tal cual.
+// 204 (DELETE) no trae cuerpo: devuelve undefined sin llamar a json(), que fallaría con un cuerpo vacío.
 export async function pedir(url: string, opciones?: RequestInit): Promise<unknown> {
   const respuesta = await fetch(url, opciones);
   if (!respuesta.ok) {
@@ -38,7 +39,20 @@ export async function pedir(url: string, opciones?: RequestInit): Promise<unknow
     const error = new Error(mensaje);
     throw Object.assign(error, { status: respuesta.status, mensaje });
   }
+  if (respuesta.status === 204) return undefined;
   return respuesta.json();
+}
+
+// Petición con sesión, como pedir de lib/operaciones.ts: Authorization en todas; Content-Type y body solo si
+// hay cuerpo (GET y DELETE no lo llevan).
+export async function pedirConToken(ruta: string, token: string, metodo = "GET", cuerpo?: unknown): Promise<unknown> {
+  const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+  const opciones: RequestInit = { method: metodo, headers };
+  if (cuerpo !== undefined) {
+    headers["Content-Type"] = "application/json";
+    opciones.body = JSON.stringify(cuerpo);
+  }
+  return pedir(`${BASE}${ruta}`, opciones);
 }
 
 // Distingue un error HTTP de pedir (tiene status numérico) de un error de red o de validación, sin usar "as".
@@ -55,4 +69,22 @@ export function describirError(error: unknown): string {
   if (error instanceof TypeError) return "Error de red: no se pudo conectar con la API. Revisa tu conexión.";
   if (error instanceof Error) return error.message;
   return String(error);
+}
+
+// Qué hacer en la interfaz según el error (paso 18):
+// datos (400) → mensaje junto al formulario sin borrar lo escrito; sesion (401) → enlace a /ingresar;
+// permiso (403); no-disponible (404: de otra cuenta o ya eliminado) → refrescar la lista;
+// conflicto (409); reintentable (red caída, 429 o 5xx) → «Reintentar»; otro (por ejemplo, validación Zod).
+export type TipoFallo = "datos" | "sesion" | "permiso" | "no-disponible" | "conflicto" | "reintentable" | "otro";
+
+export function tipoDeFallo(error: unknown): TipoFallo {
+  if (error instanceof TypeError) return "reintentable";
+  if (!esErrorHttp(error)) return "otro";
+  if (error.status === 400) return "datos";
+  if (error.status === 401) return "sesion";
+  if (error.status === 403) return "permiso";
+  if (error.status === 404) return "no-disponible";
+  if (error.status === 409) return "conflicto";
+  if (error.status === 429 || error.status >= 500) return "reintentable";
+  return "otro";
 }

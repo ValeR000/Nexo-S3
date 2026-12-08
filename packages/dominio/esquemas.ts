@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Equipo, Heroe, Mision } from "./tipos";
+import type { Asignacion, Equipo, Heroe, Mision } from "./tipos";
 import { esObjeto, type EstadoCarga } from "./estado";
 
 // Mensajes de error de Zod en español.
@@ -62,7 +62,7 @@ export const esquemaPaginaHeroes = z.object({
 
 export type PaginaHeroes = z.infer<typeof esquemaPaginaHeroes>;
 
-// Respuesta 201 de POST /equipos (API v2).
+// Equipo de la API v2: respuesta de GET /equipos/{id}, POST (201), PUT y PATCH (200).
 export const esquemaEquipo: z.ZodType<Equipo> = z.object({
   id: z.number().int().positive(),
   usuarioId: z.number().int().positive(),
@@ -72,6 +72,19 @@ export const esquemaEquipo: z.ZodType<Equipo> = z.object({
   potencia: z.number(),
   roles: z.array(z.string()),
 });
+
+// GET /equipos devuelve un arreglo de equipos (solo los de la cuenta del token).
+export const esquemaListaEquipos = z.array(esquemaEquipo);
+
+// Asignación de la API v2: respuesta de GET /asignaciones/{id}, POST (201), PUT y PATCH (200).
+export const esquemaAsignacion: z.ZodType<Asignacion> = z.object({
+  id: z.number().int().positive(),
+  usuarioId: z.number().int().positive(),
+  equipoId: z.number().int().positive(),
+  misionId: z.number().int().positive(),
+});
+
+export const esquemaListaAsignaciones = z.array(esquemaAsignacion);
 
 export function rutaLegible(ruta: PropertyKey[], inicio = "heroes"): string {
   return ruta.reduce<string>(

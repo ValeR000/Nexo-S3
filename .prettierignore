@@ -20,3 +20,4 @@ apps/web/next-env.d.ts
 apps/web/components/EnlaceHeroe.tsx
 apps/web/lib/catalogoServidor.ts
 apps/web/lib/servicios.ts
+apps/web/lib/operaciones.ts

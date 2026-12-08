@@ -383,11 +383,41 @@ El token va en `Authorization` y lo valida la API, no el frontend; CORS es lo qu
 
 ## Módulo 5 · REST API
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Usar los doce métodos REST de equipos y asignaciones de la API v2 (GET lista y detalle, POST, PUT, PATCH y DELETE de cada recurso) con el token en `Authorization`, respuestas validadas con Zod, 204 sin cuerpo y errores 400/401/403/404/409 con su mensaje. Conectarlos a la interfaz con carga, error y reintento, y volver a consultar después de cada escritura.
+- **Dónde:**
+  - `apps/web/lib/operaciones.ts` → los doce métodos (código que pasó las pruebas de la plataforma; excluido de Prettier para conservarlo exacto). Queda como referencia; la app usa los dos módulos siguientes.
+  - `apps/web/lib/http.ts` → `pedirConToken(ruta, token, metodo, cuerpo)` (misma lógica que el `pedir` aprobado: `Authorization` siempre, `Content-Type` y `body` solo con cuerpo), `pedir` (204 → `undefined` sin llamar a `json()`) y `tipoDeFallo(error)`.
+  - `apps/web/lib/equipos.ts` → `listarEquipos`, `obtenerEquipo`, `crearEquipo`, `reemplazarEquipo` (PUT), `actualizarEquipo` (PATCH) y `eliminarEquipo`. `apps/web/lib/asignaciones.ts` → `listarAsignaciones`, `obtenerAsignacion`, `crearAsignacion`, `reemplazarAsignacion`, `actualizarAsignacion` y `eliminarAsignacion`. Tipos de entrada `EntradaEquipo`, `CambiosEquipo`, `EntradaAsignacion` y `CambiosAsignacion`.
+  - `packages/dominio`: `esquemaListaEquipos`, `esquemaAsignacion` y `esquemaListaAsignaciones` (`esquemas.ts`), tipo `Asignacion` (`tipos.ts`), según el contrato `/api/nexo/v2/openapi`.
+  - Interfaz: `components/MisEquipos.tsx` (en `app/equipos/page.tsx`): `MisEquipos`, `FilaEquipo` y `FilaAsignacion`. `components/AsignarEquipo.tsx` va en `PanelEquipo` de `/formacion/[id]`. `components/ConfirmarDialogo.tsx` es la confirmación con `<dialog>` y `components/AvisoApi.tsx` el mensaje para cada estado HTTP. `context/sesion.tsx` → `useToken()`, el punto único de lectura del token.
+  - En la interfaz: «Mis equipos» lista cada equipo como `listitem` con «Ver detalle», «Editar» (formulario con «Nombre del equipo» + «Guardar cambios» por PATCH, e «Integrantes» + «Reemplazar integrantes» por PUT) y «Eliminar» (diálogo «¿Eliminar el equipo «…»?» con «Sí, eliminar» / «Cancelar»). Debajo, la tabla de asignaciones con «Ver detalle», «Modificar» («Cambiar solo la misión» por PATCH, «Reemplazar asignación» por PUT) y «Quitar asignación». En `/formacion/1`, «Asignar a la misión» con «Equipo para la misión». Sin sesión, las dos pantallas muestran «la API respondió 401 («Inicia sesión»)» con «Ir a ingresar».
+- **Cómo se comprueba:**
+  - `tests/operaciones.test.ts` (fetch simulado; los mismos casos contra la app y contra `operaciones.ts` aprobado). Para cada uno de los doce métodos comprueba:
+    - método HTTP y ruta;
+    - `Authorization: Bearer token-abc`;
+    - `Content-Type` y `body` solo en POST, PUT y PATCH;
+    - en DELETE, 204 devuelve `undefined` sin llamar a `json()`;
+    - 400, 401, 403, 404 y 409 rechazan con `status` y el mensaje de la API;
+    - el error de red se propaga tal cual.
+
+    Además: Zod rechaza una lista con coste en texto y una asignación sin `misionId`, y `tipoDeFallo` clasifica cada estado.
+  - `tests/MisEquipos.test.tsx`:
+    - sin sesión, 401 con el enlace a `/ingresar`;
+    - «Editar» → «Guardar cambios» manda `PATCH /equipos/7` y vuelve a pedir `GET /equipos` y `GET /asignaciones`;
+    - «Eliminar» abre el `<dialog>`; con 204 se cierra y se vuelve a consultar;
+    - un 409 se muestra en el diálogo y el equipo sigue en la lista.
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores; `npm test` → `Test Files 23 passed (23)`, `Tests 306 passed (306)`; `npm run build` correcto; `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:web` correcto: `/equipos` pasa a ƒ (carga las misiones en cada petición); ○ `/acerca`, `/coordinacion`, `/ingresar`.
+  - Con `next start`: `/equipos`, `/formacion/1`, `/catalogo` y `/` → 200; `/heroes/abc`, `/heroes/99999` y `/no-existe` → 404.
+  - Pendiente (paso 19) · prueba con la API real y sesión: crear, leer, editar (PATCH y PUT) y borrar un equipo y una asignación, y el 404 al pedir el ID de un equipo de otra cuenta.
+  - Captura `docs/capturas/paso18.png`: la terminal con las pruebas de equipos y asignaciones pasando.
 - **Explicación:**
-- **Commit:**
+REST organiza la API en recursos con URL (`/equipos`, `/equipos/7`) y usa el método HTTP para decir qué se hace con ellos.
+GET lee, POST crea (201), PUT reemplaza el recurso completo, PATCH cambia solo lo enviado y DELETE borra (204, sin cuerpo).
+Por eso PUT de un equipo manda nombre e integrantes, y PATCH del nombre manda solo `{ nombre }`.
+Cada código pide una reacción distinta: 400 corregir los datos, 401 iniciar sesión, 403 no hay permiso, 404 ya no existe o es de otra cuenta, 409 conflicto (un equipo con asignaciones no se puede borrar).
+Después de escribir se vuelve a consultar la API: así la pantalla muestra lo que de verdad quedó guardado.
+- **Decisión propia:** Los equipos son `listitem` con «Editar», «Eliminar» y «Guardar cambios» porque `tests/e2e/recorrido.spec.ts` los busca así. Las asignaciones van en una tabla, no en una lista: si mostraran el nombre del equipo dentro de otro `listitem`, la prueba encontraría dos filas con ese nombre. Por lo mismo, sus botones se llaman «Modificar» y «Quitar asignación». Para borrar uso «Sí, eliminar», uno de los textos que acepta la prueba en el diálogo. Añadí `pedirConToken` al `pedir` común en vez de copiar otro `pedir`, y el caso 204 quedó en un solo sitio. Junté en `tipoDeFallo` la regla de qué hacer con cada estado, para que todas las pantallas reaccionen igual. Solo las fallas de red o 5xx ofrecen «Reintentar»; repetir un 400 o un 409 daría lo mismo. Con un 400 el formulario conserva lo escrito. El token se lee con `useToken()`, sin implementar el inicio de sesión: hoy devuelve "" y la API responde 401. En el paso 19 solo cambia de dónde sale. ESLint marcó un `setState` directo dentro de `useEffect`; lo pasé al manejador que pide recargar. Vitest volvió a fallar de forma intermitente («failed to find the runner») la primera vez que corre un archivo nuevo. Al repetir pasa, y la suite completa pasó tres veces seguidas.
+- **Commit:** 6d9d66c
 
 ## Módulo 5 · Autenticación y autorización
 
