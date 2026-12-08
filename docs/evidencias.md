@@ -672,7 +672,7 @@ La IA propone rápido, pero la propuesta hay que medirla contra el requisito, no
 Con datos importados conviene descartar y avisar, no adivinar: por eso la pantalla dice qué se quitó y por qué.
 Los usos de [docs/ia.md](ia.md) muestran lo mismo: probar lo que sugiere la IA, cambiarlo cuando falla y no «arreglar» lo que no estaba roto.
 - **Decisión propia:** `normalizarIds` se usa solo en la importación, no en «Guardar equipo». Ese formulario tiene sus propias reglas en Zod (presupuesto, roles, mínimo 2), y limpiar los ids antes ocultaría esos errores. La razón de cada descarte se calcula recorriendo la entrada a la par del resultado de `normalizarIds`. Así la función aprobada decide qué se acepta y la pantalla solo lo explica. La importación reemplaza el equipo con `vaciar` y `añadir`, para que el reducer siga mandando. Si ningún id sirve, no toca el equipo que había. La propuesta rechazada está en un fixture de JS plano, con un `.d.ts` que acepta `unknown`, porque así se prueba tal cual llegó (incluido el `TypeError`) sin `any` ni `as`. Los prompts y fragmentos de los usos están reconstruidos a partir de las evidencias y de git, y lo digo al principio de [docs/ia.md](ia.md). Antes de escribir por qué fallaba el «Copy as fetch» del paso 19 comprobé las cabeceras CORS de la API.
-- **Commit:**
+- **Commit:** b8342c9
 
 ## Módulo 6 · CI/CD y DevOps
 
