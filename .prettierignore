@@ -14,3 +14,7 @@ labs/vite/src/EstadoCatalogo.tsx
 # Código de la plataforma y del curso: se conserva exacto.
 tests/equipo.contrato.ts
 tests/e2e/recorrido.spec.ts
+# Generado por Next.js (next dev / next build / next typegen).
+apps/web/next-env.d.ts
+# Código aprobado por la plataforma: se conserva exacto.
+apps/web/components/EnlaceHeroe.tsx

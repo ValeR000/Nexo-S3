@@ -9,6 +9,6 @@ export default defineConfig({
   test: {
     // jest-dom: matchers para el DOM (toBeInTheDocument, toHaveTextContent…).
     setupFiles: ["tests/setup.ts"],
-    exclude: [...configDefaults.exclude, "tests/e2e/**", "dist/**", ".next/**"],
+    exclude: [...configDefaults.exclude, "tests/e2e/**", "dist/**", "**/.next/**"],
   },
 });

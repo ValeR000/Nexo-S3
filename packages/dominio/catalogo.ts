@@ -1,7 +1,7 @@
 import type { Heroe, Mision } from "./tipos";
 import { cargarJSON } from "./cargar";
 import { esObjeto } from "./estado";
-import { esquemaPaginaHeroes, rutaLegible, validarMisiones } from "./esquemas";
+import { esquemaHeroe, esquemaPaginaHeroes, rutaLegible, validarMisiones } from "./esquemas";
 
 export const PAGINAS_HEROES = [1, 2, 3];
 
@@ -29,6 +29,29 @@ export async function cargarHeroes(base: string, signal?: AbortSignal): Promise<
     PAGINAS_HEROES.map((pagina) => cargarJSON<unknown>(base + "/heroes?pagina=" + pagina, signal)),
   );
   return paginas.flatMap((datos, indice) => validarPaginaHeroes(datos, PAGINAS_HEROES[indice]));
+}
+
+// Convierte el segmento de la URL (/heroes/[id]) en un id válido: entero positivo sin signos ni decimales.
+// Devuelve null con "abc", "0", "-3", "2.5" o "07" para que la página llame a notFound().
+export function idHeroeDesdeTexto(texto: string): number | null {
+  return /^[1-9]\d*$/.test(texto) ? Number(texto) : null;
+}
+
+// Pide un héroe por id. Un 404 no es un error de la app (el héroe no existe): devuelve null.
+// Cualquier otro fallo HTTP lanza, y una respuesta que no cumple el esquema lanza ErrorValidacion.
+export async function cargarHeroe(base: string, id: number, signal?: AbortSignal): Promise<Heroe | null> {
+  const url = base + "/heroes/" + id;
+  const respuesta = await fetch(url, { signal });
+  if (respuesta.status === 404) return null;
+  if (!respuesta.ok) throw new Error("Error " + respuesta.status + " al cargar " + url);
+  const datos: unknown = await respuesta.json();
+  const resultado = esquemaHeroe.safeParse(datos);
+  if (!resultado.success) {
+    const problema = resultado.error.issues[0];
+    const campo = rutaLegible(problema.path, "").replace(/^\./, "");
+    throw new ErrorValidacion("héroe " + id + ": el campo " + campo + " no es válido (" + problema.message + ")");
+  }
+  return resultado.data;
 }
 
 export async function cargarMisiones(base: string, signal?: AbortSignal): Promise<Mision[]> {
