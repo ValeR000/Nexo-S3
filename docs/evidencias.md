@@ -580,10 +580,35 @@ Con muchas actualizaciones esa diferencia importa. Con un equipo de 4 héroes no
 
 ## Módulo 6 · WebAssembly
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Compilar el WAT aprobado con wabt (devDependency exacta, script `build:wasm`) a `labs/vite/public/potencia.wasm`. Cargarlo con `WebAssembly.instantiateStreaming` y calcular la potencia sumando las medias y redondeando al final, con fallback a JavaScript que diga qué motor se usó. Mostrarlo en el laboratorio Vite con una forma de forzar el fallo solo en desarrollo. Probar la paridad WASM/JS y el fallback. Medir con honestidad la carga, el tamaño y el cálculo, y documentarlo.
+- **Dónde:**
+  - `wasm/potencia.wat` → `media` (código que pasó las pruebas de la plataforma, exacto). `package.json` → `wabt` 1.0.39 y `build:wasm`. El binario generado va en `labs/vite/public/potencia.wasm` (57 B).
+  - `packages/dominio/potenciaWasm.ts` → `potenciaJs` (resumirEquipo), `potenciaWasm` (suma `media` de cada héroe y redondea al final), `cargarMediaWasm` (HTTP, `instantiateStreaming` y comprobación de que exporta `media` con 3 parámetros) y `crearCalculadoraPotencia` (motor `"WASM"` o `"JS (fallback)"` con `motivo`).
+  - `packages/dominio/equiposAleatorios.ts` → `generador` (con semilla) y `equiposAleatorios`, usados por las pruebas y por la medición.
+  - `labs/vite/src/potencia.ts` → `urlWasm` (`?wasm=roto` solo si `import.meta.env.DEV`), `cargarCalculadora` (una sola carga por página) y `useCalculadoraPotencia`. `PanelEquipo.tsx` muestra la potencia y el motor.
+  - `labs/vite/src/medirWasm.ts` y `MedicionWasm.tsx` → página `?medir=wasm` (import dinámico, en un chunk aparte) con carga, tamaño y cálculo de 1, 1 000 y 100 000 equipos.
+  - `docs/wasm.md` → resultados con mi equipo y navegador, y conclusión.
+  - `eslint.config.js` → ignora `**/dist`. La salida de `build:signals` del paso 23 (`labs/signals/dist`) hacía fallar la lint si se corría después del build.
+  - En la interfaz: en «Mi equipo», «Potencia: 184» y «Motor de la potencia: WASM» con Voltaria, Órbita y Cobalto. Con `npm run dev` y `?wasm=roto`: «Motor de la potencia: JS (fallback) · Failed to execute 'compile' on 'WebAssembly': Incorrect response MIME type. Expected 'application/wasm'.» y la misma potencia.
+- **Cómo se comprueba:**
+  - `tests/potenciaWasm.test.ts` (entorno node; el WAT se compila dentro de la prueba con wabt):
+    - El módulo exporta solo `media`.
+    - `media` de enteros (45), de ceros (0) y con decimales (4/3 exacto, sin redondear).
+    - El `.wasm` de `public` es idéntico al recién compilado.
+    - Paridad `potenciaWasm === potenciaJs` con: equipo vacío, ceros, enteros del catálogo, 10 000 equipos aleatorios con enteros y 10 000 con decimales (semillas fijas), y casos junto a .5 donde redondear antes cambiaría el resultado.
+    - Fallback a JS en cinco casos: Content-Type `text/html` (el motivo menciona el MIME), HTTP 404, red caída, binario corrupto y módulo sin `media`. Con `application/wasm` el motor es WASM.
+    - `?wasm=roto` solo cambia la URL en desarrollo.
+  - En Chrome (lanzado con Playwright): el build carga `potencia.wasm` con `Content-Type: application/wasm` y muestra «WASM». En el build, `?wasm=roto` no hace nada; en desarrollo muestra «JS (fallback)». La potencia es 184 en los dos casos.
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores. `npm test` → `Test Files 35 passed (35)`, `Tests 462 passed (462)`. `npm run build` correcto. `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:signals`, `npm run build:wasm` (el `.wasm` queda idéntico) y `npm run build:web` correctos.
+  - Medición (`docs/wasm.md`): carga 4,2 ms; 57 B de binario y 357 B transferidos. Con 100 000 equipos: JS 7,5 ms, JS con el mismo bucle 7,8 ms y WASM 8,5 ms. WASM no gana en ningún tamaño.
+  - Captura `docs/capturas/paso24.png` (se toma al final del proyecto): la página `?medir=wasm` con los resultados y, junto a ella, el panel «Mi equipo» con «Motor de la potencia: WASM».
 - **Explicación:**
+WebAssembly es un formato binario que el navegador compila a código máquina. El WAT es su versión en texto y wabt lo convierte en `.wasm`.
+`instantiateStreaming` descarga, compila e instancia a la vez, pero exige `Content-Type: application/wasm`. Si el servidor manda otra cosa, falla.
+Por eso la app siempre tiene la fórmula en JS: si el `.wasm` no llega, la potencia se calcula igual y la pantalla dice qué motor se usó.
+Las dos versiones suman las medias sin redondear y redondean al final, por eso dan exactamente lo mismo.
+Para una media de tres números, WASM no compensa: pagar la carga y cruzar de JS a WASM en cada héroe cuesta más que el cálculo.
+- **Decisión propia:** No di por hecho que WASM fuera más rápido. La primera medición sí decía que WASM ganaba (0,1 ms frente a 0,4 ms con 1 000 equipos), pero comparaba cosas distintas: `resumirEquipo` también suma costes y lista roles, y `performance.now()` en el navegador solo mide de 0,1 en 0,1 ms. Añadí una columna con el mismo bucle en JS. Ahora cada medida repite el cálculo hasta cubrir 100 000 equipos, hace una pasada de calentamiento y rota el orden de los motores. Con eso WASM empata o pierde, y lo escribí así. Antes de llamar a `instantiateStreaming` miro `respuesta.ok`: un 404 da un motivo claro («HTTP 404») en vez de un error de MIME. Compruebo que `media` sea una función de 3 parámetros antes de usarla, porque las exportaciones llegan sin tipo y no quería usar `as`. `?wasm=roto` solo funciona con `import.meta.env.DEV`, para que nadie pueda romper la app publicada con un enlace. La medición va en un chunk aparte para no pesar en la app normal. La lint fallaba por la carpeta `dist` del laboratorio de signals: era un fallo del paso 23 que no se vio porque allí la lint corrió antes del build, y lo corregí ignorando `**/dist`.
 - **Commit:**
 
 ## Módulo 6 · Performance web

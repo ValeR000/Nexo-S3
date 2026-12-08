@@ -1,10 +1,14 @@
-import { useEffect, useReducer, useState } from "react";
+import { Suspense, lazy, useEffect, useReducer, useState } from "react";
 import { equipoReducer } from "@dominio/equipoReducer";
 import { CLAVE_EQUIPO, leerEquipoGuardado, serializarEquipo } from "@dominio/equipoGuardado";
 import { validarUrlApi } from "@dominio/entorno";
 import { EquipoContext } from "./EquipoContext";
 import { Catalogo } from "./Catalogo";
 import { Aviso } from "./ui/Aviso";
+
+// Página de medición WASM frente a JS (?medir=wasm): import dinámico, la app normal no la descarga.
+const MedicionWasm = lazy(() => import("./MedicionWasm"));
+const MEDIR_WASM = new URLSearchParams(window.location.search).get("medir") === "wasm";
 
 // La URL de la API v1 sale del entorno (.env); no hay valor de reserva escondido en el código.
 const API = validarUrlApi(import.meta.env.VITE_NEXO_API);
@@ -46,6 +50,11 @@ export function App() {
         <button type="button" aria-expanded={verCatalogo} onClick={() => setVerCatalogo((visible) => !visible)}>
           {verCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}
         </button>
+        {MEDIR_WASM && (
+          <Suspense fallback={<p role="status">Cargando la medición…</p>}>
+            <MedicionWasm />
+          </Suspense>
+        )}
         {!API.ok ? (
           <Aviso variante="error">{API.mensaje}</Aviso>
         ) : verCatalogo ? (

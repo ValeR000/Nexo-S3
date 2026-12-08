@@ -5,6 +5,7 @@ import { sumarCreditos } from "@dominio/reclutar";
 import { etiquetaMision } from "@dominio/etiqueta";
 import { MAX_EQUIPO, useEquipo } from "./EquipoContext";
 import { BorradorEquipo } from "./BorradorEquipo";
+import { useCalculadoraPotencia } from "./potencia";
 import { Aviso, type VarianteAviso } from "./ui/Aviso";
 
 // Import dinámico: el briefing va en un chunk aparte y solo se descarga al pulsar "Ver briefing".
@@ -24,6 +25,7 @@ type Props = {
 export function PanelEquipo({ heroes, misiones, misionId, elegirMision, mensaje, avisar }: Props) {
   const { ids, despachar } = useEquipo();
   const [verBriefing, setVerBriefing] = useState(false);
+  const calculadora = useCalculadoraPotencia();
   const equipo = ids.flatMap((id) => {
     const heroe = heroes.find((h) => h.id === id);
     return heroe ? [heroe] : [];
@@ -70,11 +72,14 @@ export function PanelEquipo({ heroes, misiones, misionId, elegirMision, mensaje,
         </>
       )}
       <p>
-        Créditos del equipo: {creditos} ·Potencia: {resumen.potencia} · Roles:{" "}
-        {resumen.roles.length ? resumen.roles.join(", ") : "ninguno"}
+        Créditos del equipo: {creditos} · Potencia: {calculadora ? calculadora.potencia(equipo) : resumen.potencia} ·
+        Roles: {resumen.roles.length ? resumen.roles.join(", ") : "ninguno"}
       </p>
       <p>
-        <small>La potencia se calcula al instante con resumirEquipo (síncrono): no espera a la red.</small>
+        <small>
+          Motor de la potencia: {calculadora ? calculadora.motor : "JS (cargando WASM…)"}
+          {calculadora?.motivo && " · " + calculadora.motivo}
+        </small>
       </p>
       <label htmlFor="elegir-mision">Misión</label>
       <select

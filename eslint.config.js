@@ -11,7 +11,7 @@ export default defineConfig([
   // plantillas se copia a apps/web en el paso 15 y tendrá su propio lint con Next.
   // .github/modernize es una carpeta local de una herramienta, fuera del repositorio (tiene su propio .gitignore).
   globalIgnores([
-    "dist",
+    "**/dist",
     "node_modules",
     "plantillas",
     "coverage",
