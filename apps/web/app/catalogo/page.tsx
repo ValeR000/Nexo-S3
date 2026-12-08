@@ -4,6 +4,7 @@ import { EnlaceHeroe } from "../../components/EnlaceHeroe";
 import { FiltrosCatalogo } from "../../components/FiltrosCatalogo";
 import { Pendiente } from "../../components/Pendiente";
 import { API_NEXO } from "../../lib/config";
+import estilos from "./catalogo.module.css";
 
 // Catálogo completo. Componente de servidor: pide las páginas de /heroes de la API v2 con
 // cargarHeroes (packages/dominio: Promise.all + validación Zod) y enlaza cada héroe a su expediente.
@@ -19,7 +20,7 @@ export default async function Catalogo() {
       <h1>Catálogo</h1>
       <FiltrosCatalogo />
       <p>{heroes.length} héroes disponibles</p>
-      <ul>
+      <ul className={estilos.lista}>
         {heroes.map((heroe) => (
           <li key={heroe.id}>
             <EnlaceHeroe heroe={heroe} /> · {heroe.rol} · {heroe.coste} créditos
