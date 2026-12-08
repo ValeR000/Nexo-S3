@@ -1,0 +1,24 @@
+name: Calidad
+on: [push, pull_request]
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    env:
+      # URL pública de la API docente v2 (no es un secreto): la usa build:web.
+      NEXT_PUBLIC_NEXO_API: https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --run
+      - run: npm run build
+      # Pasos añadidos después de los cinco aprobados: app Next.js, laboratorio de signals, WASM y formato.
+      - run: npm run build:web
+      - run: npm run build:signals
+      - run: npm run build:wasm
+      - run: npm run format:check
