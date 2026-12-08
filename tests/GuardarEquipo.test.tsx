@@ -90,7 +90,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("GuardarEquipo (React Hook Form + Zod, paso 20)", () => {
+describe("GuardarEquipo (React Hook Form + Zod, paso 20; cliente tipado, paso 21)", () => {
   it("vacío: errores junto a cada campo y no envía", async () => {
     const fetchFalso = vi.fn();
     vi.stubGlobal("fetch", fetchFalso);
@@ -241,6 +241,83 @@ describe("GuardarEquipo (React Hook Form + Zod, paso 20)", () => {
       "/ingresar",
     );
     expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
+  });
+
+  it('formato inválido (id "83" en texto): muestra el error, no el equipo, y no ofrece «Reintentar»', async () => {
+    const equipo = { id: "83", usuarioId: 3, nombre: "Alfa", integrantes: [1, 2], coste: 43, potencia: 106, roles: [] };
+    const onGuardado = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => respuesta(201, equipo)),
+    );
+    render(
+      <SesionProveedor>
+        <EquipoProveedor>
+          <GuardarEquipo heroes={heroes} mision={mision} onGuardado={onGuardado} />
+        </EquipoProveedor>
+      </SesionProveedor>,
+    );
+    fireEvent.change(nombre(), { target: { value: "Alfa" } });
+    elegir(1, 1);
+    elegir(2, 2);
+    guardar();
+    const alerta = await screen.findByRole("alert");
+    expect(alerta).toHaveTextContent(
+      "No se puede mostrar el equipo guardado. La API respondió, pero con un formato inválido (Respuesta inválida).",
+    );
+    expect(within(alerta).getByRole("link", { name: /Revisa Mis equipos/ })).toHaveAttribute("href", "/equipos");
+    expect(screen.queryByText(/Equipo guardado/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
+    expect(onGuardado).not.toHaveBeenCalled();
+    // La interfaz sigue funcionando: el formulario conserva los datos.
+    expect(nombre()).toHaveValue("Alfa");
+  });
+
+  it("un 500 de la API ofrece «Reintentar»", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => respuesta(500, { error: { codigo: "HTTP_500", mensaje: "Error interno" } })),
+    );
+    montar();
+    fireEvent.change(nombre(), { target: { value: "Alfa" } });
+    elegir(1, 1);
+    elegir(2, 2);
+    guardar();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No se pudo guardar. La API respondió 500: Error interno",
+    );
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+  });
+
+  it("el selector de simulación solo existe en desarrollo y simula el formato inválido", async () => {
+    montar();
+    expect(screen.queryByLabelText(/Simular respuesta/)).not.toBeInTheDocument();
+    cleanup();
+    vi.stubEnv("NODE_ENV", "development");
+    vi.resetModules();
+    // Módulos recién cargados (NODE_ENV se lee al importar): el componente y sus proveedores, del mismo Context.
+    const { GuardarEquipo: GuardarDesarrollo } = await import("../apps/web/components/GuardarEquipo");
+    const { EquipoProveedor: Equipo } = await import("../apps/web/context/equipo");
+    const { SesionProveedor: Sesion } = await import("../apps/web/context/sesion");
+    const fetchFalso = vi.fn();
+    vi.stubGlobal("fetch", fetchFalso);
+    render(
+      <Sesion>
+        <Equipo>
+          <GuardarDesarrollo heroes={heroes} mision={mision} />
+        </Equipo>
+      </Sesion>,
+    );
+    fireEvent.change(screen.getByLabelText("Simular respuesta de la API (solo desarrollo)"), {
+      target: { value: "formato" },
+    });
+    fireEvent.change(nombre(), { target: { value: "Alfa" } });
+    elegir(1, 1);
+    elegir(2, 2);
+    guardar();
+    expect(await screen.findByRole("alert")).toHaveTextContent("formato inválido (Respuesta inválida)");
+    expect(fetchFalso).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
   });
 
   it("con la red caída ofrece «Reintentar» y al reintentar muestra «Equipo guardado»", async () => {

@@ -30,10 +30,10 @@ export function PanelEquipo({ misionId, heroes, mision }: Props) {
       </Pendiente>
       <GuardarEquipo heroes={heroes} mision={mision} onGuardado={() => setVersion((numero) => numero + 1)} />
       <AsignarEquipo misionId={misionId} version={version} />
-      <Pendiente pasos={[21, 22]} titulo="Validar y asignar por GraphQL">
-        Valida la respuesta con interpretarEquipo (paso 21) y asigna el equipo con asignarEquipo por GraphQL (paso 22).
-        Guardar con crearEquipo (paso 17) y asignar por REST con crearAsignacion, con el 409 junto al botón (paso 18),
-        ya están.
+      <Pendiente pasos={[22]} titulo="Asignar por GraphQL">
+        Asigna el equipo con asignarEquipo por GraphQL (paso 22). Guardar (paso 17) con el cliente tipado y la respuesta
+        validada con interpretarEquipo (paso 21), y asignar por REST con crearAsignacion, con el 409 junto al botón
+        (paso 18), ya están.
       </Pendiente>
     </aside>
   );

@@ -18,10 +18,10 @@ export default async function PaginaMisEquipos() {
       <RequiereSesion>
         <MisEquipos misiones={misiones} />
       </RequiereSesion>
-      <Pendiente pasos={[21, 26]} titulo="Validar y recorrer de punta a punta">
-        Valida cada equipo con interpretarEquipo (paso 21) y comprueba el flujo completo con la prueba E2E (paso 26).
-        Listar, ver el detalle, editar con PATCH o PUT, eliminar (204, o 409 si tiene asignaciones) y las asignaciones
-        ya están (paso 18).
+      <Pendiente pasos={[26]} titulo="Recorrer de punta a punta">
+        Comprueba el flujo completo con la prueba E2E (paso 26). Listar, ver el detalle, editar con PATCH o PUT,
+        eliminar (204, o 409 si tiene asignaciones) y las asignaciones (paso 18), y validar cada equipo con
+        interpretarEquipo (paso 21), ya están.
       </Pendiente>
     </main>
   );
