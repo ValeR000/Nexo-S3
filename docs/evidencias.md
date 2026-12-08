@@ -300,11 +300,31 @@ El E2E con Playwright abre un navegador real y recorre la app entera contra la A
 
 ## Módulo 4 · Meta-frameworks
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Crear la app con un meta-framework (Next.js, App Router) que use la API v2: rutas por archivos con un segmento dinámico que funcione al abrirlo o recargarlo, datos cargados en el servidor y validados con Zod, archivos especiales `loading`, `error` y `not-found`, y reutilizar `packages/dominio` sin romper el laboratorio Vite.
+- **Dónde:**
+  - `apps/web`: creada con `create-next-app` 16.5.1 (`--ts --eslint --app --use-npm --no-src-dir --no-tailwind --import-alias "@/*"`, más `--skip-install`) y el esqueleto `plantillas/web` copiado encima. `apps/web/.env.local` sale de `.env.example` (`NEXT_PUBLIC_NEXO_API` = API v2).
+  - `apps/web/components/EnlaceHeroe.tsx` → `rutaHeroe(id)` y `EnlaceHeroe` (código que pasó las pruebas de la plataforma; excluido de Prettier para conservarlo exacto).
+  - `apps/web/app/catalogo/page.tsx` → `Catalogo` (componente de servidor: `await connection()` y `cargarHeroes(API_NEXO)` de `@dominio/catalogo`; cada héroe con `EnlaceHeroe`). `apps/web/app/catalogo/loading.tsx` → «Cargando héroes…».
+  - `apps/web/app/heroes/[id]/page.tsx` → `ExpedienteHeroe`: `idHeroeDesdeTexto(id)` y `cargarHeroe(API_NEXO, id)`; un id inválido o un 404 llaman a `notFound()`. `apps/web/app/heroes/[id]/not-found.tsx` → «Héroe no encontrado».
+  - `apps/web/app/error.tsx` → `ErrorApp` (`"use client"`, `role="alert"` y botón «Reintentar» que llama a `retry()`). `apps/web/app/not-found.tsx` → 404 de rutas inexistentes.
+  - `packages/dominio/catalogo.ts` → `idHeroeDesdeTexto` y `cargarHeroe` (404 → `null`, otros errores lanzan, valida con `esquemaHeroe`). Los esquemas no cambian: v2 devuelve los héroes con la misma forma que v1. Alias `@dominio/*` en `apps/web/tsconfig.json`.
+  - Raíz: `package.json` → `"workspaces": ["apps/web"]`, `dev:web`, `build:web` y `typecheck` (`tsc --noEmit && npm run typecheck -w web`, que ejecuta `next typegen && tsc --noEmit`). `apps/web/eslint.config.mjs` → `settings.next.rootDir` para que `npm run lint` desde la raíz aplique las reglas de Next a `apps/web`. `vitest.config.ts` excluye `**/.next/**`.
+  - `docs/decisiones/ADR-001-next.md` → comparación Next.js / Vite, la decisión y el workspace de npm.
+  - En la interfaz: «Catálogo» en la cabecera lleva a `/catalogo`, con «18 héroes disponibles» y un enlace por héroe. Cada enlace abre `/heroes/{id}` con nombre, rol, coste y estadísticas. `/heroes/abc` o `/heroes/99999` muestran «Héroe no encontrado» con «← Volver al catálogo». Las demás rutas conservan sus marcadores «Pendiente».
+- **Cómo se comprueba:**
+  - `tests/heroe.test.ts`: `idHeroeDesdeTexto` acepta `1` y `99999` y rechaza `abc`, `0`, `-3`, `2.5`, `07`, `""`, `1e3`. `cargarHeroe`, con `fetch` simulado, devuelve el héroe validado, `null` con 404, lanza con 500 y lanza `ErrorValidacion` si el coste llega como texto. `rutaHeroe` construye `/heroes/1` y `/heroes/37` y rechaza `0`, `-1`, `2.5` y `NaN`.
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores; `npm test` → `Test Files 17 passed (17)`, `Tests 95 passed (95)`; `npm run build` (laboratorio Vite) y `npm run build:web` correctos. En `build:web`, `/catalogo`, `/heroes/[id]` y `/formacion/[id]` salen como dinámicas (ƒ) y el resto como estáticas (○).
+  - Con `next start` y peticiones directas (equivalen a abrir o recargar la URL): `/catalogo` → 200 con 18 enlaces distintos a `/heroes/{id}`; `/heroes/1` → 200 «Voltaria»; `/heroes/13` → 200 «Cóndor»; `/heroes/99999`, `/heroes/abc`, `/heroes/0`, `/heroes/-3`, `/heroes/2.5` y `/heroes/07` → 404 «Héroe no encontrado»; `/no-existe` → 404 «Página no encontrada»; `/`, `/formacion/1`, `/equipos`, `/ingresar` y `/coordinacion` → 200 con sus marcadores «Pendiente».
+  - Pruebas de la plataforma de `EnlaceHeroe` pasadas: ruta con distintos IDs, rechazo de cero, negativos y decimales, y enlace con nombre y destino.
+  - Captura `docs/capturas/paso15.png`: `/heroes/abc` con «Héroe no encontrado» y la pestaña Network de DevTools mostrando el estado 404 del documento.
 - **Explicación:**
-- **Commit:**
+Un meta-framework añade a React lo que una SPA tiene que montar a mano: rutas por carpetas, renderizado en el servidor y convenciones para carga, error y 404.
+En Next.js cada carpeta de `app/` es una ruta y `[id]` es un segmento dinámico; recargar `/heroes/7` funciona porque el servidor sabe renderizar esa ruta.
+Los componentes de servidor pueden ser `async`: piden los datos antes de enviar el HTML, sin `useEffect`.
+`notFound()` corta el render y responde 404 con `not-found.tsx`; `error.tsx` es un límite de error en el cliente que ofrece reintentar.
+Un workspace de npm deja varias apps en un mismo repositorio con un solo `package-lock.json`.
+- **Decisión propia:** Creé la app con `--skip-install` y la declaré como workspace de npm: así nunca existió `apps/web/package-lock.json`, el repositorio sigue con un solo lockfile y todo se instala desde la raíz (detalle en `docs/decisiones/ADR-001-next.md`). Al probar con `next start` vi que `/heroes/99999` mostraba «no encontrado», pero con HTTP 200. Un `loading.tsx` en `app/` envuelve todas las rutas en `<Suspense>`, y cuando `notFound()` llega el streaming ya empezó. Moví `loading.tsx` a `app/catalogo/`, que es donde está la carga lenta, y comprobé que ahora responde 404. `/catalogo` usa `connection()` porque el primer `next build` falló al prerenderizarlo sin red. La validación del id (`idHeroeDesdeTexto`) y `cargarHeroe` van en `packages/dominio`, para que la regla sea la misma en Vite y en Next y se pueda probar sin servidor.
+- **Commit:** 764f418 (el formateo con Prettier está en 589a953)
 
 ## Módulo 4 · Arquitecturas de rendering
 

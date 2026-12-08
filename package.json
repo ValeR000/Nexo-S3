@@ -7,11 +7,16 @@
     "node": ">=22.12"
   },
   "packageManager": "npm@11.17.0",
+  "workspaces": [
+    "apps/web"
+  ],
   "scripts": {
     "dev": "vite --config labs/vite/vite.config.ts",
+    "dev:web": "npm run dev -w web",
     "build": "npm run typecheck && vite build --config labs/vite/vite.config.ts",
+    "build:web": "npm run build -w web",
     "preview": "vite preview --config labs/vite/vite.config.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && npm run typecheck -w web",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
