@@ -23,6 +23,26 @@ async function validarUsuario(respuesta: unknown): Promise<Usuario> {
   return validarConEsquema(esquemaUsuario, respuesta, "usuario");
 }
 
+// Paso 29: la sesión se conserva en sessionStorage (ver docs/decisiones/ADR-002-sesion.md). Al leerla vuelve como
+// texto que cualquiera pudo editar, así que se trata igual que una respuesta externa: JSON.parse, validación con Zod
+// y, además, se descarta si ya venció (expiraEn). Cualquier fallo devuelve null y la app la borra del almacenamiento.
+export async function leerSesionGuardada(texto: string | null, ahora: number = Date.now()): Promise<Sesion | null> {
+  if (!texto) return null;
+  let datos: unknown;
+  try {
+    datos = JSON.parse(texto);
+  } catch {
+    return null;
+  }
+  try {
+    const sesion = await validarSesion(datos);
+    const vence = Date.parse(sesion.expiraEn);
+    return Number.isNaN(vence) || vence <= ahora ? null : sesion;
+  } catch {
+    return null;
+  }
+}
+
 // Cuerpo de registro y login (contrato «Credenciales»): alias de 3 a 40 caracteres [a-z0-9_-] y clave de 10 a 128.
 export type Credenciales = { usuario: string; clave: string };
 

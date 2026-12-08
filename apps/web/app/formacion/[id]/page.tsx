@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { interpretarCatalogo } from "@dominio/catalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
-import { BriefingMision } from "../../../components/BriefingMision";
+import { BriefingEnDialogo } from "../../../components/BriefingEnDialogo";
 import { ImportarEquipo } from "../../../components/ImportarEquipo";
-import { Pendiente } from "../../../components/Pendiente";
 import { Planificador } from "../../../components/Planificador";
 import { cargarCatalogoServidor } from "../../../lib/catalogoServidor";
 import { API_NEXO } from "../../../lib/config";
@@ -25,12 +24,9 @@ export default async function Formacion({ params }: Props) {
       <Link href="/">← Volver a la campaña</Link>
       <p className="kicker">Cuartel de operaciones</p>
       <h1>Formación · misión {id}</h1>
-      {/* Paso 22: briefing con consultarMision por GraphQL (nombre, lugar y héroes) en el navegador. */}
-      <BriefingMision misionId={misionId} catalogo={mision} />
-      <Pendiente pasos={[12]} titulo="Briefing en un diálogo">
-        Muestra este briefing en un diálogo accesible: foco atrapado, Escape para cerrar y foco de vuelta al botón que
-        lo abrió. La consulta por GraphQL con nombre, lugar, héroes, presupuesto, objetivo y roles ya está (paso 22).
-      </Pendiente>
+      {/* Paso 22: briefing con consultarMision por GraphQL (nombre, lugar y héroes) en el navegador.
+          Paso 29: se abre en un diálogo accesible. */}
+      <BriefingEnDialogo misionId={misionId} catalogo={mision} />
       <div className="dos-columnas">
         <section aria-label="Héroes disponibles">
           {/* Pasos 16 y 17: planificador que carga los héroes en el navegador con obtenerHeroes (CSR).

@@ -26,7 +26,8 @@ flowchart LR
 
 ```text
  Navegador (no confiable)         │  API docente (confiable)
- - token en memoria (paso 19)     │  - valida el token de Authorization
+ - token en memoria (paso 19) y   │  - valida el token de Authorization
+   en sessionStorage (paso 29)    │
  - Authorization: Bearer <token>  ──▶ - decide 401 / 403 / 201
  - oculta botones según la sesión │  - valida los datos (400)
 ```

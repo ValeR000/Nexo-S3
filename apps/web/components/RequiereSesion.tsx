@@ -19,8 +19,10 @@ type Props = {
 // Guarda de interfaz (paso 19): sin sesión no monta los componentes con datos privados y ofrece ingresar;
 // con otro rol muestra el aviso. Es solo comodidad: quien protege los datos es la API (401, 403 o 404).
 export function RequiereSesion({ children, rol, sinPermiso = "Acceso denegado", intento }: Props) {
-  const { usuario } = useSesion();
+  const { usuario, restaurando } = useSesion();
   const [intentando, setIntentando] = useState(false);
+  // Paso 29: mientras se lee la sesión guardada no se muestra «Necesitas una sesión» (sería un aviso falso).
+  if (restaurando) return <p role="status">Comprobando la sesión…</p>;
   if (!usuario) {
     return (
       <p role="status">

@@ -1,6 +1,5 @@
 import { interpretarCatalogo } from "@dominio/catalogo";
 import { MisEquipos } from "../../components/MisEquipos";
-import { Pendiente } from "../../components/Pendiente";
 import { RequiereSesion } from "../../components/RequiereSesion";
 import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
 import { API_NEXO } from "../../lib/config";
@@ -18,11 +17,6 @@ export default async function PaginaMisEquipos() {
       <RequiereSesion>
         <MisEquipos misiones={misiones} />
       </RequiereSesion>
-      <Pendiente pasos={[26]} titulo="Recorrer de punta a punta">
-        Comprueba el flujo completo con la prueba E2E (paso 26). Listar, ver el detalle, editar con PATCH o PUT,
-        eliminar (204, o 409 si tiene asignaciones) y las asignaciones (paso 18), y validar cada equipo con
-        interpretarEquipo (paso 21), ya están.
-      </Pendiente>
     </main>
   );
 }
