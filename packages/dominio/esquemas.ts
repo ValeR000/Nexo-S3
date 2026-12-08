@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Heroe, Mision } from "./tipos";
+import type { Equipo, Heroe, Mision } from "./tipos";
 import { esObjeto, type EstadoCarga } from "./estado";
 
 // Mensajes de error de Zod en español.
@@ -52,12 +52,25 @@ export const esquemaCatalogo = z.object({
   misiones: z.array(esquemaMision),
 });
 
-// Forma de una página de la API v1: { count, next, previous, results }.
+// Forma de una página de /heroes (API v1 y v2): { count, next, previous, results }.
 export const esquemaPaginaHeroes = z.object({
   count: z.number(),
   next: z.string().nullable(),
   previous: z.string().nullable(),
   results: esquemaListaHeroes,
+});
+
+export type PaginaHeroes = z.infer<typeof esquemaPaginaHeroes>;
+
+// Respuesta 201 de POST /equipos (API v2).
+export const esquemaEquipo: z.ZodType<Equipo> = z.object({
+  id: z.number().int().positive(),
+  usuarioId: z.number().int().positive(),
+  nombre: z.string(),
+  integrantes: z.array(z.number().int().positive()),
+  coste: z.number(),
+  potencia: z.number(),
+  roles: z.array(z.string()),
 });
 
 export function rutaLegible(ruta: PropertyKey[], inicio = "heroes"): string {

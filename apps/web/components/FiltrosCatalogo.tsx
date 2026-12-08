@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { filtrarHeroes } from "@dominio/filtrar";
 import { escribirFiltros, leerFiltros } from "@dominio/filtrosUrl";
 import type { Heroe } from "@dominio/tipos";
-import { EnlaceHeroe } from "./EnlaceHeroe";
+import { TarjetaHeroe } from "./TarjetaHeroe";
 
 type Props = {
   heroes: Heroe[];
@@ -61,7 +61,7 @@ export function FiltrosCatalogo({ heroes, claseLista }: Props) {
         <ul className={claseLista}>
           {visibles.map((heroe) => (
             <li key={heroe.id}>
-              <EnlaceHeroe heroe={heroe} /> · {heroe.rol} · {heroe.coste} créditos
+              <TarjetaHeroe heroe={heroe} />
             </li>
           ))}
         </ul>

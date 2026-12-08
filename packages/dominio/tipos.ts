@@ -9,6 +9,17 @@ export type Heroe = {
   arte?: { retrato: string; columna: number; fila: number; columnas: number; filas: number };
 };
 
+// Equipo guardado en la API v2 (respuesta de POST /equipos, contrato OpenAPI «Equipo»).
+export type Equipo = {
+  id: number;
+  usuarioId: number;
+  nombre: string;
+  integrantes: number[];
+  coste: number;
+  potencia: number;
+  roles: string[];
+};
+
 export type Mision = {
   id: number;
   nombre: string;

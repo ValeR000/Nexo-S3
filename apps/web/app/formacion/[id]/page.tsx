@@ -24,12 +24,11 @@ export default async function Formacion({ params }: Props) {
       </Pendiente>
       <div className="dos-columnas">
         <section aria-label="Héroes disponibles">
-          {/* Paso 16 (CSR): planificador mínimo que carga los héroes en el navegador. */}
+          {/* Pasos 16 y 17: planificador que carga los héroes en el navegador con obtenerHeroes (CSR). */}
           <Planificador />
-          <Pendiente pasos={[17, 25]} titulo="Héroes para reclutar">
-            Reutiliza la lista del catálogo con TarjetaHeroe y FiltrosCatalogo (ya recibe los héroes por props). El
-            botón Reclutar despacha
-            {' { tipo: "añadir", id } '} y marca la tarjeta como seleccionada.
+          <Pendiente pasos={[25]} titulo="Caché de héroes">
+            Usa la caché del paso 25 para no volver a pedir los héroes en cada formación. Las tarjetas con «Reclutar» ya
+            están (paso 17).
           </Pendiente>
         </section>
         <PanelEquipo misionId={misionId} />

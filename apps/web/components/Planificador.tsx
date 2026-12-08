@@ -1,39 +1,40 @@
 "use client";
 
-import { useEffect, useReducer, useState } from "react";
-import { cargarJSON } from "@dominio/cargar";
-import { clasificarFallo, interpretarCatalogo } from "@dominio/catalogo";
-import { equipoReducer } from "@dominio/equipoReducer";
+import { useEffect, useState } from "react";
 import type { EstadoCarga } from "@dominio/estado";
 import { resumirEquipo } from "@dominio/resumir";
 import type { Heroe } from "@dominio/tipos";
-import { API_NEXO } from "../lib/config";
+import { useEquipo } from "../context/equipo";
+import { obtenerTodosLosHeroes } from "../lib/catalogo";
+import { describirError } from "../lib/http";
+import { TarjetaHeroe } from "./TarjetaHeroe";
 
-// Planificador mínimo (paso 16, ejemplo de CSR). El HTML que manda el servidor solo trae «Cargando
-// planificador…»: los héroes se piden a la API desde el navegador, después de hidratar (useEffect), y el
-// equipo y sus cifras se calculan en el cliente con equipoReducer (paso 10) y resumirEquipo (paso 5).
-// Es un equipo local de prueba: el EquipoContext, las tarjetas y guardar el equipo llegan en pasos posteriores.
+// Planificador (CSR, paso 16). El HTML que manda el servidor solo trae «Cargando planificador…»: después de
+// hidratar, useEffect pide los héroes desde el navegador con obtenerHeroes página a página, siguiendo next
+// hasta null (paso 17). Cada TarjetaHeroe recluta o retira en el EquipoContext (equipoReducer, paso 10) y
+// las cifras salen de resumirEquipo (paso 5). PanelEquipo lee los mismos IDs para «Guardar equipo».
 export function Planificador() {
   const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
-  const [ids, despachar] = useReducer(equipoReducer, []);
+  const { ids, despachar } = useEquipo();
 
   useEffect(() => {
-    const control = new AbortController();
-    cargarJSON<unknown>(API_NEXO.replace(/\/+$/, "") + "/catalogo", control.signal)
-      .then((datos) => setCarga({ estado: "listo", datos: interpretarCatalogo(datos).heroes }))
-      .catch((error: unknown) => {
-        const fallo = clasificarFallo(error);
-        if (fallo.tipo !== "cancelado") setCarga({ estado: "error", mensaje: fallo.mensaje });
-      });
-    return () => control.abort();
+    // obtenerHeroes no recibe AbortSignal (misma firma que el código aprobado): si el componente se desmonta
+    // o se reintenta antes de que termine, se ignora la respuesta vieja.
+    let vigente = true;
+    obtenerTodosLosHeroes()
+      .then((heroes) => vigente && setCarga({ estado: "listo", datos: heroes }))
+      .catch((error: unknown) => vigente && setCarga({ estado: "error", mensaje: describirError(error) }));
+    return () => {
+      vigente = false;
+    };
   }, [intento]);
 
   if (carga.estado === "cargando") return <p role="status">Cargando planificador…</p>;
   if (carga.estado === "error") {
     return (
       <div role="alert">
-        <p>{carga.mensaje}</p>
+        <p>No se pudieron cargar los héroes. {carga.mensaje}</p>
         <button
           type="button"
           onClick={() => {
@@ -54,24 +55,22 @@ export function Planificador() {
   return (
     <section aria-labelledby="titulo-planificador">
       <h2 id="titulo-planificador">Planificador</h2>
-      <p role="status">
+      <p>
         {equipo.length} de 4 héroes · Coste: {coste} créditos · Potencia: {potencia}
       </p>
-      <ul>
+      <ul style={{ display: "grid", gap: "0.75rem", listStyle: "none" }}>
         {heroes.map((heroe) => {
           const enEquipo = ids.includes(heroe.id);
           return (
             <li key={heroe.id}>
-              {heroe.nombre} · {heroe.rol} · {heroe.coste} créditos{" "}
-              <button
-                type="button"
-                disabled={!enEquipo && ids.length >= 4}
-                onClick={() =>
+              <TarjetaHeroe
+                heroe={heroe}
+                seleccionada={enEquipo}
+                bloqueada={ids.length >= 4}
+                onAlternar={() =>
                   despachar(enEquipo ? { tipo: "retirar", id: heroe.id } : { tipo: "añadir", id: heroe.id })
                 }
-              >
-                {enEquipo ? `Quitar a ${heroe.nombre}` : `Planificar con ${heroe.nombre}`}
-              </button>
+              />
             </li>
           );
         })}
