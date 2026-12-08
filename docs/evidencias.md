@@ -552,11 +552,31 @@ Zod comprueba que la respuesta tenga la forma pedida antes de mostrarla.
 
 ## Módulo 4 · Reactividad y signals
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Crear un laboratorio aislado (`labs/signals`, Vite + React + TypeScript) con `@preact/signals-core` y `@preact/signals-react` en versión exacta. Usar `crearPresupuesto` (aprobado) para mostrar `disponible`, con controles de reclutar y retirar, y añadir una potencia derivada con `computed`, sin sincronizar estado con `useEffect`. Hacer la misma pantalla con `useReducer` + Context y contar los renders de cada componente con las mismas acciones. Documentar la comparación y por qué la app Next sigue con Context.
+- **Dónde:**
+  - `labs/signals/src/presupuesto.ts` → `crearPresupuesto` (código que pasó las pruebas de la plataforma; excluido de Prettier).
+  - `labs/signals/src/equipo.ts` → `crearPotencia` (`computed` sobre `resumirEquipo`, que redondea al final) y `crearEquipoSignals` (une el presupuesto y la lista de héroes; `reclutar` y `retirar` con `batch`).
+  - `labs/signals/src/VersionSignals.tsx` → `Saldo`, `Potencia` y `Equipo` con `useSignals()`. `Catalogo` y el contenedor no leen ningún signal.
+  - `labs/signals/src/VersionReact.tsx`, `presupuestoReducer.ts` y `presupuestoContext.ts` → la misma pantalla con `useReducer` + `PresupuestoContext`.
+  - `labs/signals/src/ui.tsx` → piezas visuales compartidas por las dos versiones. `heroes.ts` → 6 héroes copiados del catálogo v1 y `LIMITE` = 100 (presupuesto de la misión 1).
+  - `labs/signals/src/contadorRenders.ts` → `useContarRender` (un `useEffect` sin dependencias cuenta cada commit) y `Medidor.tsx` (tabla «Renders por componente» y «Poner contadores a cero»).
+  - Raíz: `package.json` → workspace `labs/signals`, scripts `dev:signals` y `build:signals`, y `typecheck` también del laboratorio. Un solo `package-lock.json`. `eslint.config.js` (el `vite.config.ts` nuevo corre en Node) y `.prettierignore`.
+  - `docs/signals.md` → tabla de conteos, cuándo conviene cada enfoque y por qué la app Next sigue con Context.
+  - En la interfaz: `npm run dev:signals` muestra dos columnas («useReducer + Context» y «Signals») con catálogo, saldo («Disponible: N de 100»), potencia y equipo, y debajo el panel de renders.
+- **Cómo se comprueba:**
+  - `tests/presupuesto.test.ts`: `disponible` tras añadir y retirar (100 → 25 → 50), saldo negativo, arrays nuevos sin mutar el anterior, posición inexistente, dos presupuestos independientes, `effect` recibe cada cambio y deja de recibirlos al cancelarlo, `subscribe` no avisa si el valor derivado no cambia, y `disponible` es de solo lectura.
+  - `tests/equipoSignals.test.ts`: la potencia derivada cambia con la lista (45, 184) y redondea al final (Órbita + Bruma = 139, no 138). Reclutar y retirar actualizan saldo, potencia y lista. Cada acción avisa una sola vez gracias a `batch`. Dos equipos no comparten estado. El reducer de la versión React da los mismos números sin mutar.
+  - `tests/rendersSignals.test.tsx` (Testing Library, la app entera): con las mismas 4 acciones, las dos columnas muestran «Disponible: 43 de 100» y «Potencia: 139». Renders: React 4 en cada uno de los 5 componentes (total 20) y signals 0 en contenedor y catálogo y 4 en saldo, potencia y equipo (total 12). Actuar en una columna no repinta la otra.
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores. `npm test` → `Test Files 34 passed (34)`, `Tests 446 passed (446)`. `npm run build` correcto. `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:signals` correcto. `npm run build:web` correcto.
+  - Captura `docs/capturas/paso23.png`: el laboratorio con saldo, potencia y el panel de renders de las dos versiones después de las mismas acciones.
 - **Explicación:**
-- **Commit:**
+Un signal guarda un valor y sabe quién lo leyó. Un `computed` se recalcula solo cuando cambia algo de lo que depende.
+Por eso el saldo y la potencia no se guardan: se derivan de las listas y nunca quedan desfasados.
+`useSignals` hace que el componente se repinte solo si cambia un signal que leyó. El catálogo no lee ninguno y no se repinta.
+En React con Context, el dueño del estado se vuelve a renderizar en cada acción y arrastra a todos sus hijos: 20 renders frente a 12.
+Con muchas actualizaciones esa diferencia importa. Con un equipo de 4 héroes no se nota, y el reducer da acciones claras y DevTools.
+- **Decisión propia:** El laboratorio usa React 18.3.1, como la raíz y `labs/vite`, aunque la plantilla de Vite traía React 19. Así npm instala una sola copia de React en la raíz y `@preact/signals-react` y Testing Library usan la misma. Con dos copias los hooks fallan (lo vimos con `apps/web` y por eso existe el `dedupe` de `vitest.config.ts`). Quité de la plantilla oxlint, los assets de ejemplo y su `.gitignore`, porque el repo ya tiene ESLint y `.gitignore` en la raíz. El archivo aprobado solo guarda costes, y la potencia necesita los héroes. Por eso `crearEquipoSignals` guarda las dos listas por posición y las cambia dentro de `batch`. Sin `batch`, quien lee saldo y potencia ve un paso intermedio («100/45»): lo comprobé con un script aparte, y la prueba exige que ese paso no aparezca. Para contar renders no usé `useRef` dentro del render, porque la regla `react-hooks/refs` lo prohíbe. Usé un `useEffect` sin dependencias y un almacén fuera de React, así contar no provoca más renders en lo que se mide. Usé una lista fija de héroes para que las dos columnas tengan los mismos datos y la medida no dependa de la red. Se pueden repetir héroes, porque el laboratorio mide el presupuesto y no las reglas del equipo.
+- **Commit:** 36a3c8f
 
 ## Módulo 6 · WebAssembly
 
