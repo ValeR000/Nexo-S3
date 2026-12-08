@@ -1,0 +1,74 @@
+{
+  "navegador": {
+    "total": 12,
+    "porTipo": {
+      "graphql": 2,
+      "heroes": 6,
+      "equipos/asignaciones": 4
+    },
+    "lista": [
+      "POST https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/graphql",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/heroes?pagina=1",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/equipos",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/asignaciones",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/heroes?pagina=2",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/heroes?pagina=3",
+      "POST https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/graphql",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/heroes?pagina=1",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/equipos",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/asignaciones",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/heroes?pagina=2",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/heroes?pagina=3"
+    ]
+  },
+  "servidor": {
+    "total": 5,
+    "porTipo": {
+      "catalogo": 5
+    },
+    "lista": [
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/catalogo",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/catalogo",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/catalogo",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/catalogo",
+      "GET https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/catalogo"
+    ]
+  },
+  "pasos": [
+    {
+      "paso": "abrir /catalogo",
+      "navegador": 0,
+      "servidor": 1
+    },
+    {
+      "paso": "→ / (clic en Campaña)",
+      "navegador": 0,
+      "servidor": 2
+    },
+    {
+      "paso": "→ /formacion/1",
+      "navegador": 6,
+      "servidor": 3
+    },
+    {
+      "paso": "← volver a /",
+      "navegador": 6,
+      "servidor": 3
+    },
+    {
+      "paso": "→ /formacion/2",
+      "navegador": 12,
+      "servidor": 4
+    },
+    {
+      "paso": "← volver a /",
+      "navegador": 12,
+      "servidor": 4
+    },
+    {
+      "paso": "→ /catalogo",
+      "navegador": 12,
+      "servidor": 5
+    }
+  ]
+}

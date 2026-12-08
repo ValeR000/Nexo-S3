@@ -1,0 +1,223 @@
+{
+  "fase": "antes",
+  "fecha": "2026-12-08T17:26:17.381Z",
+  "lighthouse": {
+    "inicio": [
+      {
+        "rendimiento": 82,
+        "lcp": 3927.2565000000004,
+        "cls": 0.09620991253644315,
+        "tbt": 116,
+        "fcp": 2258.9815,
+        "jsTransferido": 232628,
+        "imagenes": 0,
+        "elementoLcp": "Agrega la imagen de Ciudad Nexo con next/image (prioridad y tamaños declarados)…",
+        "jsAjeno": [
+          "gc.kis.v2.scr.kaspersky-labs.com (155.4 KB)"
+        ],
+        "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/130.0.0.0 Safari/537.36"
+      },
+      {
+        "rendimiento": 82,
+        "lcp": 3931.0965,
+        "cls": 0.09620991253644315,
+        "tbt": 107,
+        "fcp": 2258.6295,
+        "jsTransferido": 232628,
+        "imagenes": 0,
+        "elementoLcp": "Agrega la imagen de Ciudad Nexo con next/image (prioridad y tamaños declarados)…",
+        "jsAjeno": [
+          "gc.kis.v2.scr.kaspersky-labs.com (155.4 KB)"
+        ],
+        "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/130.0.0.0 Safari/537.36"
+      },
+      {
+        "rendimiento": 82,
+        "lcp": 3930.4909999999995,
+        "cls": 0.09620991253644315,
+        "tbt": 96,
+        "fcp": 2259.3095,
+        "jsTransferido": 232628,
+        "imagenes": 0,
+        "elementoLcp": "Agrega la imagen de Ciudad Nexo con next/image (prioridad y tamaños declarados)…",
+        "jsAjeno": [
+          "gc.kis.v2.scr.kaspersky-labs.com (155.4 KB)"
+        ],
+        "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/130.0.0.0 Safari/537.36"
+      }
+    ],
+    "catalogo": [
+      {
+        "rendimiento": 70,
+        "lcp": 19559.137000000017,
+        "cls": 0.09620991253644315,
+        "tbt": 90,
+        "fcp": 2258.0860000000002,
+        "jsTransferido": 234583,
+        "imagenes": 3295803,
+        "elementoLcp": "Retrato de Voltaria",
+        "jsAjeno": [
+          "gc.kis.v2.scr.kaspersky-labs.com (155.4 KB)"
+        ],
+        "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/130.0.0.0 Safari/537.36"
+      },
+      {
+        "rendimiento": 68,
+        "lcp": 19517.937500000015,
+        "cls": 0.09620991253644315,
+        "tbt": 176,
+        "fcp": 2258.822,
+        "jsTransferido": 234583,
+        "imagenes": 3295758,
+        "elementoLcp": "Retrato de Voltaria",
+        "jsAjeno": [
+          "gc.kis.v2.scr.kaspersky-labs.com (155.4 KB)"
+        ],
+        "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/130.0.0.0 Safari/537.36"
+      },
+      {
+        "rendimiento": 69,
+        "lcp": 19404.13900000001,
+        "cls": 0.09620991253644315,
+        "tbt": 120,
+        "fcp": 2258.6459999999997,
+        "jsTransferido": 234583,
+        "imagenes": 3295776,
+        "elementoLcp": "Retrato de Voltaria",
+        "jsAjeno": [
+          "gc.kis.v2.scr.kaspersky-labs.com (155.4 KB)"
+        ],
+        "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/130.0.0.0 Safari/537.36"
+      }
+    ]
+  },
+  "medianas": {
+    "inicio": {
+      "rendimiento": 82,
+      "lcp": 3930.4909999999995,
+      "cls": 0.09620991253644315,
+      "tbt": 107,
+      "fcp": 2258.9815,
+      "jsTransferido": 232628,
+      "imagenes": 0
+    },
+    "catalogo": {
+      "rendimiento": 69,
+      "lcp": 19517.937500000015,
+      "cls": 0.09620991253644315,
+      "tbt": 120,
+      "fcp": 2258.6459999999997,
+      "jsTransferido": 234583,
+      "imagenes": 3295776
+    }
+  },
+  "jsPorRuta": [
+    {
+      "ruta": "/",
+      "js": 772792,
+      "jsGzip": 210606,
+      "chunks": 8
+    },
+    {
+      "ruta": "/_not-found",
+      "js": 772792,
+      "jsGzip": 210606,
+      "chunks": 8
+    },
+    {
+      "ruta": "/acerca",
+      "js": 772792,
+      "jsGzip": 210606,
+      "chunks": 8
+    },
+    {
+      "ruta": "/catalogo",
+      "js": 776027,
+      "jsGzip": 212166,
+      "chunks": 9
+    },
+    {
+      "ruta": "/coordinacion",
+      "js": 825787,
+      "jsGzip": 228907,
+      "chunks": 10
+    },
+    {
+      "ruta": "/equipos",
+      "js": 834522,
+      "jsGzip": 231613,
+      "chunks": 10
+    },
+    {
+      "ruta": "/formacion/[id]",
+      "js": 839754,
+      "jsGzip": 233569,
+      "chunks": 10
+    },
+    {
+      "ruta": "/heroes/[id]",
+      "js": 772792,
+      "jsGzip": 210606,
+      "chunks": 8
+    },
+    {
+      "ruta": "/ingresar",
+      "js": 823805,
+      "jsGzip": 228323,
+      "chunks": 10
+    }
+  ],
+  "peticiones": {
+    "navegador": {
+      "total": 12,
+      "porTipo": {
+        "graphql": 2,
+        "heroes": 6,
+        "equipos/asignaciones": 4
+      }
+    },
+    "servidor": {
+      "total": 5,
+      "porTipo": {
+        "catalogo": 5
+      }
+    },
+    "pasos": [
+      {
+        "paso": "abrir /catalogo",
+        "navegador": 0,
+        "servidor": 1
+      },
+      {
+        "paso": "→ / (clic en Campaña)",
+        "navegador": 0,
+        "servidor": 2
+      },
+      {
+        "paso": "→ /formacion/1",
+        "navegador": 6,
+        "servidor": 3
+      },
+      {
+        "paso": "← volver a /",
+        "navegador": 6,
+        "servidor": 3
+      },
+      {
+        "paso": "→ /formacion/2",
+        "navegador": 12,
+        "servidor": 4
+      },
+      {
+        "paso": "← volver a /",
+        "navegador": 12,
+        "servidor": 4
+      },
+      {
+        "paso": "→ /catalogo",
+        "navegador": 12,
+        "servidor": 5
+      }
+    ]
+  }
+}
