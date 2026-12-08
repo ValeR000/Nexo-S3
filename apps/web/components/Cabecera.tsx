@@ -8,6 +8,7 @@ const enlaces = [
   { href: "/", texto: "Campaña" },
   { href: "/catalogo", texto: "Catálogo" },
   { href: "/equipos", texto: "Mis equipos" },
+  { href: "/acerca", texto: "Acerca" },
 ];
 
 export function Cabecera() {

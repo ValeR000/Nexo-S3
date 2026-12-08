@@ -1,0 +1,32 @@
+/* Tarjetas de misión de la campaña: rejilla que pasa de una a varias columnas según el ancho. */
+.misiones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.misiones article {
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+
+.misiones h3 {
+  margin-top: 0;
+}
+
+.misiones h3 a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.misiones dt {
+  font-weight: 600;
+}
+
+.misiones dd {
+  margin: 0 0 0.5rem;
+}

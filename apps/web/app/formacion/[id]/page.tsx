@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { FiltrosCatalogo } from "../../../components/FiltrosCatalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
 import { Pendiente } from "../../../components/Pendiente";
+import { Planificador } from "../../../components/Planificador";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -24,9 +24,11 @@ export default async function Formacion({ params }: Props) {
       </Pendiente>
       <div className="dos-columnas">
         <section aria-label="Héroes disponibles">
-          <FiltrosCatalogo />
+          {/* Paso 16 (CSR): planificador mínimo que carga los héroes en el navegador. */}
+          <Planificador />
           <Pendiente pasos={[17, 25]} titulo="Héroes para reclutar">
-            Reutiliza la lista del catálogo con TarjetaHeroe. El botón Reclutar despacha
+            Reutiliza la lista del catálogo con TarjetaHeroe y FiltrosCatalogo (ya recibe los héroes por props). El
+            botón Reclutar despacha
             {' { tipo: "añadir", id } '} y marca la tarjeta como seleccionada.
           </Pendiente>
         </section>

@@ -1,36 +1,27 @@
-import { connection } from "next/server";
-import { cargarHeroes } from "@dominio/catalogo";
-import { EnlaceHeroe } from "../../components/EnlaceHeroe";
+import { interpretarCatalogo } from "@dominio/catalogo";
 import { FiltrosCatalogo } from "../../components/FiltrosCatalogo";
 import { Pendiente } from "../../components/Pendiente";
 import { API_NEXO } from "../../lib/config";
+import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
 import estilos from "./catalogo.module.css";
 
-// Catálogo completo. Componente de servidor: pide las páginas de /heroes de la API v2 con
-// cargarHeroes (packages/dominio: Promise.all + validación Zod) y enlaza cada héroe a su expediente.
-// Si la API falla o responde datos inválidos, el error lo muestra app/error.tsx.
-// connection(): se renderiza en cada petición y no durante next build, así el build no depende de que la API
-// esté disponible y el catálogo no queda congelado. La caché llega en el paso 25.
+// Catálogo completo (paso 16). Componente de servidor con SSR: cargarCatalogoServidor pide /catalogo con
+// cache: "no-store", así Next.js no lo prerenderiza en el build y lo renderiza en cada petición.
+// La respuesta llega como unknown y se valida con Zod (interpretarCatalogo, packages/dominio) antes de usarla.
+// RSC: esta página carga y valida en el servidor; FiltrosCatalogo ("use client") solo recibe los héroes,
+// que son datos serializables. Si la API falla o los datos no cumplen el esquema, lo muestra app/error.tsx;
+// mientras carga, app/catalogo/loading.tsx.
 export default async function Catalogo() {
-  await connection();
-  const heroes = await cargarHeroes(API_NEXO);
+  const { heroes } = interpretarCatalogo(await cargarCatalogoServidor(API_NEXO));
   return (
     <main className="pagina">
       <p className="kicker">Arsenal de héroes</p>
       <h1>Catálogo</h1>
-      <FiltrosCatalogo />
-      <p>{heroes.length} héroes disponibles</p>
-      <ul className={estilos.lista}>
-        {heroes.map((heroe) => (
-          <li key={heroe.id}>
-            <EnlaceHeroe heroe={heroe} /> · {heroe.rol} · {heroe.coste} créditos
-          </li>
-        ))}
-      </ul>
-      <Pendiente pasos={[16, 17, 25]} titulo="Lista de héroes">
-        Carga los 18 héroes (cargarCatalogoServidor o recorriendo las páginas con obtenerHeroes) y dibuja{" "}
-        {"heroes.map((heroe) => <TarjetaHeroe key={heroe.id} heroe={heroe} />)"}. Usa la caché del paso 25 para no
-        repetir peticiones.
+      <FiltrosCatalogo heroes={heroes} claseLista={estilos.lista} />
+      <Pendiente pasos={[17, 25]} titulo="Tarjetas de héroe">
+        Cambia cada enlace de la lista por {"<TarjetaHeroe key={heroe.id} heroe={heroe} />"} (paso 17) y usa la caché
+        del paso 25 para no repetir peticiones. La carga en el servidor con cargarCatalogoServidor ya está hecha (paso
+        16).
       </Pendiente>
     </main>
   );
