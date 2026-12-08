@@ -5,13 +5,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
+import { mensajeFallo, noDebeOcurrir, type FalloGuardado } from "@dominio/clienteTipado";
 import { resumirEquipo } from "@dominio/resumir";
 import type { Equipo, Heroe, Mision } from "@dominio/tipos";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
-import { crearEquipo } from "../lib/equipos";
+import { guardarEquipo } from "../lib/equipos";
 import { esquemaGuardarEquipo, type CamposEquipo } from "../lib/formularioEquipo";
-import { describirError, esErrorHttp } from "../lib/http";
+import { crearErrorHttp } from "../lib/http";
+import { fetchSimulado, leerSimulacion, OPCIONES_SIMULACION, type Simulacion } from "../lib/simularApi";
 
 type Props = {
   heroes: Heroe[];
@@ -21,7 +23,49 @@ type Props = {
 };
 
 type DatosEquipo = z.output<ReturnType<typeof esquemaGuardarEquipo>>;
-type FalloEnvio = { status: number | null; mensaje: string; datos: DatosEquipo };
+type FalloEnvio = { fallo: FalloGuardado; datos: DatosEquipo };
+
+// Selector para simular la respuesta de la API: solo con next dev (Next reemplaza NODE_ENV al compilar).
+const MODO_DESARROLLO = process.env.NODE_ENV === "development";
+
+// Un caso de fallo por rama (paso 21). El default con never obliga a atender todo caso nuevo de FalloGuardado.
+function AvisoFallo({ fallo, reintentar }: { fallo: FalloGuardado; reintentar: () => void }) {
+  const mensaje = mensajeFallo(fallo);
+  switch (fallo.tipo) {
+    case "formato":
+      // La API pudo haber guardado el equipo: no se ofrece «Reintentar» para no crearlo dos veces.
+      return (
+        <div role="alert">
+          <p>No se puede mostrar el equipo guardado. {mensaje}</p>
+          <Link href="/equipos">Revisa Mis equipos antes de volver a guardar</Link>
+        </div>
+      );
+    case "http":
+      return (
+        <div role="alert">
+          <p>No se pudo guardar. {mensaje}</p>
+          {fallo.status === 401 && <Link href="/ingresar">Ingresa para guardar tu equipo</Link>}
+          {/* Error del servidor (5xx): tiene sentido reintentar lo mismo. 401 necesita otra sesión. */}
+          {fallo.status >= 500 && (
+            <button type="button" onClick={reintentar}>
+              Reintentar
+            </button>
+          )}
+        </div>
+      );
+    case "red":
+      return (
+        <div role="alert">
+          <p>No se pudo guardar. {mensaje}</p>
+          <button type="button" onClick={reintentar}>
+            Reintentar
+          </button>
+        </div>
+      );
+    default:
+      return noDebeOcurrir(fallo);
+  }
+}
 
 // IDs elegidos en los campos, sin vacíos ni repetidos: lo que se refleja en el planificador.
 function elegidos(campos: CamposEquipo["integrantes"]): number[] {
@@ -41,12 +85,14 @@ function aCampos(ids: number[]): CamposEquipo["integrantes"] {
 // «Guardar equipo» (pasos 17 y 20): React Hook Form + zodResolver con equipoSchema (código aprobado) y la
 // validación cruzada con la misión. Los integrantes son campos dinámicos (useFieldArray, de 2 a 4) sincronizados
 // con el EquipoContext: «Reclutar» en el planificador cambia los campos y cada campo cambia el planificador.
-// handleSubmit solo llama a crearEquipo si la validación pasa; un 400 de la API vuelve al formulario con setError.
+// handleSubmit solo envía si la validación pasa; un 400 de la API vuelve al formulario con setError.
+// Paso 21: envía con guardarEquipo, que devuelve un resultado discriminado (ok / formato / http / red) en vez de lanzar.
 export function GuardarEquipo({ heroes, mision, onGuardado }: Props) {
   const { ids, despachar } = useEquipo();
   const { token, atenderRechazo } = useSesion();
   const [guardado, setGuardado] = useState<Equipo | null>(null);
   const [fallo, setFallo] = useState<FalloEnvio | null>(null);
+  const [simulacion, setSimulacion] = useState<Simulacion | null>(null);
   const resolver = useMemo(() => zodResolver(esquemaGuardarEquipo(heroes, mision)), [heroes, mision]);
   const {
     control,
@@ -77,19 +123,22 @@ export function GuardarEquipo({ heroes, mision, onGuardado }: Props) {
   async function guardar(datos: DatosEquipo) {
     setFallo(null);
     setGuardado(null);
-    try {
-      const equipo = await crearEquipo(token, datos);
-      setGuardado(equipo);
-      onGuardado?.(equipo);
-    } catch (error: unknown) {
-      atenderRechazo(error);
-      if (esErrorHttp(error) && error.status === 400) {
+    const resultado = await guardarEquipo(token, datos, simulacion ? fetchSimulado(simulacion, datos) : undefined);
+    if (resultado.ok) {
+      setGuardado(resultado.equipo);
+      onGuardado?.(resultado.equipo);
+      return;
+    }
+    const { fallo } = resultado;
+    if (fallo.tipo === "http") {
+      atenderRechazo(crearErrorHttp(fallo.status, fallo.mensaje));
+      if (fallo.status === 400) {
         // Los datos se conservan: el mensaje de la API queda en el formulario para corregir y reenviar.
-        setError("root.api", { message: `La API rechazó el equipo: ${error.mensaje}` });
+        setError("root.api", { message: `La API rechazó el equipo: ${fallo.mensaje}` });
         return;
       }
-      setFallo({ status: esErrorHttp(error) ? error.status : null, mensaje: describirError(error), datos });
     }
+    setFallo({ fallo, datos });
   }
 
   const campos = useWatch({ control, name: "integrantes" });
@@ -190,17 +239,24 @@ export function GuardarEquipo({ heroes, mision, onGuardado }: Props) {
           {errorApi}
         </p>
       )}
-      {fallo && (
-        <div role="alert">
-          <p>No se pudo guardar. {fallo.mensaje}</p>
-          {fallo.status === 401 && <Link href="/ingresar">Ingresa para guardar tu equipo</Link>}
-          {/* Red caída o error del servidor (5xx): tiene sentido reintentar lo mismo. 401 necesita otra sesión. */}
-          {(fallo.status === null || fallo.status >= 500) && (
-            <button type="button" onClick={() => void guardar(fallo.datos)}>
-              Reintentar
-            </button>
-          )}
-        </div>
+      {fallo && <AvisoFallo fallo={fallo.fallo} reintentar={() => void guardar(fallo.datos)} />}
+
+      {MODO_DESARROLLO && (
+        <p>
+          <label htmlFor="equipo-simulacion">Simular respuesta de la API (solo desarrollo)</label>{" "}
+          <select
+            id="equipo-simulacion"
+            value={simulacion ?? ""}
+            onChange={(evento) => setSimulacion(leerSimulacion(evento.target.value))}
+          >
+            <option value="">API real</option>
+            {OPCIONES_SIMULACION.map((opcion) => (
+              <option key={opcion.valor} value={opcion.valor}>
+                {opcion.texto}
+              </option>
+            ))}
+          </select>
+        </p>
       )}
     </form>
   );

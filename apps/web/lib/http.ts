@@ -9,6 +9,11 @@ export const BASE = API_NEXO.replace(/\/+$/, "");
 // Error que lanza pedir cuando la API responde con un estado que no es 2xx.
 export type ErrorHttp = Error & { status: number; mensaje: string };
 
+// Construye ese error. También lo usa GuardarEquipo (paso 21) para pasarle a la sesión un 401 del cliente tipado.
+export function crearErrorHttp(status: number, mensaje: string): ErrorHttp {
+  return Object.assign(new Error(mensaje), { status, mensaje });
+}
+
 // La API docente responde los errores como { error: { codigo, mensaje } }; se aceptan también
 // { mensaje } y { error: "texto" }. Si no hay mensaje, devuelve undefined.
 export function extraerMensaje(cuerpo: unknown): string | undefined {
@@ -36,8 +41,7 @@ export async function pedir(url: string, opciones?: RequestInit): Promise<unknow
     } catch {
       // la respuesta de error no traía JSON
     }
-    const error = new Error(mensaje);
-    throw Object.assign(error, { status: respuesta.status, mensaje });
+    throw crearErrorHttp(respuesta.status, mensaje);
   }
   if (respuesta.status === 204) return undefined;
   return respuesta.json();
