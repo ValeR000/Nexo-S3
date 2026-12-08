@@ -59,9 +59,10 @@ export function FiltrosCatalogo({ heroes, claseLista }: Props) {
         <p>Ningún héroe coincide con los filtros.</p>
       ) : (
         <ul className={claseLista}>
-          {visibles.map((heroe) => (
+          {visibles.map((heroe, indice) => (
             <li key={heroe.id}>
-              <TarjetaHeroe heroe={heroe} />
+              {/* El primer retrato es el LCP del catálogo (medido con Lighthouse en el paso 25). */}
+              <TarjetaHeroe heroe={heroe} prioridad={indice === 0} />
             </li>
           ))}
         </ul>

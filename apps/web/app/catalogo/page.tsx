@@ -1,6 +1,5 @@
 import { interpretarCatalogo } from "@dominio/catalogo";
-import { FiltrosCatalogo } from "../../components/FiltrosCatalogo";
-import { Pendiente } from "../../components/Pendiente";
+import { CatalogoActualizable } from "../../components/CatalogoActualizable";
 import { API_NEXO } from "../../lib/config";
 import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
 import estilos from "./catalogo.module.css";
@@ -14,17 +13,15 @@ import estilos from "./catalogo.module.css";
 // Paso 17: aquí no se usa obtenerHeroes página a página. /catalogo trae los 18 héroes en una sola petición;
 // seguir next serían 3 peticiones en fila (cada página dice cuál es la siguiente) y el SSR esperaría las tres.
 // obtenerHeroes con next se usa en el planificador de /formacion/[id], que carga en el navegador.
+// Paso 25: «Actualizar» (CatalogoActualizable) recarga desde el navegador con la caché del catálogo público,
+// la misma que usa el planificador; la primera pintura sigue saliendo del servidor.
 export default async function Catalogo() {
   const { heroes } = interpretarCatalogo(await cargarCatalogoServidor(API_NEXO));
   return (
     <main className="pagina">
       <p className="kicker">Arsenal de héroes</p>
       <h1>Catálogo</h1>
-      <FiltrosCatalogo heroes={heroes} claseLista={estilos.lista} />
-      <Pendiente pasos={[25]} titulo="Caché del catálogo">
-        Usa la caché del paso 25 para no repetir peticiones. La carga en el servidor (paso 16) y las tarjetas con
-        TarjetaHeroe (paso 17) ya están hechas.
-      </Pendiente>
+      <CatalogoActualizable heroesIniciales={heroes} claseLista={estilos.lista} />
     </main>
   );
 }

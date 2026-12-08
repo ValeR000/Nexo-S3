@@ -1,0 +1,56 @@
+[
+  {
+    "ruta": "/",
+    "js": 488100,
+    "jsGzip": 148365,
+    "chunks": 8
+  },
+  {
+    "ruta": "/_not-found",
+    "js": 473338,
+    "jsGzip": 142719,
+    "chunks": 7
+  },
+  {
+    "ruta": "/acerca",
+    "js": 473338,
+    "jsGzip": 142719,
+    "chunks": 7
+  },
+  {
+    "ruta": "/catalogo",
+    "js": 492404,
+    "jsGzip": 150116,
+    "chunks": 8
+  },
+  {
+    "ruta": "/coordinacion",
+    "js": 829211,
+    "jsGzip": 229540,
+    "chunks": 10
+  },
+  {
+    "ruta": "/equipos",
+    "js": 838129,
+    "jsGzip": 232134,
+    "chunks": 10
+  },
+  {
+    "ruta": "/formacion/[id]",
+    "js": 858702,
+    "jsGzip": 239458,
+    "chunks": 10
+  },
+  {
+    "ruta": "/heroes/[id]",
+    "js": 488100,
+    "jsGzip": 148365,
+    "chunks": 8
+  },
+  {
+    "ruta": "/ingresar",
+    "js": 821724,
+    "jsGzip": 227243,
+    "chunks": 10
+  }
+]

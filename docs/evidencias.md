@@ -613,11 +613,34 @@ Para una media de tres números, WASM no compensa: pagar la carga y cruzar de JS
 
 ## Módulo 6 · Performance web
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Medir primero, sin tocar el código: Lighthouse móvil ×3 en `/` y `/catalogo` (LCP, CLS, TBT y su mediana), JS por ruta, análisis del bundle y peticiones al catálogo en una navegación típica. Después, usar la caché aprobada solo para el catálogo público en el cliente, con un botón «Actualizar». Aplicar carga diferida donde tenga sentido y `next/image` en retratos y portada con prioridad y tamaños declarados. Repetir la medición y documentar el antes y el después con sus limitaciones.
+- **Dónde:**
+  - `scripts/performance/medir.mjs` → todo el ciclo de medición (build, JS por ruta, `next analyze`, `next start`, Lighthouse, Playwright y resumen). `scripts/performance/contar-fetch-servidor.mjs` cuenta los `fetch` del servidor; es solo para medir y no forma parte de la app. `package.json` → `lighthouse` 13.7.0.
+  - `docs/mediciones/antes/` y `docs/mediciones/despues/` → 6 informes de Lighthouse (HTML y JSON), `resumen.md`, `js-por-ruta.json`, `peticiones.json`, `build-web.txt` y la exportación de `next analyze` de `/`, `/catalogo` y `/formacion/[id]`.
+  - `apps/web/lib/cacheCatalogo.ts` → `crearCacheCatalogo` (código que pasó las pruebas de la plataforma; excluido de Prettier). `apps/web/lib/catalogoCliente.ts` → `cacheHeroes`, solo para los héroes (públicos).
+  - `apps/web/components/Planificador.tsx` → los héroes salen de `cacheHeroes.obtener()`. «Actualizar» invalida y recarga.
+  - `apps/web/components/CatalogoActualizable.tsx` → «Actualizar» en `/catalogo`: carga la caché con `import()` al pulsar, mantiene la lista anterior si falla y queda desactivado mientras carga.
+  - `apps/web/components/Retrato.tsx` → `next/image` sobre el atlas con `sizes` real, `preload`/`fetchPriority` solo con `prioridad`, y el resto `lazy`. `TarjetaHeroe` y `FiltrosCatalogo` dan prioridad al primer retrato, y `heroes/[id]` al suyo. `next.config.ts` → `images.remotePatterns` solo para `…/imagenes/nexo/**`.
+  - `apps/web/app/(campana)/page.tsx` → imagen de portada con `next/image`, `preload`, `fetchPriority="high"`, `width`/`height` y `sizes`.
+  - `apps/web/lib/acceso.ts` → `validarSesion` y `validarUsuario` cargan Zod con `import()`.
+  - Marcadores del paso 25 quitados: «Caché del catálogo» (`/catalogo`), «Caché de héroes» (`/formacion/[id]`) e «Imagen de la portada» (pasos 25 y 33).
+  - `docs/performance.md` → tabla antes/después, cómo reproducir, qué cambió y limitaciones.
+  - En la interfaz: en `/`, la imagen del escuadrón bajo el texto de portada. En `/catalogo`, el botón «Actualizar» encima del buscador. En `/formacion/1`, «Actualizar» bajo «Planificador», y al pasar a `/formacion/2` los héroes salen al instante.
+- **Cómo se comprueba:**
+  - Medianas antes → después. `/`: LCP 3 930 → 3 763 ms, TBT 107 → 52 ms, CLS 0,096 → 0,096. `/catalogo`: LCP 19 518 → 3 988 ms, TBT 120 → 48 ms, CLS 0,096 → 0,096, imágenes 3 218 → 148 KB. JS de primera carga gzip de `/` 205,7 → 144,9 KB. Peticiones del navegador en la navegación típica 12 → 9 (a `/heroes`, 6 → 3). Todo está en `docs/performance.md` y en los `resumen.md`.
+  - `tests/cacheCatalogo.test.ts`: dos lecturas simultáneas hacen una sola carga; `invalidar` fuerza una recarga; un error permite reintentar; una pendiente antigua no pisa a la nueva, ni al fallar ni al terminar tarde.
+  - `tests/ActualizarCatalogo.test.tsx` (Testing Library, fetch simulado): el planificador montado otra vez no vuelve a pedir; «Actualizar» invalida y recarga; «Reintentar» tras un error hace una carga nueva. En `/catalogo`, al montar no se pide nada; «Actualizar» queda desactivado mientras carga, muestra la lista nueva y deja la caché lista para el planificador; si falla, avisa, conserva la lista y otro clic reintenta.
+  - Revisión visual en Chrome con `next start`: los retratos se recortan bien, `/_next/image` responde `image/webp` (atlas de 65 KB a 640 px) y no hay errores en la consola.
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores. `npm test` → `Test Files 37 passed (37)`, `Tests 473 passed (473)`. `npm run build` correcto. `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:signals`, `npm run build:wasm` (el `.wasm` queda igual) y `npm run build:web` correctos.
+  - Captura `docs/capturas/paso25.png` (se toma al final del proyecto): los informes `docs/mediciones/antes/lighthouse-catalogo-2.report.html` y `docs/mediciones/despues/lighthouse-catalogo-2.report.html` uno al lado del otro, con las métricas a la vista.
 - **Explicación:**
-- **Commit:**
+Primero medí sin cambiar nada; si no, no hay forma de saber si un cambio ayuda.
+Lighthouse da LCP (cuándo aparece lo más grande), CLS (cuánto salta el diseño) y TBT (cuánto se bloquea el hilo al cargar). Es laboratorio: TBT no es INP.
+El cuello de botella no era el JS sino una imagen: un PNG de 3,3 MB para mostrar retratos de 96 px. `next/image` lo sirve redimensionado y en WebP.
+La caché guarda la promesa del catálogo público: dos lecturas comparten una carga, un error no se guarda e «Actualizar» la invalida. Lo privado no pasa por ella.
+Cargar Zod solo cuando hace falta sacó unos 60 KB del JS que bloquea la primera carga en las páginas que no validan nada.
+- **Decisión propia:** En la primera medición vi un script de 159 KB que no era de la app: lo inyectaba el antivirus del equipo (Kaspersky). Cambié el script para contar solo el JS servido por la app y volví a medir el antes completo, todavía sin cambios de código, para que las dos mediciones usaran el mismo script. Lighthouse marcaba el retrato de Voltaria como LCP de `/catalogo`, y el informe mostraba el atlas de 3,3 MB. Por eso empecé por las imágenes y no por el JS. En Next 16 `priority` está obsoleto: usé `preload`, `loading="eager"` y `fetchPriority="high"`, como dice la documentación instalada. La API no tiene una imagen de la ciudad (probé varias rutas y devuelven HTML), así que la portada usa el atlas de cuerpos completos. No usé `next/dynamic` en «Guardar equipo» porque se ve al cargar, y la guía de Next dice que eso se importa normal. Lo que sí diferí fue Zod, que el proveedor de sesión metía en todas las rutas. La caché es solo para los héroes y se usa solo en el navegador, porque en el servidor una variable de módulo se comparte entre personas. Al revisar el JS transferido vi que en `/` casi no bajaba. La causa es que los enlaces precargan el código de `/formacion`, que incluye Zod. Lo escribí como limitación en vez de presentarlo como ahorro. `next analyze export` falló en el después porque su salida pasó de 1 MB (el límite de `spawnSync`); subí el límite en el script.
+- **Commit:** 891c2f0 (medición antes, sin cambios de código) y 465e0a1 (cambios y medición después)
 
 ## Módulo 6 · Desarrollo asistido por IA
 

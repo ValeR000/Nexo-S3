@@ -27,7 +27,7 @@ export default async function ExpedienteHeroe({ params }: Props) {
       <Link href="/catalogo">← Volver al catálogo</Link>
       <p className="kicker">Expediente {heroe.id}</p>
       <h1>{heroe.nombre}</h1>
-      <Retrato heroe={heroe} ancho={192} />
+      <Retrato heroe={heroe} ancho={192} prioridad />
       <p>
         {heroe.rol} · {heroe.coste} créditos
       </p>
