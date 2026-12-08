@@ -1,0 +1,105 @@
+/* Mismos colores que labs/vite (contraste ya medido allí: texto/fondo 16.28, texto/superficie 13.17,
+   botón 13.82, error/superficie 6.41, foco/fondo 12.54). */
+:root {
+  --color-fondo: #0c181a;
+  --color-superficie: #172c2e;
+  --color-texto: #eef5ec;
+  --color-acento: #c9ee85;
+  --color-sobre-acento: #0c181a;
+  --color-error: #ff8a80;
+  --color-borde: #7f9a95;
+  --color-foco: #ffd166;
+  --espacio-2: 0.5rem;
+  --espacio-4: 1rem;
+  --radio: 6px;
+
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: var(--espacio-4);
+}
+
+.versiones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--espacio-4);
+}
+
+.version,
+.medidor {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.bloque,
+.medidor {
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+.medidor {
+  margin-top: var(--espacio-4);
+}
+
+h3 {
+  margin: 0;
+}
+
+.lista {
+  display: grid;
+  gap: var(--espacio-2);
+  padding: 0;
+  list-style: none;
+}
+
+.cifra strong {
+  font-size: 1.5rem;
+}
+
+.excedido {
+  color: var(--color-error);
+}
+
+button {
+  font: inherit;
+  padding: 0.25rem var(--espacio-2);
+  color: var(--color-sobre-acento);
+  background: var(--color-acento);
+  border: 0;
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 3px;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.25rem var(--espacio-4);
+  text-align: left;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+td {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

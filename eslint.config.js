@@ -35,7 +35,7 @@ export default defineConfig([
   },
   {
     // Archivos de configuración que corren en Node.
-    files: ["*.config.{js,ts}", "labs/vite/vite.config.ts"],
+    files: ["*.config.{js,ts}", "labs/vite/vite.config.ts", "labs/signals/vite.config.ts"],
     languageOptions: { globals: globals.node },
   },
   {
