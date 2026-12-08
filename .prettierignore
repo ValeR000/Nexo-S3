@@ -26,6 +26,7 @@ apps/web/lib/formulario.ts
 apps/web/lib/respuestaEquipo.ts
 apps/web/lib/consultas.ts
 apps/web/lib/cacheCatalogo.ts
+packages/dominio/normalizarIds.ts
 labs/signals/src/presupuesto.ts
 # Informes generados por scripts/performance/medir.mjs (Lighthouse, next analyze): se guardan tal cual.
 docs/mediciones

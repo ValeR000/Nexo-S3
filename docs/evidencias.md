@@ -644,11 +644,35 @@ Cargar Zod solo cuando hace falta sacó unos 60 KB del JS que bloquea la primera
 
 ## Módulo 6 · Desarrollo asistido por IA
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Usar `normalizarIds` (aprobado) para validar una selección importada, sin ocultar los errores del formulario. Probarla y documentar por qué se rechazó la propuesta de IA `valor.map(Number).filter(Boolean)`. Registrar en [docs/ia.md](ia.md) tres usos reales de IA (problema, prompt, fragmento, revisión y prueba), la sugerencia rechazada y cómo se usó la IA en general.
+- **Dónde:**
+  - `packages/dominio/normalizarIds.ts` → `normalizarIds` (código que pasó las pruebas de la plataforma; excluido de Prettier).
+  - `packages/dominio/importarEquipo.ts` → `interpretarImportacion`: parsea el JSON, exige `{ "integrantes": [...] }`, pasa los ids por `normalizarIds`, explica cada descarte («id no válido», «repetido», «no existe en el catálogo», «supera el máximo de 4») y devuelve como mucho 4 ids.
+  - `apps/web/components/ImportarEquipo.tsx` → «Importar equipo» con JSON pegado o archivo .json. Carga el resultado en el planificador (`vaciar` + `añadir` del `equipoReducer`) y avisa con `role="status"`; un JSON roto da `role="alert"`. Va en `app/formacion/[id]/page.tsx`, debajo del planificador.
+  - `GuardarEquipo` no cambia: sigue validando con Zod y mostrando sus propios errores.
+  - `tests/fixtures/propuestaIa.js` → la propuesta rechazada, copiada tal cual (JS sin tipos), con su `.d.ts`.
+  - [docs/ia.md](ia.md) → el caso de la plataforma; los usos 1 (`servicios.ts`, paso 17), 2 (token revocado, paso 19) y 3 (peticiones duplicadas, paso 8); la sugerencia rechazada y la nota general.
+  - En la interfaz: en `/formacion/1`, bajo el planificador, «Importar equipo». Al pegar `{"integrantes": [3, "3", 1, 3, 77, 0]}` aparece «Cargados en el planificador: Cobalto, Voltaria.» y la lista de descartados con su motivo.
+- **Cómo se comprueba:**
+  - `tests/normalizarIds.test.ts`:
+    - `[2, "2", 0, -3, 1.5, true, 2, 9]` da `[2, 9]`; lo que no es lista da `[]`.
+    - `NaN`, `Infinity` y `-Infinity` se descartan; textos y booleanos no se convierten.
+    - Conserva el orden sin duplicados y no muta una entrada congelada.
+    - La propuesta de IA da `[2, 2, -3, 1.5, 1, 2, 9]`, convierte `"2"` y `true` y lanza `TypeError` sin lista.
+  - `tests/ImportarEquipo.test.tsx`:
+    - `interpretarImportacion`: motivos de cada descarte, catálogo y máximo de 4, JSON inválido, sin «integrantes» o con algo que no es lista.
+    - Componente: carga los válidos y lista los descartados; reemplaza el equipo anterior sin pasar de 4; sin ids válidos no toca el equipo; un JSON roto avisa sin cambiar nada; acepta un archivo .json.
+  - Explicación técnica del uso 2 comprobada: el `OPTIONS` de la API responde `Access-Control-Allow-Origin: *` sin `Allow-Credentials`, incompatible con `credentials: "include"`.
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores. `npm test` → `Test Files 39 passed (39)`, `Tests 490 passed (490)`. `npm run build` correcto. `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:signals`, `npm run build:wasm` (el `.wasm` queda igual) y `npm run build:web` correctos.
+  - Captura `docs/capturas/paso26.png` (se toma al final del proyecto): «Importar equipo» en `/formacion/1` después de importar una lista con valores inválidos, con el mensaje de cargados y la lista de descartados.
 - **Explicación:**
-- **Commit:**
+La IA propone rápido, pero la propuesta hay que medirla contra el requisito, no contra si «parece funcionar».
+`map(Number).filter(Boolean)` convierte en silencio: `"2"` pasa a 2 y `true` a 1, y deja pasar `-3`, `1.5` y duplicados.
+`normalizarIds` hace lo contrario: no convierte nada, solo acepta enteros positivos sin repetir, y si no recibe una lista devuelve `[]`.
+Con datos importados conviene descartar y avisar, no adivinar: por eso la pantalla dice qué se quitó y por qué.
+Los usos de [docs/ia.md](ia.md) muestran lo mismo: probar lo que sugiere la IA, cambiarlo cuando falla y no «arreglar» lo que no estaba roto.
+- **Decisión propia:** `normalizarIds` se usa solo en la importación, no en «Guardar equipo». Ese formulario tiene sus propias reglas en Zod (presupuesto, roles, mínimo 2), y limpiar los ids antes ocultaría esos errores. La razón de cada descarte se calcula recorriendo la entrada a la par del resultado de `normalizarIds`. Así la función aprobada decide qué se acepta y la pantalla solo lo explica. La importación reemplaza el equipo con `vaciar` y `añadir`, para que el reducer siga mandando. Si ningún id sirve, no toca el equipo que había. La propuesta rechazada está en un fixture de JS plano, con un `.d.ts` que acepta `unknown`, porque así se prueba tal cual llegó (incluido el `TypeError`) sin `any` ni `as`. Los prompts y fragmentos de los usos están reconstruidos a partir de las evidencias y de git, y lo digo al principio de [docs/ia.md](ia.md). Antes de escribir por qué fallaba el «Copy as fetch» del paso 19 comprobé las cabeceras CORS de la API.
+- **Commit:** b8342c9
 
 ## Módulo 6 · CI/CD y DevOps
 
