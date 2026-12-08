@@ -20,6 +20,14 @@ export type Equipo = {
   roles: string[];
 };
 
+// Asignación de un equipo a una misión en la API v2 (contrato OpenAPI «Asignacion»).
+export type Asignacion = {
+  id: number;
+  usuarioId: number;
+  equipoId: number;
+  misionId: number;
+};
+
 export type Mision = {
   id: number;
   nombre: string;

@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useEquipo } from "../context/equipo";
+import { AsignarEquipo } from "./AsignarEquipo";
 import { GuardarEquipo } from "./GuardarEquipo";
 import { Pendiente } from "./Pendiente";
 
@@ -11,6 +13,7 @@ type Props = {
 // Panel lateral de la formación: el equipo actual, sus cifras y el botón para guardar.
 export function PanelEquipo({ misionId }: Props) {
   const { ids } = useEquipo();
+  const [version, setVersion] = useState(0);
   return (
     <aside className="panel-equipo" aria-label="Tu equipo">
       <p className="kicker">
@@ -24,11 +27,12 @@ export function PanelEquipo({ misionId }: Props) {
         Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos con la misión. El nombre del equipo y
         los integrantes se validan con el formulario del paso 20.
       </Pendiente>
-      <GuardarEquipo />
-      <Pendiente pasos={[18, 21, 22]} titulo="Asignar y validar el equipo">
-        Valida la respuesta con interpretarEquipo (paso 21) y asigna el equipo a la misión con asignarEquipo por GraphQL
-        (paso 22) o con crearAsignacion. Muestra el 409 de la API junto al botón. Guardar con crearEquipo y mostrar el
-        401 ya está (paso 17); con la sesión de los pasos 19 y 20 el token irá en Authorization.
+      <GuardarEquipo onGuardado={() => setVersion((numero) => numero + 1)} />
+      <AsignarEquipo misionId={misionId} version={version} />
+      <Pendiente pasos={[21, 22]} titulo="Validar y asignar por GraphQL">
+        Valida la respuesta con interpretarEquipo (paso 21) y asigna el equipo con asignarEquipo por GraphQL (paso 22).
+        Guardar con crearEquipo (paso 17) y asignar por REST con crearAsignacion, con el 409 junto al botón (paso 18),
+        ya están.
       </Pendiente>
     </aside>
   );

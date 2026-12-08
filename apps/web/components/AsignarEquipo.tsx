@@ -1,0 +1,106 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import type { Asignacion, Equipo } from "@dominio/tipos";
+import { useToken } from "../context/sesion";
+import { crearAsignacion, listarAsignaciones } from "../lib/asignaciones";
+import { listarEquipos } from "../lib/equipos";
+import { AvisoApi } from "./AvisoApi";
+
+type Datos = { equipos: Equipo[]; asignaciones: Asignacion[] };
+type Carga = { estado: "cargando" } | { estado: "error"; error: unknown } | { estado: "listo"; datos: Datos };
+
+type Props = {
+  misionId: number;
+  // Cambia cuando «Guardar equipo» crea uno nuevo, para volver a pedir la lista de equipos.
+  version: number;
+};
+
+// Asignar un equipo guardado a esta misión por REST (paso 18): elige uno de listarEquipos y lo envía con
+// crearAsignacion({ equipoId, misionId }). Después vuelve a consultar las asignaciones de la API.
+// Un 409 (ese equipo ya está en esta misión) se muestra junto al botón con el mensaje de la API.
+export function AsignarEquipo({ misionId, version }: Props) {
+  const token = useToken();
+  const [carga, setCarga] = useState<Carga>({ estado: "cargando" });
+  const [recargas, setRecargas] = useState(0);
+  const [equipoId, setEquipoId] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [aviso, setAviso] = useState("");
+
+  useEffect(() => {
+    let vigente = true;
+    Promise.all([listarEquipos(token), listarAsignaciones(token)])
+      .then(([equipos, asignaciones]) => vigente && setCarga({ estado: "listo", datos: { equipos, asignaciones } }))
+      .catch((fallo: unknown) => vigente && setCarga({ estado: "error", error: fallo }));
+    return () => {
+      vigente = false;
+    };
+  }, [token, version, recargas]);
+
+  const recargar = () => setRecargas((numero) => numero + 1);
+
+  async function asignar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    setEnviando(true);
+    setError(null);
+    setAviso("");
+    try {
+      const asignacion = await crearAsignacion(token, { equipoId: Number(equipoId), misionId });
+      setAviso(`Equipo asignado a la misión (asignación n.º ${asignacion.id}).`);
+      recargar();
+    } catch (fallo: unknown) {
+      setError(fallo);
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <section aria-labelledby="titulo-asignar">
+      <h2 id="titulo-asignar">Asignar a la misión</h2>
+      {carga.estado === "cargando" && <p role="status">Cargando tus equipos…</p>}
+      {carga.estado === "error" && (
+        <AvisoApi
+          error={carga.error}
+          accion="cargar tus equipos"
+          onReintentar={() => {
+            setCarga({ estado: "cargando" });
+            recargar();
+          }}
+        />
+      )}
+      {carga.estado === "listo" && (
+        <form onSubmit={(evento) => void asignar(evento)}>
+          <p>
+            Asignaciones de esta misión:{" "}
+            {carga.datos.asignaciones.filter((asignacion) => asignacion.misionId === misionId).length}
+          </p>
+          {carga.datos.equipos.length === 0 ? (
+            <p>Primero guarda un equipo.</p>
+          ) : (
+            <>
+              <label>
+                Equipo para la misión{" "}
+                <select value={equipoId} onChange={(evento) => setEquipoId(evento.target.value)} required>
+                  <option value="">Elige un equipo</option>
+                  {carga.datos.equipos.map((equipo) => (
+                    <option key={equipo.id} value={equipo.id}>
+                      {equipo.nombre}
+                    </option>
+                  ))}
+                </select>
+              </label>{" "}
+              <button type="submit" disabled={enviando}>
+                Asignar a la misión
+              </button>
+            </>
+          )}
+        </form>
+      )}
+      {enviando && <p role="status">Enviando a la API…</p>}
+      {aviso && <p role="status">{aviso}</p>}
+      {error !== null && <AvisoApi error={error} accion="asignar el equipo" onRefrescar={recargar} />}
+    </section>
+  );
+}

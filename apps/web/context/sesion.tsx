@@ -29,3 +29,9 @@ export function useSesion() {
   if (!valor) throw new Error("useSesion se usa dentro de <SesionProveedor>.");
   return valor;
 }
+
+// Punto único de lectura del token para los servicios con sesión (paso 18). Mientras no exista el inicio de
+// sesión (paso 19), devuelve "" y la API responde 401: la interfaz muestra ese mensaje con un enlace a /ingresar.
+export function useToken(): string {
+  return useSesion().sesion?.token ?? "";
+}

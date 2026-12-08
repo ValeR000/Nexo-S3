@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import type { Equipo } from "@dominio/tipos";
 import { useEquipo } from "../context/equipo";
-import { useSesion } from "../context/sesion";
+import { useToken } from "../context/sesion";
 import { crearEquipo } from "../lib/equipos";
 import { describirError, esErrorHttp } from "../lib/http";
 
@@ -17,17 +17,18 @@ type Estado =
 // Formulario mínimo «Guardar equipo» (paso 17): POST /equipos con crearEquipo, el nombre escrito y los
 // integrantes del planificador (EquipoContext). Todavía no hay inicio de sesión (pasos 19 y 20): sin token,
 // la API responde 401 y aquí se muestra su mensaje con un enlace a /ingresar. La sesión la valida la API.
-export function GuardarEquipo() {
+export function GuardarEquipo({ onGuardado }: { onGuardado?: (equipo: Equipo) => void }) {
   const { ids } = useEquipo();
-  const { sesion } = useSesion();
+  const token = useToken();
   const [nombre, setNombre] = useState("");
   const [estado, setEstado] = useState<Estado>({ estado: "inactivo" });
 
   async function guardar() {
     setEstado({ estado: "guardando" });
     try {
-      const equipo = await crearEquipo(sesion?.token ?? "", { nombre: nombre.trim(), integrantes: ids });
+      const equipo = await crearEquipo(token, { nombre: nombre.trim(), integrantes: ids });
       setEstado({ estado: "guardado", equipo });
+      onGuardado?.(equipo);
     } catch (error: unknown) {
       setEstado({ estado: "error", status: esErrorHttp(error) ? error.status : null, mensaje: describirError(error) });
     }
