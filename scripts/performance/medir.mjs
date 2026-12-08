@@ -39,7 +39,14 @@ const mediana = (valores) => {
 const kb = (bytes) => Math.round(bytes / 102.4) / 10;
 
 function ejecutar(comando, argumentos, opciones = {}) {
-  const resultado = spawnSync(comando, argumentos, { cwd: raiz, encoding: "utf8", shell: true, ...opciones });
+  // maxBuffer alto: la exportación de next analyze de una ruta pasa de 1 MB (el límite por defecto de spawnSync).
+  const resultado = spawnSync(comando, argumentos, {
+    cwd: raiz,
+    encoding: "utf8",
+    shell: true,
+    maxBuffer: 64 * 1024 * 1024,
+    ...opciones,
+  });
   if (resultado.status !== 0) throw new Error(`${comando} ${argumentos.join(" ")} falló:\n${resultado.stderr}`);
   return resultado.stdout + resultado.stderr;
 }

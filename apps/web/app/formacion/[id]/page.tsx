@@ -32,12 +32,9 @@ export default async function Formacion({ params }: Props) {
       </Pendiente>
       <div className="dos-columnas">
         <section aria-label="Héroes disponibles">
-          {/* Pasos 16 y 17: planificador que carga los héroes en el navegador con obtenerHeroes (CSR). */}
+          {/* Pasos 16 y 17: planificador que carga los héroes en el navegador con obtenerHeroes (CSR).
+              Paso 25: con la caché del catálogo público no los vuelve a pedir en cada formación. */}
           <Planificador />
-          <Pendiente pasos={[25]} titulo="Caché de héroes">
-            Usa la caché del paso 25 para no volver a pedir los héroes en cada formación. Las tarjetas con «Reclutar» ya
-            están (paso 17).
-          </Pendiente>
         </section>
         <PanelEquipo misionId={misionId} heroes={heroes} mision={mision} />
       </div>

@@ -30,3 +30,12 @@
 .misiones dd {
   margin: 0 0 0.5rem;
 }
+
+/* Imagen de portada (paso 25): ocupa el ancho disponible y conserva la proporción 3:2 del atlas. */
+.portada {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 1.5rem;
+  border-radius: 8px;
+}

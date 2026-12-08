@@ -10,12 +10,14 @@ type Props = {
   onAlternar?: (heroe: Heroe) => void;
   // true cuando el equipo ya tiene 4 héroes y este no está en él.
   bloqueada?: boolean;
+  // Paso 25: true en la primera tarjeta visible, cuyo retrato suele ser el LCP (Retrato lo precarga).
+  prioridad?: boolean;
 };
 
 // Tarjeta de un héroe (pasos 2 y 15, conectada a los datos en el paso 17). Recibe los datos por props;
 // no hace peticiones. El nombre enlaza al expediente con EnlaceHeroe.
 // Paso 36: los estilos definitivos van en TarjetaHeroe.module.css; por ahora solo la disposición mínima.
-export function TarjetaHeroe({ heroe, seleccionada = false, onAlternar, bloqueada = false }: Props) {
+export function TarjetaHeroe({ heroe, seleccionada = false, onAlternar, bloqueada = false, prioridad = false }: Props) {
   return (
     <article
       aria-label={`Ficha de ${heroe.nombre}`}
@@ -27,7 +29,7 @@ export function TarjetaHeroe({ heroe, seleccionada = false, onAlternar, bloquead
         borderRadius: 8,
       }}
     >
-      <Retrato heroe={heroe} />
+      <Retrato heroe={heroe} prioridad={prioridad} />
       <div>
         <h3>
           <EnlaceHeroe heroe={heroe} />

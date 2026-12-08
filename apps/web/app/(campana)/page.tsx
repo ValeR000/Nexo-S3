@@ -1,6 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
 import { interpretarCatalogo } from "@dominio/catalogo";
-import { Pendiente } from "../../components/Pendiente";
 import { API_NEXO } from "../../lib/config";
 import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
 import estilos from "./campana.module.css";
@@ -26,10 +26,21 @@ export default async function Campana() {
             Empezar con «{primera.nombre}»
           </Link>
         )}
-        <Pendiente pasos={[25, 33]} titulo="Imagen de la portada">
-          Agrega la imagen de Ciudad Nexo con next/image (prioridad y tamaños declarados). El texto y el botón hacia la
-          primera misión ya están (paso 16).
-        </Pendiente>
+        {/* Paso 25: imagen de portada con next/image. La API no publica una imagen de la ciudad: se usa el atlas
+            de cuerpos completos (el escuadrón). Es la imagen más grande de la portada y la candidata a LCP: se
+            precarga con prioridad alta y sin lazy loading. width/height reservan el hueco (sin saltos) y sizes
+            le dice al navegador que ocupa el ancho de .pagina (90 % de la ventana, hasta 1296 px). */}
+        <Image
+          className={estilos.portada}
+          src="https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/cuerpos-completos.png"
+          alt="Los dieciocho héroes de Ciudad Nexo, de cuerpo entero, con su equipo de misión"
+          width={1536}
+          height={1024}
+          sizes="(max-width: 1440px) 90vw, 1296px"
+          preload
+          loading="eager"
+          fetchPriority="high"
+        />
       </section>
 
       <section aria-labelledby="titulo-misiones">
