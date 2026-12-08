@@ -676,11 +676,27 @@ Los usos de [docs/ia.md](ia.md) muestran lo mismo: probar lo que sugiere la IA, 
 
 ## Módulo 6 · CI/CD y DevOps
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Usar el workflow aprobado («Calidad», en `push` y `pull_request`, job `verificar`). Debe hacer checkout y preparar Node antes de instalar, y ejecutar `npm ci`, lint, typecheck, test y build en orden, sin ignorar errores. Incluir `apps/web` y `labs/signals`. Demostrar que un fallo bloquea la integración. Proteger `main` para que solo se fusione con el check en verde, porque de ahí despliega Vercel. Documentarlo en [docs/ci.md](ci.md).
+- **Dónde:**
+  - `.github/workflows/ci.yml` → job `verificar`: los cinco comandos aprobados en su orden y, después, `build:web`, `build:signals`, `build:wasm` y `format:check`, cada uno en su propio `run`. `NEXT_PUBLIC_NEXO_API` va como `env` del job, con la URL pública de la API v2. Playwright no se ejecuta.
+  - Protección de rama de `main` (GitHub, creada con `gh api`): check obligatorio `verificar`, se aplica también a administradores, sin revisiones obligatorias y sin force push ni borrado.
+  - [docs/ci.md](ci.md) → qué hace cada paso, por qué `npm ci`, cómo se bloquea la integración, los enlaces de las ejecuciones y la protección de main.
+  - En GitHub: pestaña Actions del repositorio (workflow «Calidad») y el check «Calidad / verificar» en cada PR.
+- **Cómo se comprueba:**
+  - Ejecución en verde con el workflow (commit `7d54626`): https://github.com/ValeR000/Nexo-S3/actions/runs/48149915064
+  - Ejecución en ROJO con una prueba rota a propósito (commit `c6a1ae6` «CI: prueba que falla a propósito», que espera `[2, 9, 99]` en `tests/normalizarIds.test.ts`): https://github.com/ValeR000/Nexo-S3/actions/runs/48150247455. `npm test` dio `Tests 1 failed | 489 passed (490)`; lint y typecheck pasaron, y `npm run build` y los pasos siguientes quedaron *skipped*.
+  - Ejecución en verde otra vez tras revertir (commit `653b0f8` «CI: revertir prueba fallida»): https://github.com/ValeR000/Nexo-S3/actions/runs/48150474999. En CI: `Test Files 39 passed (39)` y `Tests 490 passed (490)`, con todos los builds correctos.
+  - `gh api repos/ValeR000/Nexo-S3/branches/main/protection` → `required_status_checks.contexts: ["verificar"]`, `enforce_admins: true`, sin `required_pull_request_reviews`.
+  - En local: `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores. `npm test` → `Test Files 39 passed (39)`, `Tests 490 passed (490)`. `npm run build` correcto. `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:signals`, `npm run build:wasm` (el `.wasm` queda igual) y `npm run build:web` correctos.
+  - Captura `docs/capturas/paso27.png` (se toma al final del proyecto): la pestaña Actions, workflow «Calidad», con las tres ejecuciones de `paso-27` (verde, roja y verde) a la vista.
 - **Explicación:**
-- **Commit:**
+CI repite en una máquina limpia lo mismo que hago en local, en cada push y en cada PR, para que «en mi equipo funciona» no baste.
+`npm ci` instala exactamente lo que dice el lockfile y falla si no coincide con `package.json`, así que se prueba lo que de verdad subí.
+Cada paso corta el job si falla: con la prueba rota, CI se detuvo en `npm test` y no llegó a construir nada.
+La protección de `main` exige el check `verificar` en verde para fusionar, y se aplica también a mí como administradora.
+Vercel desplegará `main` en el paso 28, así que a producción solo llega código que pasó lint, tipos, pruebas y builds.
+- **Decisión propia:** Los cinco comandos aprobados se quedan tal cual y en su orden. Lo que la plataforma pide además (app web, signals) va en pasos nuevos después de `npm run build`, para que cada fallo se vea con su propio nombre. Agregué `build:wasm` y `format:check` porque en los pasos 24 y 25 fueron justo los que se rompían sin que lo notara. `NEXT_PUBLIC_NEXO_API` es pública (llega al navegador), así que va como `env` del workflow y no como secreto. Antes, `apps/web` funcionaba solo porque `config.ts` tiene un valor por defecto. En la protección activé `enforce_admins`: si no, como dueña del repositorio podría fusionar con el check en rojo, y ya no sería cierto que a main solo llega código en verde. No pedí revisiones para poder fusionar sola. Rompí la prueba en la rama y no en main, y la revertí con un commit nuevo en vez de borrar el commit, para no reescribir historial y para que las tres ejecuciones queden enlazadas.
+- **Commit:** 7d54626 (workflow) y f4d24a3 (docs/ci.md, protección de main y evidencia)
 
 ## Módulo 6 · Despliegue en producción
 
