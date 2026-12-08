@@ -3,7 +3,15 @@ import { cargarHeroe, ErrorValidacion, idHeroeDesdeTexto } from "../packages/dom
 import { rutaHeroe } from "../apps/web/components/EnlaceHeroe";
 
 const API = "https://api.prueba/v2";
-const voltaria = { id: 1, nombre: "Voltaria", rol: "Vanguardia", coste: 18, fuerza: 45, inteligencia: 50, velocidad: 40 };
+const voltaria = {
+  id: 1,
+  nombre: "Voltaria",
+  rol: "Vanguardia",
+  coste: 18,
+  fuerza: 45,
+  inteligencia: 50,
+  velocidad: 40,
+};
 
 function respuesta(status: number, cuerpo: unknown) {
   return { ok: status >= 200 && status < 300, status, json: async () => cuerpo };

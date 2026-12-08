@@ -18,9 +18,7 @@ const SesionContext = createContext<ValorSesion | null>(null);
 export function SesionProveedor({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Sesion | null>(null);
   return (
-    <SesionContext.Provider
-      value={{ sesion, guardarSesion: setSesion, limpiarSesion: () => setSesion(null) }}
-    >
+    <SesionContext.Provider value={{ sesion, guardarSesion: setSesion, limpiarSesion: () => setSesion(null) }}>
       {children}
     </SesionContext.Provider>
   );

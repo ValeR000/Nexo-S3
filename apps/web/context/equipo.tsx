@@ -2,10 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 
-type AccionEquipo =
-  | { tipo: "añadir"; id: number }
-  | { tipo: "retirar"; id: number }
-  | { tipo: "vaciar" };
+type AccionEquipo = { tipo: "añadir"; id: number } | { tipo: "retirar"; id: number } | { tipo: "vaciar" };
 
 type ValorEquipo = {
   ids: number[];
@@ -21,11 +18,7 @@ const EquipoContext = createContext<ValorEquipo | null>(null);
 // El Context guarda solo los IDs; los datos de cada héroe vienen del catálogo.
 export function EquipoProveedor({ children }: { children: ReactNode }) {
   const [ids] = useState<number[]>([]);
-  return (
-    <EquipoContext.Provider value={{ ids, despachar: () => {} }}>
-      {children}
-    </EquipoContext.Provider>
-  );
+  return <EquipoContext.Provider value={{ ids, despachar: () => {} }}>{children}</EquipoContext.Provider>;
 }
 
 export function useEquipo() {

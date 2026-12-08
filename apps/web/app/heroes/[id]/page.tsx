@@ -31,8 +31,8 @@ export default async function ExpedienteHeroe({ params }: Props) {
         <li>Velocidad: {heroe.velocidad}</li>
       </ul>
       <Pendiente pasos={[17, 5]} titulo="Datos del héroe">
-        Consulta obtenerHeroe(Number(id)) (paso 17) en lugar de cargarHeroe. Muestra el retrato y
-        las estadísticas recorriendo el objeto (paso 5).
+        Consulta obtenerHeroe(Number(id)) (paso 17) en lugar de cargarHeroe. Muestra el retrato y las estadísticas
+        recorriendo el objeto (paso 5).
       </Pendiente>
     </main>
   );
