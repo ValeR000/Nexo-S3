@@ -357,11 +357,29 @@ Validar con Zod en el servidor evita que datos malos lleguen a la pantalla: si f
 
 ## Módulo 5 · Servicios web
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Consumir los servicios web de la API docente v2: GET paginado que conserve `count`, `next`, `previous` y `results`; GET de detalle con el ID recibido; POST con token y datos; propagar errores HTTP (con el `error.mensaje` de la API) y de red; validar las respuestas con Zod y conectarlos a la interfaz con carga, error, reintento y resultado.
+- **Dónde:**
+  - `apps/web/lib/servicios.ts` → `obtenerHeroes`, `obtenerHeroe`, `crearEquipo` (código que pasó las pruebas de la plataforma; excluido de Prettier para conservarlo exacto). Queda como referencia; la app usa los dos módulos siguientes.
+  - `apps/web/lib/http.ts` → `BASE` (de `NEXT_PUBLIC_NEXO_API`), `extraerMensaje`, `pedir` (misma lógica que el código aprobado), `esErrorHttp` y `describirError`.
+  - `apps/web/lib/catalogo.ts` → `obtenerHeroes(pagina)` (valida con `esquemaPaginaHeroes`), `obtenerHeroe(id)` (valida con `esquemaHeroe`) y `obtenerTodosLosHeroes()` (sigue `next` hasta `null`). `apps/web/lib/equipos.ts` → `crearEquipo(token, datos)` (valida la respuesta 201 con `esquemaEquipo`).
+  - `packages/dominio`: `esquemaEquipo` y `PaginaHeroes` (`esquemas.ts`), tipo `Equipo` (`tipos.ts`), `validarConEsquema` y `paginaDesdeNext` (`catalogo.ts`).
+  - Interfaz: `components/TarjetaHeroe.tsx` (con `Retrato.tsx` y `Estadisticas.tsx`) en `/catalogo` y en el planificador; `app/heroes/[id]/page.tsx` → `obtenerHeroe` y 404 → `notFound()`; `components/Planificador.tsx` → `obtenerTodosLosHeroes` desde el navegador, con «Cargando planificador…», error con «Reintentar» y botones «Reclutar»; `components/GuardarEquipo.tsx` → formulario «Guardar equipo» en `PanelEquipo`; `context/equipo.tsx` → `useReducer(equipoReducer)`.
+  - `docs/servicios.md` → diagrama navegador → Next → API, métodos, estados HTTP, CORS y límite de confianza.
+  - En la interfaz: `/catalogo` muestra 18 tarjetas con retrato y estadísticas. `/heroes/1` muestra el expediente de Voltaria y `/heroes/abc` muestra «Héroe no encontrado». En `/formacion/1`, «Reclutar» añade héroes al equipo («Misión 1 · 2 de 4 héroes»). Con «Nombre del equipo» + «Guardar equipo» aparece «No se pudo guardar. La API respondió 401: Inicia sesión» y el enlace «Ingresa para guardar tu equipo».
+- **Cómo se comprueba:**
+  - `tests/servicios.test.ts` (fetch simulado): `obtenerHeroes(1)` pide `/heroes?pagina=1` y conserva `count`, `next`, `previous` y `results`; una página con coste en texto lanza `ErrorValidacion`; `obtenerTodosLosHeroes` pide las páginas 1 y 2 en orden y se detiene si `next` se repite; `obtenerHeroe(2)` pide `/heroes/2`; un 404 lanza `status: 404` y «Recurso inexistente»; `crearEquipo` envía `POST` con `Content-Type`, `Authorization: Bearer token-123` y el body en JSON; 401 «Inicia sesión» y 400 conservan el mensaje de la API; sin JSON queda «HTTP 500»; el error de red se propaga tal cual. También prueba `extraerMensaje`, `paginaDesdeNext` y el `servicios.ts` aprobado.
+  - `tests/GuardarEquipo.test.tsx`: sin sesión muestra «Guardando…», después el 401 con su mensaje y el enlace a `/ingresar`, sin «Reintentar»; con la red caída ofrece «Reintentar» y al reintentar muestra «Equipo guardado: «Alfa» (n.º 9)».
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores; `npm test` → `Test Files 21 passed (21)`, `Tests 123 passed (123)`; `npm run build` correcto; `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:web` correcto: ○ `/acerca`, `/coordinacion`, `/equipos`, `/ingresar`; ƒ `/`, `/catalogo`, `/formacion/[id]`, `/heroes/[id]`.
+  - Con `next start`: `/heroes/1` y `/heroes/13` → 200; `/heroes/abc`, `/heroes/99999`, `/heroes/0`, `/heroes/07` y `/no-existe` → 404; el HTML de `/catalogo` trae 18 «Ficha de …». Con `curl` a la API: `OPTIONS /equipos` → 204 con `Access-Control-Allow-Origin: *` y `Authorization, Content-Type`; `POST /equipos` sin token → 401 `{"error":{"codigo":"HTTP_401","mensaje":"Inicia sesión"}}`.
+  - Captura `docs/capturas/paso17.png`: pestaña Network en `/formacion/1` con `GET /heroes?pagina=1` en 200 y `POST /equipos` en 401 al guardar sin sesión.
 - **Explicación:**
-- **Commit:**
+Un servicio web es una URL que responde datos; el método HTTP dice qué se quiere: GET leer, POST crear.
+El código de estado resume el resultado: 200/201 bien, 400 datos malos, 401 falta sesión, 404 no existe; un fallo de red ni siquiera trae estado.
+Por eso `pedir` lanza errores distintos para HTTP (con `status` y el mensaje de la API) y para red, y la interfaz decide: 404 → página no encontrada, 401 → ir a ingresar, red → reintentar.
+La paginación devuelve los datos por partes y `next` dice dónde sigue; se pide hasta que `next` es `null`.
+El token va en `Authorization` y lo valida la API, no el frontend; CORS es lo que permite al navegador llamar a otro dominio.
+- **Decisión propia:** Separé el código aprobado en `lib/catalogo.ts` y `lib/equipos.ts` con `pedir` común en `lib/http.ts`. La base sale de `NEXT_PUBLIC_NEXO_API` y cada respuesta pasa por Zod; `servicios.ts` queda sin usar, como referencia. En `/catalogo` mantuve `cargarCatalogoServidor`: trae los 18 héroes en una petición, y seguir `next` serían tres peticiones en fila antes de que el SSR pueda responder. La paginación la usa el planificador, que carga en el navegador. Para que el formulario y el panel vieran los mismos integrantes conecté `EquipoContext` a `equipoReducer`, como pedía su comentario del paso 10. Antes de poner «Reclutar», «Nombre del equipo», «Guardar equipo» y «Equipo guardado» revisé `tests/e2e/recorrido.spec.ts`: son los textos que busca, y por ahora cada uno aparece una sola vez en la página. «Reintentar» solo sale con red caída o 5xx: con 400 o 401 repetir la misma petición daría el mismo error. Valido la respuesta 201 con `esquemaEquipo` según el contrato OpenAPI; el paso 21 trae `interpretarEquipo` y puede reemplazarlo. Al probar con `next start` vi que el servidor del paso 16 seguía vivo en el puerto y respondía con el build viejo; lo cerré y repetí las comprobaciones.
+- **Commit:** 3362dc6
 
 ## Módulo 5 · REST API
 
