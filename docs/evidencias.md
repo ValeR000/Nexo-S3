@@ -286,7 +286,8 @@ Vite solo expone las variables que empiezan por `VITE_` y las copia al código d
   - Hecho · reglas de equipos, pruebas unitarias: `tests/equipoReducer.test.ts` (agregada en el commit 5193300).
   - Hecho · componentes con carga y error: `tests/EstadoCatalogo.test.tsx` (agregada en el commit 9fec15e): `status`, `alert` con «Reintentar», «Sin héroes» y `onSeleccionar(37)`. `tests/useCatalogo.test.tsx` (agregada en el commit 559aed3): con `fetch` simulado, error → «Reintentar» → «Cargando héroes…» → lista. `tests/Dialogo.test.tsx` (agregada en el commit 9fec15e): abre, Esc cierra y devuelve el foco.
   - `npm test` → `Test Files 16 passed (16)`, `Tests 87 passed (87)`; `typecheck`, `lint`, `format:check` y `build` sin errores. `npx playwright test --list` encuentra `recorrido.spec.ts › flujo completo…` (1 prueba), sin ejecutarla.
-  - Pendiente (se completa en el paso 20) · E2E de inicio de sesión con Playwright, y caso negativo de autorización: un usuario sin permiso recibe 403 en `/coordinacion` y, sin sesión, `/equipos` enlaza a `/ingresar`.
+  - Hecho (paso 19) · caso negativo de autorización en la interfaz: un operador ve «Acceso solo para coordinación» en `/coordinacion`, sin sesión `/equipos` enlaza a `/ingresar`, y un 401 limpia la sesión y muestra el login. Están en `tests/sesion.test.tsx` (agregada en el commit del paso 19, ver tema Autenticación y autorización). La prueba con la API real la hace la estudiante, con la captura `docs/capturas/paso19.png`.
+  - Pendiente (se completa en el paso 20) · E2E de inicio de sesión con Playwright, y el 403 de la API al publicar una misión (`POST /misiones`) con una cuenta operadora.
   - Pendiente (se completa en el paso 26) · E2E de creación y persistencia con Playwright: `tests/e2e/recorrido.spec.ts` contra la app Next y la API v2 (ingresar → reclutar en `/formacion/1` → guardar → recargar y encontrar el equipo en `/equipos` → editar → eliminar → salir).
   - Captura `docs/capturas/paso14.png`: la terminal con `npm test` pasando.
 - **Explicación:**
@@ -408,7 +409,7 @@ El token va en `Authorization` y lo valida la API, no el frontend; CORS es lo qu
     - un 409 se muestra en el diálogo y el equipo sigue en la lista.
   - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores; `npm test` → `Test Files 23 passed (23)`, `Tests 306 passed (306)`; `npm run build` correcto; `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:web` correcto: `/equipos` pasa a ƒ (carga las misiones en cada petición); ○ `/acerca`, `/coordinacion`, `/ingresar`.
   - Con `next start`: `/equipos`, `/formacion/1`, `/catalogo` y `/` → 200; `/heroes/abc`, `/heroes/99999` y `/no-existe` → 404.
-  - Pendiente (paso 19) · prueba con la API real y sesión: crear, leer, editar (PATCH y PUT) y borrar un equipo y una asignación, y el 404 al pedir el ID de un equipo de otra cuenta.
+  - Prueba con la API real y sesión (paso 19, ya hay inicio de sesión): crear, leer, editar (PATCH y PUT) y borrar un equipo y una asignación, y el 404 al pedir el ID de un equipo de otra cuenta. La hace la estudiante con sus cuentas, con la captura `docs/capturas/paso19.png`. El aviso «no disponible» ante un 404 ajeno se prueba en `tests/sesion.test.tsx` (agregada en el commit del paso 19, ver tema Autenticación y autorización).
   - Captura `docs/capturas/paso18.png`: la terminal con las pruebas de equipos y asignaciones pasando.
 - **Explicación:**
 REST organiza la API en recursos con URL (`/equipos`, `/equipos/7`) y usa el método HTTP para decir qué se hace con ellos.
@@ -421,11 +422,37 @@ Después de escribir se vuelve a consultar la API: así la pantalla muestra lo q
 
 ## Módulo 5 · Autenticación y autorización
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Registrar e iniciar sesión contra la API v2 (registro y login envían las credenciales; `/auth/me` y `/auth/logout` envían `Authorization: Bearer`; logout responde 204 sin JSON), guardar la sesión solo en memoria con Context, mostrar el usuario y su rol, cerrar sesión sin confirmarla si falla la red, limpiar la sesión ante cualquier 401 y restringir la vista de coordinación al rol coordinador.
+- **Dónde:**
+  - `apps/web/lib/autenticacion.ts` → `registrarUsuario`, `iniciarSesion`, `obtenerUsuarioActual` y `cerrarSesion` (código que pasó las pruebas de la plataforma; excluido de Prettier para conservarlo exacto). Queda como referencia; la app usa `lib/acceso.ts`.
+  - `apps/web/lib/acceso.ts` → los mismos cuatro métodos con el `pedir` común de `lib/http.ts` (base de `NEXT_PUBLIC_NEXO_API`, 204 sin `json()`) y respuestas validadas con Zod; tipo `Credenciales`.
+  - `packages/dominio`: `esquemaSesion` y `esquemaUsuario` (`esquemas.ts`, según los contratos «Sesion» y «Usuario» de `/api/nexo/v2/openapi`), tipos `Sesion`, `Usuario` y `Rol` (`tipos.ts`).
+  - `apps/web/context/sesion.tsx` → `SesionProveedor` (`useState`, sin `localStorage`) con `usuario`, `token`, `iniciar`, `registrar`, `salir`, `cargando`/`operacion`, `aviso` y `atenderRechazo(error)`; un `useEffect` consulta `/auth/me` y su limpieza (`vigente = false`) descarta respuestas tardías. `useSesion` y `useToken`.
+  - `apps/web/components/Proveedores.tsx` → `onSesionTerminada` lleva a `/ingresar` con el router. `components/FormularioAcceso.tsx` → formulario de `/ingresar` (`app/ingresar/page.tsx`). `components/Cabecera.tsx` → alias · rol, «Salir» y «Reintentar». `components/RequiereSesion.tsx` → guarda de sesión y de rol, usada en `app/equipos/page.tsx` y `app/coordinacion/page.tsx`. `MisEquipos.tsx`, `AsignarEquipo.tsx` y `GuardarEquipo.tsx` llaman a `atenderRechazo` en cada error.
+  - En la interfaz: `/ingresar` tiene un formulario con «Alias», «Clave», «Ingresar» y «No tengo cuenta: registrarme» (cambia a «Crear cuenta»). Mientras espera muestra «Ingresando…» o «Creando la cuenta…». Los errores dicen «Alias o clave incorrectos» (401), «Ese alias ya está registrado» (409), «Revisa los datos…» (400) o «No se pudo conectar con la API» con «Reintentar» (red). Con sesión, la cabecera muestra «alias · rol» y «Salir»; sin sesión, el enlace «Ingresar». «Coordinación» solo aparece para el rol coordinador; un operador que abre `/coordinacion` ve «Acceso solo para coordinación». Sin sesión, `/equipos` pide ingresar.
+- **Cómo se comprueba:**
+  - `tests/autenticacion.test.ts` (fetch simulado; los mismos casos contra `autenticacion.ts` aprobado y contra `acceso.ts`):
+    - registro y login: `POST`, ruta, `Content-Type` y las credenciales en el body;
+    - `/auth/me`: `GET` con `Authorization: Bearer` y sin body; `/auth/logout`: `POST` con Bearer, y el 204 termina sin leer JSON;
+    - 401, 409 y 400 rechazan con `status` y el mensaje de la API; sin JSON queda «HTTP 500»; la red caída rechaza con `TypeError`;
+    - Zod rechaza una sesión sin token y un rol que no es operador ni coordinador.
+  - `tests/sesion.test.tsx` (API simulada que emite y revoca tokens):
+    - Context: el login guarda la sesión en memoria (`localStorage` y `sessionStorage` vacíos) con carga «ingresando»; el registro también; un 401 la limpia con aviso; un 404 no la toca; `/auth/me` con 401 la limpia y con otro rol la actualiza;
+    - salir con 204 la vacía; con la red caída no la vacía, propaga el error y el reintento la cierra;
+    - una respuesta de `/auth/me` que llega después de salir y volver a entrar con otra cuenta se descarta. Comprobé que esta prueba falla si se quita `vigente = false`;
+    - tras `cerrarSesion`, el mismo token recibe 401 en `listarEquipos`;
+    - integración: formulario con 401, 409 y red + «Reintentar»; cabecera con alias · rol y «Salir» con red caída; operador → «Acceso solo para coordinación»; un 401 en `/equipos` desmonta la lista y muestra el login; un ID ajeno (404) se muestra como «no disponible» sin cerrar la sesión.
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores; `npm test` → `Test Files 25 passed (25)`, `Tests 344 passed (344)`; `npm run build` correcto; `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:web` correcto: ○ `/acerca`, `/coordinacion`, `/ingresar`; ƒ `/`, `/catalogo`, `/equipos`, `/formacion/[id]`, `/heroes/[id]`.
+  - Prueba con la API real: la hace la estudiante con su cuenta (registro, login, crear, ver, editar y eliminar un equipo, salir y comprobar el 401 del token revocado). Las credenciales no se guardan en el repositorio.
+  - Captura `docs/capturas/paso19.png`: pestaña Network con `POST /auth/logout` en 204 y a continuación `GET /equipos` en 401 con el mismo token.
 - **Explicación:**
-- **Commit:**
+Autenticación es saber quién eres: el login cambia alias y clave por un token que va en `Authorization: Bearer` en cada petición privada.
+Autorización es qué puedes hacer: la API decide con ese token y responde 401 (no hay sesión válida), 403 (tu rol no alcanza) o 404 (no es tuyo).
+El token vive solo en memoria (Context) para no dejarlo en `localStorage`, donde cualquier script de la página podría leerlo; al recargar se vuelve a ingresar.
+Cerrar sesión es pedirle a la API que revoque el token: si la red falla, el token sigue vivo, por eso la app no dice que salió.
+Ocultar «Coordinación» a un operador es solo comodidad; la protección real es la respuesta de la API.
+- **Decisión propia:** Antes de escribir `/ingresar` revisé `recorrido.spec.ts`. Busca el campo con `getByLabel(/alias/i)` y, con dos formularios visibles (login y registro), encontraría dos campos y fallaría. Por eso hice un solo formulario con dos modos. El botón «Salir» no cambia de texto mientras espera (la prueba busca `^salir$`); la carga se anuncia aparte. La navegación al login va en `Proveedores` (prop `onSesionTerminada`) y no dentro del Context, así el Context se prueba sin el router de Next. `atenderRechazo` solo limpia si hay sesión: `AsignarEquipo` consulta al montar `/formacion/1` y, sin esa condición, mandaría al login a quien solo está mirando. Lo hice estable con `useCallback` para usarlo como dependencia de los efectos sin desactivar ESLint. Un logout con 401 también vacía la sesión, porque el token ya no servía; un fallo de red en `/auth/me` no la cierra. La primera versión de la prueba de `/auth/me` tardía pasaba aun sin la limpieza del efecto. La reescribí con un segundo login de otra cuenta y verifiqué que falla al quitar `vigente = false`. Al leer el E2E vi que, tras ingresar, usa `page.goto`, que recarga la página: con la sesión solo en memoria se pierde y el guardado recibiría 401. No toqué la prueba; queda para el paso 26.
+- **Commit:** 6f5c00b
 
 ## Módulo 5 · Formularios complejos
 
