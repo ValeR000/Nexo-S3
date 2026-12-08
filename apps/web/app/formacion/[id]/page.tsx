@@ -2,6 +2,7 @@ import Link from "next/link";
 import { interpretarCatalogo } from "@dominio/catalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
 import { BriefingMision } from "../../../components/BriefingMision";
+import { ImportarEquipo } from "../../../components/ImportarEquipo";
 import { Pendiente } from "../../../components/Pendiente";
 import { Planificador } from "../../../components/Planificador";
 import { cargarCatalogoServidor } from "../../../lib/catalogoServidor";
@@ -35,6 +36,8 @@ export default async function Formacion({ params }: Props) {
           {/* Pasos 16 y 17: planificador que carga los héroes en el navegador con obtenerHeroes (CSR).
               Paso 25: con la caché del catálogo público no los vuelve a pedir en cada formación. */}
           <Planificador />
+          {/* Paso 26: importar una selección externa; los ids pasan por normalizarIds. */}
+          <ImportarEquipo heroes={heroes} />
         </section>
         <PanelEquipo misionId={misionId} heroes={heroes} mision={mision} />
       </div>
