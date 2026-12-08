@@ -576,7 +576,7 @@ Por eso el saldo y la potencia no se guardan: se derivan de las listas y nunca q
 En React con Context, el dueño del estado se vuelve a renderizar en cada acción y arrastra a todos sus hijos: 20 renders frente a 12.
 Con muchas actualizaciones esa diferencia importa. Con un equipo de 4 héroes no se nota, y el reducer da acciones claras y DevTools.
 - **Decisión propia:** El laboratorio usa React 18.3.1, como la raíz y `labs/vite`, aunque la plantilla de Vite traía React 19. Así npm instala una sola copia de React en la raíz y `@preact/signals-react` y Testing Library usan la misma. Con dos copias los hooks fallan (lo vimos con `apps/web` y por eso existe el `dedupe` de `vitest.config.ts`). Quité de la plantilla oxlint, los assets de ejemplo y su `.gitignore`, porque el repo ya tiene ESLint y `.gitignore` en la raíz. El archivo aprobado solo guarda costes, y la potencia necesita los héroes. Por eso `crearEquipoSignals` guarda las dos listas por posición y las cambia dentro de `batch`. Sin `batch`, quien lee saldo y potencia ve un paso intermedio («100/45»): lo comprobé con un script aparte, y la prueba exige que ese paso no aparezca. Para contar renders no usé `useRef` dentro del render, porque la regla `react-hooks/refs` lo prohíbe. Usé un `useEffect` sin dependencias y un almacén fuera de React, así contar no provoca más renders en lo que se mide. Usé una lista fija de héroes para que las dos columnas tengan los mismos datos y la medida no dependa de la red. Se pueden repetir héroes, porque el laboratorio mide el presupuesto y no las reglas del equipo.
-- **Commit:**
+- **Commit:** 36a3c8f
 
 ## Módulo 6 · WebAssembly
 
