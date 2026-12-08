@@ -126,3 +126,15 @@ export function validarCatalogo(respuesta: unknown): EstadoCarga<Heroe[]> {
   }
   return { estado: "listo", datos: resultado.data };
 }
+
+// Lugar del catálogo v2 (GET /lugares): el formulario de nueva misión elige uno por su ID (paso 20).
+export const esquemaLugar = z.object({ id: z.number().int().positive(), nombre: z.string() });
+export type Lugar = z.infer<typeof esquemaLugar>;
+
+// Página de /lugares: { count, next, previous, results }. Hay tres lugares: caben en la primera página.
+export const esquemaPaginaLugares = z.object({
+  count: z.number(),
+  next: z.string().nullable(),
+  previous: z.string().nullable(),
+  results: z.array(esquemaLugar),
+});

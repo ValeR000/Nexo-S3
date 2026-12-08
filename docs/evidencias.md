@@ -287,7 +287,8 @@ Vite solo expone las variables que empiezan por `VITE_` y las copia al código d
   - Hecho · componentes con carga y error: `tests/EstadoCatalogo.test.tsx` (agregada en el commit 9fec15e): `status`, `alert` con «Reintentar», «Sin héroes» y `onSeleccionar(37)`. `tests/useCatalogo.test.tsx` (agregada en el commit 559aed3): con `fetch` simulado, error → «Reintentar» → «Cargando héroes…» → lista. `tests/Dialogo.test.tsx` (agregada en el commit 9fec15e): abre, Esc cierra y devuelve el foco.
   - `npm test` → `Test Files 16 passed (16)`, `Tests 87 passed (87)`; `typecheck`, `lint`, `format:check` y `build` sin errores. `npx playwright test --list` encuentra `recorrido.spec.ts › flujo completo…` (1 prueba), sin ejecutarla.
   - Hecho (paso 19) · caso negativo de autorización en la interfaz: un operador ve «Acceso solo para coordinación» en `/coordinacion`, sin sesión `/equipos` enlaza a `/ingresar`, y un 401 limpia la sesión y muestra el login. Están en `tests/sesion.test.tsx` (agregada en el commit del paso 19, ver tema Autenticación y autorización). La prueba con la API real la hace la estudiante, con la captura `docs/capturas/paso19.png`.
-  - Pendiente (se completa en el paso 20) · E2E de inicio de sesión con Playwright, y el 403 de la API al publicar una misión (`POST /misiones`) con una cuenta operadora.
+  - Hecho (paso 20) · 403 de coordinación: `tests/FormularioMision.test.tsx` (agregada en el commit HASH20): con una cuenta operadora, «Intentar publicar igualmente» envía `POST /misiones`, la API simulada responde 403 y se muestra «Acceso denegado». La prueba con la API real la hace la estudiante.
+  - Pendiente (se completa en el paso 26) · E2E de inicio de sesión con Playwright, dentro del recorrido de `tests/e2e/recorrido.spec.ts`.
   - Pendiente (se completa en el paso 26) · E2E de creación y persistencia con Playwright: `tests/e2e/recorrido.spec.ts` contra la app Next y la API v2 (ingresar → reclutar en `/formacion/1` → guardar → recargar y encontrar el equipo en `/equipos` → editar → eliminar → salir).
   - Captura `docs/capturas/paso14.png`: la terminal con `npm test` pasando.
 - **Explicación:**
@@ -442,6 +443,7 @@ Después de escribir se vuelve a consultar la API: así la pantalla muestra lo q
     - una respuesta de `/auth/me` que llega después de salir y volver a entrar con otra cuenta se descarta. Comprobé que esta prueba falla si se quita `vigente = false`;
     - tras `cerrarSesion`, el mismo token recibe 401 en `listarEquipos`;
     - integración: formulario con 401, 409 y red + «Reintentar»; cabecera con alias · rol y «Salir» con red caída; operador → «Acceso solo para coordinación»; un 401 en `/equipos` desmonta la lista y muestra el login; un ID ajeno (404) se muestra como «no disponible» sin cerrar la sesión.
+  - `tests/FormularioMision.test.tsx` (agregada en el commit HASH20, paso 20): un operador que intenta publicar una misión recibe 403 de la API (simulada) y la interfaz muestra «Acceso denegado».
   - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores; `npm test` → `Test Files 25 passed (25)`, `Tests 344 passed (344)`; `npm run build` correcto; `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:web` correcto: ○ `/acerca`, `/coordinacion`, `/ingresar`; ƒ `/`, `/catalogo`, `/equipos`, `/formacion/[id]`, `/heroes/[id]`.
   - Prueba con la API real: la hace la estudiante con su cuenta (registro, login, crear, ver, editar y eliminar un equipo, salir y comprobar el 401 del token revocado). Las credenciales no se guardan en el repositorio.
   - Captura `docs/capturas/paso19.png`: pestaña Network con `POST /auth/logout` en 204 y a continuación `GET /equipos` en 401 con el mismo token.
@@ -456,10 +458,39 @@ Ocultar «Coordinación» a un operador es solo comodidad; la protección real e
 
 ## Módulo 5 · Formularios complejos
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Formularios con React Hook Form y Zod: campos dinámicos (integrantes de 2 a 4 con `useFieldArray`), validación cruzada con la misión (presupuesto y roles requeridos), errores junto a cada campo con `aria-invalid` y `aria-describedby`, envío solo con datos válidos y el 400 de la API dentro del formulario sin perder lo escrito. Completar los marcadores del paso 20: validación en `/ingresar` y el formulario de nueva misión de `/coordinacion` (403 para un operador).
+- **Dónde:**
+  - `apps/web/lib/formulario.ts` → `equipoSchema` y `leerFormulario` (código que pasó las pruebas de la plataforma; excluido de Prettier para conservarlo exacto).
+  - `apps/web/lib/formularioEquipo.ts` → `esquemaCamposEquipo` y `esquemaGuardarEquipo(heroes, mision)` (los campos `{ id }` de `useFieldArray` se convierten a números y pasan por `equipoSchema.shape.integrantes`; la validación cruzada va en el campo «integrantes» con `superRefine`), `esquemaNombreEquipo` (`equipoSchema.pick`) y `esquemaIntegrantesTexto` para la edición.
+  - `packages/dominio/formularios.ts` → `revisarContraMision` (usa `resumirEquipo` y `cubreRoles`), `esquemaCredenciales` y `esquemaMisionEntrada` (contratos «Credenciales» y «MisionEntrada» del openapi), `ROLES`. `packages/dominio/esquemas.ts` → `esquemaLugar` y `esquemaPaginaLugares`. `apps/web/lib/misiones.ts` → `listarLugares` y `publicarMision` (POST `/misiones`, validado con Zod).
+  - `apps/web/components/GuardarEquipo.tsx` → `useForm` + `zodResolver`, `useFieldArray`, sincronización con `EquipoContext` (`elegidos`, `sincronizar`) y `setError("root.api")` con el 400. `PanelEquipo.tsx` y `app/formacion/[id]/page.tsx` le pasan los héroes y la misión del catálogo (cargado en el servidor).
+  - `apps/web/components/MisEquipos.tsx` → `FilaEquipo`: dos `useForm` con `esquemaNombreEquipo` y `esquemaIntegrantesTexto`. `components/FormularioAcceso.tsx` → `zodResolver(esquemaCredenciales)`. `components/FormularioMision.tsx` → `zodResolver(esquemaMisionEntrada)`, 403 → «Acceso denegado». `components/RequiereSesion.tsx` → prop `intento`. `app/coordinacion/page.tsx` carga los lugares. `app/globals.css` → `.error-campo`.
+  - Dependencias en `apps/web/package.json` con versión exacta: `react-hook-form` 7.93.0 y `@hookform/resolvers` 7.0.12 (admite zod ^4; el proyecto usa 4.6.7). Un solo `package-lock.json`.
+  - En la interfaz: en `/formacion/1` el panel tiene «Nombre del equipo», «Integrante 1…4» (cada uno con «Quitar integrante n»), «Agregar integrante», la línea «Coste: X de 100 créditos · Potencia · Roles (la misión pide Vanguardia, Control)» y «Guardar equipo». «Reclutar» llena los integrantes y cambiar un integrante cambia el planificador. Los errores salen en rojo debajo de su campo. En `/equipos`, «Editar» valida igual. En `/ingresar`, los errores de alias y clave salen bajo cada campo. En `/coordinacion`, el coordinador ve «Publicar misión» (nombre, lugar, presupuesto, objetivo y roles). El operador ve «Acceso solo para coordinación» y el botón «Intentar publicar igualmente (la API decide)».
+- **Cómo se comprueba:**
+  - `tests/formulario.test.ts`:
+    - `equipoSchema`: trim, nombre de 3 a 60, de 2 a 4 integrantes, repetidos, decimales/cero/negativos y vacío;
+    - `leerFormulario` con un `FormData` construido en la prueba (convierte IDs, nombre ausente → "", "abc" no pasa, repetidos);
+    - `revisarContraMision`, los esquemas del formulario, de la edición, de credenciales y de misión.
+  - `tests/GuardarEquipo.test.tsx` (Testing Library):
+    - vacío → error por campo con `aria-invalid` y `aria-describedby`, sin `fetch`;
+    - «Reclutar» llena los campos y cambiar uno actualiza el planificador; agregar y quitar entre 2 y 4;
+    - repetidos, presupuesto (117 > 100) y roles faltantes no envían; nombre y presupuesto se ven a la vez;
+    - válido → `POST /equipos` con el nombre recortado y `[1, 2]`; un 400 sale en el formulario y conserva los datos; 401 y red con «Reintentar».
+  - `tests/MisEquipos.test.tsx` (agregada en el commit 6d9d66c; caso nuevo en este paso): la edición rechaza « ab » y «1, 1» junto al campo y no manda `PATCH` ni `PUT`.
+  - `tests/FormularioMision.test.tsx` (simulado): errores por campo y sin envío; un coordinador publica con el cuerpo del contrato; un operador ve «Acceso solo para coordinación» y, al intentar, la API responde 403 y se muestra «Acceso denegado»; el 400 sale en el formulario.
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores; `npm test` → `Test Files 27 passed (27)`, `Tests 375 passed (375)`; `npm run build` correcto; `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:web` correcto: ○ `/acerca`, `/coordinacion`, `/ingresar`; ƒ `/`, `/catalogo`, `/equipos`, `/formacion/[id]`, `/heroes/[id]`.
+  - Con `next start`: `/formacion/1`, `/coordinacion`, `/ingresar` y `/equipos` → 200. El HTML de `/formacion/1` trae «Integrante 1», «Integrante 2» y «la misión pide Vanguardia, Control», y el de `/coordinacion` trae «Puerto Cristal».
+  - Prueba con la API real: la hace la estudiante (guardar con datos válidos, el 403 con la cuenta operadora y la publicación con la coordinadora cuando la docente la habilite).
+  - Captura `docs/capturas/paso20.png`: el formulario «Guardar equipo» con errores por campo, incluido el de presupuesto o roles.
 - **Explicación:**
+Un formulario complejo tiene campos que dependen unos de otros y campos que aparecen o desaparecen.
+React Hook Form guarda los valores sin volver a dibujar todo en cada tecla; `useFieldArray` agrega y quita integrantes.
+Zod define las reglas una vez: el mismo `equipoSchema` sirve para guardar y para editar, y `zodResolver` las conecta con el formulario.
+La validación cruzada compara un campo con otro dato (el coste del equipo con el presupuesto de la misión) y deja el error en el campo que hay que cambiar.
+`aria-invalid` y `aria-describedby` hacen que un lector de pantalla lea el error junto al campo.
+Validar en el navegador evita peticiones inútiles, pero la API vuelve a validar: su 400 se muestra sin borrar lo escrito.
+- **Decisión propia:** `useFieldArray` no trabaja con un arreglo de números, así que cada integrante es `{ id }` y `formularioEquipo.ts` los convierte antes de pasarlos por `equipoSchema.shape.integrantes`. Así el archivo aprobado queda intacto y sus reglas son las que valen. Al sincronizar con el planificador vi que el reducer no admite repetidos: si los campos copiaran siempre el Context, un héroe elegido dos veces desaparecería y nunca se vería «Los integrantes deben ser distintos». Por eso comparo los IDs sin repetidos y solo reemplazo los campos si de verdad cambió el equipo. Primero puse la validación cruzada en el objeto entero, pero Zod la saltaba si el nombre tenía error. La pasé al campo «integrantes» para que se vean los dos errores a la vez. Presupuesto y roles van en un solo mensaje porque React Hook Form muestra un error por campo. Para tener la misión y los héroes, `/formacion/[id]` carga el catálogo en el servidor; el planificador sigue en el navegador (la caché es del paso 25). Comprobé que el recorrido E2E (Voltaria y Órbita en la misión 1) cuesta 43 de 100 y cubre los roles, así que la validación no lo bloquea. En `/coordinacion` chocaban dos instrucciones: el paso 19 oculta la vista al operador y la guía pide que el operador intente publicar y vea el 403. Dejé el aviso y agregué «Intentar publicar igualmente»: la interfaz no decide el permiso, lo decide la API. Un campo numérico vacío llega como `NaN` (`valueAsNumber`) y Zod daba un mensaje técnico; lo cambié por «Escribe el presupuesto (un número)». Los lugares de `/coordinacion` se leen al construir (página estática); si la docente agrega lugares, hay que volver a desplegar. Vitest volvió a fallar de forma intermitente («failed to find the runner») la primera vez que corre archivos nuevos; al repetir pasa.
 - **Commit:**
 
 ## Módulo 5 · APIs type-safe
