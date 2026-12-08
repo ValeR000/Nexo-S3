@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { interpretarCatalogo } from "@dominio/catalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
+import { BriefingMision } from "../../../components/BriefingMision";
 import { Pendiente } from "../../../components/Pendiente";
 import { Planificador } from "../../../components/Planificador";
 import { cargarCatalogoServidor } from "../../../lib/catalogoServidor";
@@ -23,10 +24,11 @@ export default async function Formacion({ params }: Props) {
       <Link href="/">← Volver a la campaña</Link>
       <p className="kicker">Cuartel de operaciones</p>
       <h1>Formación · misión {id}</h1>
-      <Pendiente pasos={[22, 12]} titulo="Briefing de la misión">
-        Consulta la misión con consultarMision(misionId) por GraphQL (paso 22) y muestra nombre, lugar, presupuesto,
-        objetivo y roles en un diálogo accesible: foco atrapado, Escape para cerrar y foco de vuelta al botón que lo
-        abrió.
+      {/* Paso 22: briefing con consultarMision por GraphQL (nombre, lugar y héroes) en el navegador. */}
+      <BriefingMision misionId={misionId} catalogo={mision} />
+      <Pendiente pasos={[12]} titulo="Briefing en un diálogo">
+        Muestra este briefing en un diálogo accesible: foco atrapado, Escape para cerrar y foco de vuelta al botón que
+        lo abrió. La consulta por GraphQL con nombre, lugar, héroes, presupuesto, objetivo y roles ya está (paso 22).
       </Pendiente>
       <div className="dos-columnas">
         <section aria-label="Héroes disponibles">

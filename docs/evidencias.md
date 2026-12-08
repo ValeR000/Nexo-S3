@@ -523,11 +523,32 @@ Los tipos viven en `packages/dominio` para que la interfaz y las pruebas hablen 
 
 ## Módulo 5 · GraphQL
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Consumir el GraphQL de la API docente, sin esquema ni resolvers propios. El briefing de `/formacion/[id]` muestra nombre, lugar y héroes con `consultarMision`, con carga, error y «Reintentar». «Asignar a la misión» usa la mutación `asignarEquipo` y después vuelve a consultar las asignaciones. Los errores de GraphQL se muestran con su mensaje aunque el HTTP sea 200: el 401 limpia la sesión, el 404 muestra «no encontrada» y la red caída ofrece «Reintentar». Las consultas quedan documentadas con variables y respuestas.
+- **Dónde:**
+  - `apps/web/lib/consultas.ts` → `consultarMision` y `asignarEquipo` (código que pasó las pruebas de la plataforma; excluido de Prettier y sin usar en la app, como referencia). Antes de usarlo comprobé con `…/api/nexo/v2/graphql/schema` que `mision(id: Int!)`, `lugar { nombre }`, `heroes { id nombre rol }`, `AsignarInput { misionId, equipoId }` y `asignarEquipo` existen tal cual.
+  - `apps/web/lib/graphql.ts` → `URL_GRAPHQL` (`NEXT_PUBLIC_NEXO_API` + `/graphql`), `CONSULTA_MISION`, `MUTACION_ASIGNAR`, `ejecutarGraphql` (los `errors` se revisan antes que el status HTTP y se lanzan con `crearErrorHttp`), y `consultarMision` y `asignarEquipo` validadas con Zod.
+  - `packages/dominio/esquemas.ts` → `esquemaMisionGraphql` / `MisionGraphql` y `esquemaAsignacionGraphql` / `AsignacionGraphql`.
+  - `apps/web/components/BriefingMision.tsx` → estados cargando / error / listo; 404 → «Misión N no encontrada»; otros errores con `AvisoApi` y «Reintentar». `app/formacion/[id]/page.tsx` lo monta con la misión del catálogo (presupuesto, objetivo y roles).
+  - `apps/web/components/AsignarEquipo.tsx` → `enviar` llama a la mutación `asignarEquipo` (antes `crearAsignacion` por REST) y después `recargar()` vuelve a pedir `GET /asignaciones`. `atenderRechazo` atiende el 401 y «Reintentar» repite la mutación.
+  - `docs/graphql.md` → esquema usado, regla de errores, consulta y mutación con variables, y respuestas de éxito y de error (las de error, copiadas de la API real).
+  - Marcadores: el `<Pendiente>` de `PanelEquipo.tsx` (solo paso 22) se quitó; el del briefing queda solo para el diálogo accesible (paso 12).
+  - En la interfaz: en `/formacion/1`, «Briefing de la misión» muestra «Consultando la misión por GraphQL…» y luego «Apagón en el puerto · Puerto Cristal», las cifras y los 12 héroes con su rol. En `/formacion/999`: «Misión 999 no encontrada. La API dice: «Misión inexistente».». En el panel, «Asignar a la misión» muestra «Equipo asignado a la misión (asignación n.º N).» y sube el contador de asignaciones. En DevTools → Network se ven los `POST graphql`.
+- **Cómo se comprueba:**
+  - `tests/graphql.test.ts` (fetch simulado; los mismos casos para `consultas.ts` y para `graphql.ts`): POST a `/graphql` con `query` y `variables`; la consulta va sin `Authorization` y la mutación con `Bearer`; HTTP 200 con `errors` rechaza con el mensaje y el `status` de `extensions` (404 y 401); `errors` sin status usa el HTTP (400); 502 sin cuerpo → «HTTP 502»; sin `data` → error; red → `TypeError`. Solo de la app: un héroe con `id` en texto y una asignación sin `misionId` no pasan Zod; `mision: null` → 404.
+  - `tests/BriefingAsignar.test.tsx` (Testing Library): el briefing pasa de la carga a los datos; 404 → «no encontrada» sin «Reintentar»; red → «Reintentar» y luego los datos. «Asignar a la misión» (con sesión iniciada) manda la mutación con `Authorization` y `variables.input` y vuelve a pedir `GET /asignaciones` (el contador pasa de 0 a 1, sin `POST /asignaciones`); 200 con `errors` 409 → mensaje junto al botón; 200 con `errors` 401 → se limpia la sesión; red → «Reintentar» repite la mutación.
+  - Con la API real (curl, 2026-12-08): `mision(id: 1)` → datos; `mision(id: 999)` → HTTP 200 con `errors[0].extensions.status` 404; mutación sin token → HTTP 200 con status 401; campo inexistente → HTTP 400. Están en `docs/graphql.md`.
+  - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores; `npm test` → `Test Files 31 passed (31)`, `Tests 427 passed (427)`; `npm run build` correcto; `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:web` correcto: ○ `/acerca`, `/coordinacion`, `/ingresar`; ƒ `/`, `/catalogo`, `/equipos`, `/formacion/[id]`, `/heroes/[id]`.
+  - Prueba con la API real en el navegador: la hace la estudiante (asignar un equipo guardado con sesión iniciada).
+  - Captura `docs/capturas/paso22.png`: DevTools → Network con el `POST graphql` de `/formacion/1` y la pestaña Response con `data.mision`.
 - **Explicación:**
-- **Commit:**
+En REST cada recurso tiene su ruta; en GraphQL hay una sola ruta y la consulta dice qué campos se quieren.
+El briefing pide solo nombre, lugar y héroes, y la API devuelve solo eso, sin los datos que no se usan.
+Las variables (`$id`, `$input`) van aparte del texto de la consulta, así el texto no cambia y no hay que armarlo a mano.
+GraphQL suele responder 200 aunque falle; el error viene en `errors`. Por eso el cliente revisa `errors` antes que el status HTTP; si no, un fallo se vería como éxito.
+El status de `extensions` deja tratar el 401 y el 404 igual que en REST, con la misma sesión y los mismos avisos.
+Zod comprueba que la respuesta tenga la forma pedida antes de mostrarla.
+- **Decisión propia:** Antes de copiar el código aprobado comprobé el esquema publicado y le hice consultas reales con curl. Así vi que `mision` puede ser `null` y que la API manda «Misión inexistente» con HTTP 200 y `extensions.status` 404. En la versión de la app, una `mision: null` sin `errors` también cuenta como 404, porque el código aprobado devolvería `null` y la pantalla quedaría vacía sin explicar nada. Lancé los errores con `crearErrorHttp` (del paso 21), que tiene la misma forma que los errores REST. Así `atenderRechazo` y `AvisoApi` funcionan sin cambios con GraphQL. La consulta aprobada no pide presupuesto, objetivo ni roles. No la modifiqué: esas cifras salen del catálogo que la página ya carga en el servidor. El diálogo accesible del marcador es del paso 12 y no lo adelanté. El briefing consulta en el navegador para que el `POST graphql` se vea en Network. Puse «Reintentar» también en la asignación con la red caída. Antes, ese aviso no traía botón y había que volver a elegir el equipo. Escribí en `docs/graphql.md` que el 409 por GraphQL solo está probado con la API simulada, porque con curl no tenía token para comprobarlo. Esta vez Vitest falló en todos los archivos, también en los que no toqué. Probé uno sin cambios solo y también falló. El problema era la ruta: el error aparece cuando la carpeta empieza con `c:\` en minúscula y desaparece con `C:\`. Era el fallo «intermitente» de los pasos 20 y 21.
+- **Commit:** f3707e4
 
 ## Módulo 4 · Reactividad y signals
 

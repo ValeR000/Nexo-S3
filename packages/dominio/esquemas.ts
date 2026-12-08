@@ -138,3 +138,23 @@ export const esquemaPaginaLugares = z.object({
   previous: z.string().nullable(),
   results: z.array(esquemaLugar),
 });
+
+// GraphQL de la API v2 (paso 22). Solo se validan los campos que piden la consulta y la mutación de
+// apps/web/lib/consultas.ts (código aprobado); el esquema del servidor está en …/api/nexo/v2/graphql/schema.
+// query Mision → mision { nombre lugar { nombre } heroes { id nombre rol } }.
+export const esquemaMisionGraphql = z.object({
+  nombre: z.string(),
+  lugar: z.object({ nombre: z.string() }),
+  heroes: z.array(z.object({ id: z.number().int().positive(), nombre: z.string(), rol: z.string() })),
+});
+
+export type MisionGraphql = z.infer<typeof esquemaMisionGraphql>;
+
+// mutation Asignar → asignarEquipo { id equipoId misionId } (sin usuarioId, a diferencia de la REST).
+export const esquemaAsignacionGraphql = z.object({
+  id: z.number().int().positive(),
+  equipoId: z.number().int().positive(),
+  misionId: z.number().int().positive(),
+});
+
+export type AsignacionGraphql = z.infer<typeof esquemaAsignacionGraphql>;
