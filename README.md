@@ -7,7 +7,7 @@ Es el reto 4 del curso de Frontend (taller de 36 pasos). **Solo es frontend:** l
 | | |
 | --- | --- |
 | Producción | https://nexo-s3.vercel.app (Vercel, desde `main`; ver [docs/despliegue.md](docs/despliegue.md)) |
-| Commit de entrega | [`8667fa3`](https://github.com/ValeR000/Nexo-S3/commit/8667fa39f75feb7c07418f770c4e8d120990f172) (merge del PR #38 en `main`, 2026-12-09). Es el commit entregado: contiene el código, las pruebas y las 29 evidencias completas (`npm run revisar-entrega` → `lista=true`), con la app publicada en producción, la prueba de recorrido pasando y la publicación de misiones con la cuenta coordinadora visible en la Campaña. El commit que lo sigue en `main` solo escribe este dato en el README: un commit no puede llevar su propio hash. |
+| Commit de entrega | [`27030fd`](https://github.com/ValeR000/Nexo-S3/commit/27030fd5eeb587ff9bf69a569723af440db02867) (merge del PR #41 en `main`, 2026-12-09). Es el commit entregado: contiene el código, las pruebas y las 29 evidencias completas (`npm run revisar-entrega` → `lista=true`), con la app publicada en producción, la prueba de recorrido pasando, la publicación de misiones con la cuenta coordinadora visible en la Campaña y la auditoría de accesibilidad con axe sin violaciones en producción. El commit que lo sigue en `main` solo escribe este dato en el README: un commit no puede llevar su propio hash. |
 | CI | GitHub Actions, workflow «Calidad» ([docs/ci.md](docs/ci.md)) |
 
 ## Requisitos
