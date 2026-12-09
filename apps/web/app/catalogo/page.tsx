@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { interpretarCatalogo } from "@dominio/catalogo";
 import { CatalogoActualizable } from "../../components/CatalogoActualizable";
 import { API_NEXO } from "../../lib/config";
 import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
 import estilos from "./catalogo.module.css";
+
+export const metadata: Metadata = { title: "Catálogo" };
 
 // Catálogo completo (paso 16). Componente de servidor con SSR: cargarCatalogoServidor pide /catalogo con
 // cache: "no-store", así Next.js no lo prerenderiza en el build y lo renderiza en cada petición.
@@ -18,7 +21,7 @@ import estilos from "./catalogo.module.css";
 export default async function Catalogo() {
   const { heroes } = interpretarCatalogo(await cargarCatalogoServidor(API_NEXO));
   return (
-    <main className="pagina">
+    <main id="contenido" tabIndex={-1} className="pagina">
       <p className="kicker">Arsenal de héroes</p>
       <h1>Catálogo</h1>
       <CatalogoActualizable heroesIniciales={heroes} claseLista={estilos.lista} />

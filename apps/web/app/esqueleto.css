@@ -144,3 +144,22 @@ dialog {
     grid-template-columns: 1fr;
   }
 }
+
+/* WCAG 2.4.1: «Saltar al contenido». Fuera de la vista hasta que recibe el foco con el teclado (Tab al cargar);
+   entonces aparece arriba a la izquierda, sobre la cabecera, con los colores del botón principal. */
+.saltar-contenido {
+  position: absolute;
+  top: var(--espacio-2);
+  left: var(--espacio-2);
+  z-index: 10;
+  padding: var(--espacio-2) var(--espacio-4);
+  border-radius: var(--radio-md);
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  font-weight: 700;
+  text-decoration: none;
+  translate: 0 -200%;
+}
+.saltar-contenido:focus {
+  translate: 0 0;
+}

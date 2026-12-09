@@ -12,8 +12,9 @@ import { Proveedores } from "../components/Proveedores";
 const dmSans = DM_Sans({ subsets: ["latin"], display: "swap", variable: "--fuente-dm-sans" });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], display: "swap", variable: "--fuente-space-grotesk" });
 
+// WCAG 2.4.2: cada ruta pone su título y la plantilla le añade « · NEXO» (por ejemplo «Catálogo · NEXO»).
 export const metadata: Metadata = {
-  title: "NEXO · Central de héroes",
+  title: { default: "Central de héroes · NEXO", template: "%s · NEXO" },
   description: "Forma tu escuadrón y asígnalo a una misión.",
 };
 
@@ -21,6 +22,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es" className={`${dmSans.variable} ${spaceGrotesk.variable}`}>
       <body>
+        {/* WCAG 2.4.1: primer elemento enfocable. Solo se ve al recibir foco y lleva al <main id="contenido">
+            de cada página (tabIndex={-1} para que reciba el foco), saltándose la cabecera. */}
+        <a href="#contenido" className="saltar-contenido">
+          Saltar al contenido
+        </a>
         <Proveedores>
           <Cabecera />
           {children}

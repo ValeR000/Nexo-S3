@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { interpretarCatalogo } from "@dominio/catalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
@@ -11,6 +12,15 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
+// Título con el nombre de la misión (WCAG 2.4.2). Next memoriza el fetch de /catalogo de la misma petición, así
+// que la página no lo vuelve a pedir. Una misión que no está en el catálogo se nombra por su número.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const { misiones } = interpretarCatalogo(await cargarCatalogoServidor(API_NEXO));
+  const mision = misiones.find((candidata) => candidata.id === Number(id));
+  return { title: `Formación · ${mision?.nombre ?? `misión ${id}`}` };
+}
+
 // Formación de un equipo para una misión. La clase tema-formacion cambia el acento a
 // dorado en todo lo que está dentro (paso 31), sin estilos nuevos en los componentes.
 export default async function Formacion({ params }: Props) {
@@ -20,7 +30,7 @@ export default async function Formacion({ params }: Props) {
   const { heroes, misiones } = interpretarCatalogo(await cargarCatalogoServidor(API_NEXO));
   const mision = misiones.find((candidata) => candidata.id === misionId);
   return (
-    <main className="pagina tema-formacion">
+    <main id="contenido" tabIndex={-1} className="pagina tema-formacion">
       <Link href="/">← Volver a la campaña</Link>
       <p className="kicker">Cuartel de operaciones</p>
       <h1>Formación · misión {id}</h1>

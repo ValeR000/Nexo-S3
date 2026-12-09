@@ -1,6 +1,7 @@
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
+import jsxA11y from "eslint-plugin-jsx-a11y";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
@@ -32,6 +33,12 @@ export default defineConfig([
       ecmaVersion: 2022,
       globals: globals.browser,
     },
+  },
+  {
+    // Accesibilidad en JSX: eslint-plugin-jsx-a11y en modo strict para todos los .tsx (labs y pruebas).
+    // apps/web tiene su propio eslint.config.mjs (ESLint 10 usa el más cercano) y aplica la misma regla.
+    files: ["**/*.tsx"],
+    extends: [jsxA11y.flatConfigs.strict],
   },
   {
     // Archivos de configuración que corren en Node.
