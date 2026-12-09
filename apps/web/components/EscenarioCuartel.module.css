@@ -1,0 +1,149 @@
+/* Rediseño: escena del cuartel con la ciudad de fondo, niebla y cuatro plataformas. Solo tokens. */
+.escenario {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 28rem;
+  margin-block: var(--espacio-5) var(--espacio-7);
+  overflow: hidden;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-fondo-profundo);
+}
+.fondo {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 50%;
+}
+/* Niebla: oscurece la base y los lados para que el texto y las figuras se lean sobre la imagen. */
+.escenario::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, var(--color-fondo-profundo) 0%, transparent 45%),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-fondo-profundo) 70%, transparent),
+      transparent 25%,
+      transparent 75%,
+      color-mix(in srgb, var(--color-fondo-profundo) 70%, transparent)
+    ),
+    color-mix(in srgb, var(--color-fondo-profundo) 35%, transparent);
+}
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4) var(--espacio-5);
+  background: color-mix(in srgb, var(--color-fondo-profundo) 80%, transparent);
+  border-bottom: 1px solid var(--color-borde);
+}
+.leyenda h2,
+.leyenda p {
+  margin: 0;
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+.leyenda p {
+  color: var(--color-texto);
+}
+.plazas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--espacio-4);
+  margin: 0;
+  padding: var(--espacio-5);
+  list-style: none;
+}
+.plaza {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  min-height: 18rem;
+}
+.figura {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 12rem);
+  animation: aparecer var(--duracion-lenta) var(--curva-nexo);
+}
+.nombre {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  margin: var(--espacio-2) 0 0;
+  padding: var(--espacio-1) var(--espacio-3);
+  border-radius: var(--radio-sm);
+  background: color-mix(in srgb, var(--color-fondo-profundo) 85%, transparent);
+  text-align: center;
+}
+.nombre span {
+  color: var(--color-acento);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+.vacia {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--espacio-1);
+  width: min(100%, 10rem);
+  aspect-ratio: 3 / 4;
+  padding: var(--espacio-3);
+  border: 1px dashed var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  background: color-mix(in srgb, var(--color-fondo-profundo) 80%, transparent);
+  color: var(--color-texto);
+  text-align: center;
+  text-decoration: none;
+  transition: border-color var(--duracion-rapida) var(--curva-nexo);
+}
+.vacia:hover {
+  border-color: var(--color-acento);
+}
+.mas {
+  color: var(--color-acento);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+}
+.numero {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+/* Plataforma bajo cada plaza: una elipse de luz en el color de acento. */
+.plataforma {
+  position: absolute;
+  bottom: calc(-1 * var(--espacio-3));
+  width: 80%;
+  height: var(--espacio-5);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-acento) 45%, transparent), transparent);
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    translate: 0 var(--espacio-4);
+  }
+}
+@media (max-width: 700px) {
+  .plazas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--espacio-6);
+  }
+  .plaza {
+    min-height: 13rem;
+  }
+}

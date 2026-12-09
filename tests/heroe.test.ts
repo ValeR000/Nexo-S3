@@ -39,7 +39,7 @@ describe("cargarHeroe (API v2)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("pide /heroes/{id} y devuelve el héroe validado", async () => {
-    fetchFalso.mockResolvedValue(respuesta(200, { ...voltaria, slug: "voltaria", descripcion: "…" }));
+    fetchFalso.mockResolvedValue(respuesta(200, { ...voltaria, slug: "voltaria", faccionId: 1 }));
     await expect(cargarHeroe(API, 1)).resolves.toEqual(voltaria);
     expect(fetchFalso).toHaveBeenCalledWith(API + "/heroes/1", { signal: undefined });
   });

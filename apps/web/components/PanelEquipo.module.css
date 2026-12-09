@@ -1,0 +1,195 @@
+/* Rediseño: «Planificador de misión» (panel lateral) y puestos del escuadrón. Solo tokens. */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+}
+/* En escritorio el panel acompaña al arsenal: queda fijo arriba y, si es más alto que la ventana, se desplaza
+   por dentro (tiene controles enfocables, así que también se recorre con el teclado). */
+@media (min-width: 1051px) {
+  .panel {
+    position: sticky;
+    top: var(--espacio-5);
+    max-height: calc(100dvh - 2 * var(--espacio-5));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+/* Los selects del formulario «Guardar equipo» tienen opciones largas: no deben ensanchar el panel. */
+.panel select,
+.panel input {
+  max-width: 100%;
+}
+/* Un <fieldset> no se encoge por debajo de su contenido salvo que se le diga (min-inline-size: min-content). */
+.panel fieldset {
+  min-inline-size: 0;
+}
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+.encabezado p {
+  margin: 0;
+}
+.estado {
+  padding: var(--espacio-1) var(--espacio-3);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-pildora);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+.apto {
+  border-color: var(--color-acento);
+  color: var(--color-acento);
+}
+.titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  line-height: var(--altura-linea-titulo);
+}
+.descripcion {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+.recordatorio {
+  margin: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  border-left: 2px solid var(--color-acento);
+  background: var(--color-fondo-profundo);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-sm);
+}
+.formacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding-top: var(--espacio-3);
+  border-top: 1px solid var(--color-borde);
+}
+.formacion h3 {
+  margin: 0;
+  font-size: var(--texto-base);
+}
+.cuenta {
+  color: var(--color-acento);
+}
+
+.puestos {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.puesto {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: var(--espacio-8);
+  padding: var(--espacio-2);
+  background: var(--color-superficie-elevada);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+}
+.datosPuesto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.detalle {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+.retirar {
+  flex-shrink: 0;
+}
+.libre {
+  justify-content: center;
+  background: transparent;
+  border-style: dashed;
+  color: var(--color-texto-suave);
+}
+.mas {
+  color: var(--color-acento);
+  font-weight: 700;
+}
+
+.indicadores {
+  display: grid;
+  gap: var(--espacio-3);
+}
+.indicador p {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-1);
+  font-size: var(--texto-sm);
+}
+.indicador p span {
+  color: var(--color-texto-suave);
+}
+.barra {
+  display: block;
+  height: var(--espacio-2);
+  overflow: hidden;
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo-profundo);
+}
+.barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-acento);
+  transition: width var(--duracion-media) var(--curva-nexo);
+}
+.pasado > span {
+  background: var(--color-peligro);
+}
+
+.comprobaciones {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+.comprobaciones li {
+  display: flex;
+  gap: var(--espacio-2);
+}
+.marca {
+  width: 1em;
+  flex-shrink: 0;
+  text-align: center;
+}
+.cumplida {
+  color: var(--color-texto);
+}
+.cumplida .marca {
+  color: var(--color-acento);
+}
+.acciones {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-4);
+  padding-top: var(--espacio-4);
+  border-top: 1px solid var(--color-borde);
+}
+.acciones h2 {
+  margin: 0;
+  font-size: var(--texto-base);
+}

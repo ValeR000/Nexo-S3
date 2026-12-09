@@ -1,0 +1,36 @@
+/* Rediseño: barras de fuerza, inteligencia y velocidad (solo tokens). El texto lleva el dato; la barra es decorativa. */
+.lista {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fila {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--espacio-2);
+  font-size: var(--texto-sm);
+}
+.nombre {
+  color: var(--color-texto-suave);
+}
+.valor {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  text-align: right;
+}
+.barra {
+  grid-column: 1 / -1;
+  height: var(--espacio-1);
+  overflow: hidden;
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo-profundo);
+}
+.barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-acento);
+}

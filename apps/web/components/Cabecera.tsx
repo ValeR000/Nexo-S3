@@ -32,8 +32,9 @@ export function Cabecera() {
 
   return (
     <header className="cabecera-app">
+      {/* Rediseño: marca de la referencia, con «Operations network» debajo. */}
       <Link href="/" className="marca">
-        NEXO
+        NEXO <span className="marca-sub">Operations network</span>
       </Link>
       <nav aria-label="Principal">
         {enlaces.map((enlace) => (
@@ -47,36 +48,43 @@ export function Cabecera() {
           </Link>
         )}
       </nav>
-      {sesion ? (
-        <div className="sesion-app">
-          <span>
-            {sesion.usuario.usuario} · {sesion.usuario.rol}
-          </span>
-          {/* El texto no cambia («Salir») mientras espera: aria-busy y el aviso indican la carga. */}
-          <button
-            type="button"
-            className="boton-primario"
-            onClick={() => void cerrar()}
-            disabled={operacion === "saliendo"}
-            aria-busy={operacion === "saliendo"}
-          >
-            Salir
-          </button>
-          {operacion === "saliendo" && <span role="status">Cerrando sesión…</span>}
-          {errorSalir !== null && (
-            <span role="alert">
-              No se pudo cerrar la sesión; sigue abierta. {describirError(errorSalir)}{" "}
-              <button type="button" onClick={() => void cerrar()} disabled={operacion === "saliendo"}>
-                Reintentar
-              </button>
+      <div className="cabecera-derecha">
+        {/* Indicador de estado: en la referencia dice «Central en línea»; aquí refleja la sesión real. */}
+        <p className="estado-central">
+          <span aria-hidden="true" className={sesion ? "punto punto-activo" : "punto"} />
+          {sesion ? "Sesión activa" : "Sin sesión"}
+        </p>
+        {sesion ? (
+          <div className="sesion-app">
+            <span>
+              {sesion.usuario.usuario} · {sesion.usuario.rol}
             </span>
-          )}
-        </div>
-      ) : (
-        <Link href="/ingresar" className="boton-primario">
-          Ingresar
-        </Link>
-      )}
+            {/* El texto no cambia («Salir») mientras espera: aria-busy y el aviso indican la carga. */}
+            <button
+              type="button"
+              className="boton-primario"
+              onClick={() => void cerrar()}
+              disabled={operacion === "saliendo"}
+              aria-busy={operacion === "saliendo"}
+            >
+              Salir
+            </button>
+            {operacion === "saliendo" && <span role="status">Cerrando sesión…</span>}
+            {errorSalir !== null && (
+              <span role="alert">
+                No se pudo cerrar la sesión; sigue abierta. {describirError(errorSalir)}{" "}
+                <button type="button" onClick={() => void cerrar()} disabled={operacion === "saliendo"}>
+                  Reintentar
+                </button>
+              </span>
+            )}
+          </div>
+        ) : (
+          <Link href="/ingresar" className="boton-primario">
+            Ingresar
+          </Link>
+        )}
+      </div>
     </header>
   );
 }

@@ -6,7 +6,11 @@ export type Heroe = {
   fuerza: number;
   inteligencia: number;
   velocidad: number;
-  arte?: { retrato: string; columna: number; fila: number; columnas: number; filas: number };
+  // Poder («Energía», «Gravedad»…) y descripción: los trae la API v2 y el rediseño los muestra.
+  poder?: string;
+  descripcion?: string;
+  // cuerpoCompleto: atlas de cuerpos enteros con la misma rejilla que el de retratos (rediseño visual).
+  arte?: { retrato: string; cuerpoCompleto?: string; columna: number; fila: number; columnas: number; filas: number };
 };
 
 // Equipo guardado en la API v2 (respuesta de POST /equipos, contrato OpenAPI «Equipo»).
@@ -34,6 +38,9 @@ export type Mision = {
   presupuesto: number;
   objetivo: number;
   rolesRequeridos: string[];
+  // Las misiones del catálogo los traen; las publicadas por coordinación (POST /misiones) no.
+  riesgo?: string;
+  descripcion?: string;
 };
 
 // Usuario autenticado de la API v2 (contrato OpenAPI «Usuario»): respuesta de GET /auth/me.

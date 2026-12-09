@@ -14,9 +14,12 @@ export const esquemaHeroe: z.ZodType<Heroe> = z.object({
   fuerza: z.number(),
   inteligencia: z.number(),
   velocidad: z.number(),
+  poder: z.string().optional(),
+  descripcion: z.string().optional(),
   arte: z
     .object({
       retrato: z.string(),
+      cuerpoCompleto: z.string().optional(),
       columna: z.number(),
       fila: z.number(),
       columnas: z.number(),
@@ -33,6 +36,8 @@ export const esquemaMision: z.ZodType<Mision> = z.object({
   presupuesto: z.number(),
   objetivo: z.number(),
   rolesRequeridos: z.array(z.string()),
+  riesgo: z.string().optional(),
+  descripcion: z.string().optional(),
 });
 
 // Las misiones son opcionales para el laboratorio: si faltan o no son válidas, devuelve [].

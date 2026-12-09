@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { idHeroeDesdeTexto } from "@dominio/catalogo";
+import { CuerpoCompleto } from "../../../components/CuerpoCompleto";
 import { Estadisticas } from "../../../components/Estadisticas";
 import { Retrato } from "../../../components/Retrato";
 import { obtenerHeroe } from "../../../lib/catalogo";
 import { esErrorHttp } from "../../../lib/http";
+import estilos from "./heroe.module.css";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -32,16 +34,36 @@ export default async function ExpedienteHeroe({ params }: Props) {
     if (esErrorHttp(error) && error.status === 404) notFound();
     throw error;
   });
+  // Rediseño: ficha a dos columnas como el arsenal de la referencia: figura de cuerpo completo (candidata a LCP,
+  // se precarga) y los datos en una superficie. Sin cuerpo completo en la API, queda el retrato de siempre.
   return (
     <main id="contenido" tabIndex={-1} className="pagina">
-      <Link href="/catalogo">← Volver al catálogo</Link>
-      <p className="kicker">Expediente {heroe.id}</p>
-      <h1>{heroe.nombre}</h1>
-      <Retrato heroe={heroe} ancho={192} prioridad />
-      <p>
-        {heroe.rol} · {heroe.coste} créditos
-      </p>
-      <Estadisticas heroe={heroe} />
+      <Link href="/catalogo" className={estilos.volver}>
+        ← Volver al catálogo
+      </Link>
+      <div className={estilos.expediente}>
+        <div className={estilos.visual}>
+          {heroe.arte?.cuerpoCompleto ? (
+            <CuerpoCompleto heroe={heroe} ancho={320} prioridad className={estilos.figura} />
+          ) : (
+            <Retrato heroe={heroe} ancho={192} prioridad />
+          )}
+        </div>
+        <div className={`superficie ${estilos.datos}`}>
+          <p className="kicker">Expediente {heroe.id}</p>
+          <h1 className="titulo-pagina">{heroe.nombre}</h1>
+          {heroe.poder && (
+            <p className={estilos.chips}>
+              <span>Poder · {heroe.poder}</span>
+            </p>
+          )}
+          <p>
+            {heroe.rol} · {heroe.coste} créditos
+          </p>
+          {heroe.descripcion && <p className={estilos.descripcion}>{heroe.descripcion}</p>}
+          <Estadisticas heroe={heroe} />
+        </div>
+      </div>
     </main>
   );
 }

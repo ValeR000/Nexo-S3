@@ -1,0 +1,51 @@
+/* Rediseño: disposición de /formacion/[id] como la referencia (arsenal + panel lateral de 350 px). Solo tokens. */
+.formacion {
+  padding-top: var(--espacio-5);
+}
+.cabecera {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-3);
+}
+.cabecera p {
+  margin: 0;
+}
+.volver {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  text-decoration: none;
+}
+.volver:hover {
+  color: var(--color-acento);
+  text-decoration: underline;
+}
+.titulo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-display);
+  line-height: var(--altura-linea-titulo);
+  letter-spacing: var(--interletra-titulo);
+  overflow-wrap: anywhere;
+}
+.lema {
+  max-width: 40rem;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-lg);
+}
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: var(--espacio-6);
+  align-items: start;
+}
+.principal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-7);
+  min-width: 0;
+}
+@media (max-width: 1050px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
