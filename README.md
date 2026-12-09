@@ -6,7 +6,7 @@ Es el reto 4 del curso de Frontend (taller de 36 pasos). **Solo es frontend:** l
 
 | | |
 | --- | --- |
-| Producción | _pendiente: el código está listo en main (paso 28, [docs/despliegue.md](docs/despliegue.md)); falta crear el proyecto en Vercel_ |
+| Producción | https://nexo-s3.vercel.app (Vercel, desde `main`; ver [docs/despliegue.md](docs/despliegue.md)) |
 | Commit de entrega | _pendiente (se fija al cerrar la entrega)_ |
 | CI | GitHub Actions, workflow «Calidad» ([docs/ci.md](docs/ci.md)) |
 
