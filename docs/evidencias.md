@@ -36,7 +36,7 @@ Un tema por fila, en el orden del enunciado. El detalle de cada uno está en su 
 | 6.1 | Performance web | `scripts/performance/medir.mjs` → `lighthouse` | `tests/cacheCatalogo.test.ts` y `docs/performance.md` | 891c2f0, 465e0a1 |
 | 6.2 | Desarrollo asistido por IA | `packages/dominio/normalizarIds.ts` → `normalizarIds` | `tests/normalizarIds.test.ts` | b8342c9 |
 | 6.3 | CI/CD y DevOps | `.github/workflows/ci.yml` → `verificar` | [ejecución roja](https://github.com/ValeR000/Nexo-S3/actions/runs/48150247455) y [verde](https://github.com/ValeR000/Nexo-S3/actions/runs/48150474999) | 7d54626, f4d24a3 |
-| 6.4 | Despliegue en producción | `scripts/comprobarPublicacion.ts` → `comprobarPublicacion` | `tests/comprobarPublicacion.test.ts` (producción pendiente: sin URL) | 1061934 |
+| 6.4 | Despliegue en producción | `scripts/comprobarPublicacion.ts` → `comprobarPublicacion` | `tests/comprobarPublicacion.test.ts` y `npm run humo` contra https://nexo-s3.vercel.app | 1061934 |
 | 6.5 | WebAssembly | `wasm/potencia.wat` → `media` | `tests/potenciaWasm.test.ts` | 02a50ce |
 | 6.6 | Profesionalización frontend | `packages/dominio/revisarEntrega.ts` → `revisarEntrega` | `tests/revisarEntrega.test.ts` | 3ea5e3b |
 
@@ -786,19 +786,19 @@ Vercel desplegará `main` en el paso 28, así que a producción solo llega códi
 
 ## Módulo 6 · Despliegue en producción
 
-> **Incompleto: falta publicar.** El código del paso 28 está en main (PR #22). Todavía no existe la URL de producción en Vercel, así que la prueba de humo en producción, el recorrido en producción y el ensayo de rollback siguen pendientes (tablas en [docs/despliegue.md](despliegue.md)). Lo que se cita abajo es lo que ya se puede comprobar sin publicar.
-
 - **Requisito:** Publicar el frontend (`apps/web`) en un proveedor con HTTPS desde `main`, con la prueba de humo `comprobarPublicacion` (aprobada), las variables de entorno documentadas solo por su nombre, un plan de rollback y su ensayo. La API, la base de datos y la autenticación son de la docente y no se despliegan.
 - **Dónde:**
   - `scripts/comprobarPublicacion.ts` → `comprobarPublicacion` (código que pasó las pruebas de la plataforma; excluido de Prettier): pide `<frontend>/catalogo` y `<api>/salud` a la vez y devuelve `lista`, `frontend` y `api`.
   - `scripts/humo.ts` y el script `npm run humo -- <url-frontend> [url-api]` (la API sale del argumento o de `NEXT_PUBLIC_NEXO_API`; termina con código 1 si `lista` es false).
   - `docs/despliegue.md`: proveedor (Vercel), configuración (Root Directory `apps/web`, archivos fuera de la raíz incluidos, Install Command), variables (solo `NEXT_PUBLIC_NEXO_API`), base de datos (no aplica), tablas de la prueba de humo y del ensayo de rollback, y cómo restaurar.
-  - En la interfaz: pendiente, porque todavía no hay URL de producción.
+  - En la interfaz: https://nexo-s3.vercel.app (Vercel, HTTPS con HSTS), publicada desde `main` en el commit `c955596`.
 - **Cómo se comprueba:**
   - `tests/comprobarPublicacion.test.ts` (fetch simulado, 8 pruebas; agregada en el commit 1061934): 200/200 → `lista: true`; barras finales sin duplicar; 404 en cada lado; error de red en cada lado (`null`, conservando la otra respuesta); 500 y 301 no cuentan como listos; las dos peticiones van en paralelo. `npm test` → `Test Files 44 passed (44)`, `Tests 544 passed (544)`.
   - Prueba de humo en local (2026-12-09), con la app construida desde main y `next start`: `npm run humo -- http://localhost:3456 https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2` → `{"lista":true,"frontend":200,"api":200}` en tres pasadas seguidas. Contra un puerto sin servidor → `{"lista":false,"frontend":null,"api":200}` y código 1. En una pasada anterior la API no respondió (red intermitente) y el script dio `lista: false` con código 1: no oculta un fallo.
   - Simulación de Vercel en un clon limpio de main (2026-12-09): en `apps/web`, `npm install --prefix ../.. && npm install` y `npm run build` → las 9 rutas y `git status` sin cambios (el lockfile no se tocó), con los CSS de `packages/estilos` incluidos.
-  - Producción: **pendiente**. Falta la URL de Vercel, la prueba de humo contra ella, el recorrido manual y el ensayo de rollback.
+  - Producción (2026-12-09): `npm run humo -- https://nexo-s3.vercel.app https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2` → `{"lista":true,"frontend":200,"api":200}` en 5 de 6 pasadas. La primera dio `api: null` y código 1, porque la API docente no respondió a tiempo; `/salud` pedido directamente respondió 200.
+  - Rutas directas en producción, pedidas dos veces cada una (abrir y recargar): `/`, `/catalogo` (18 enlaces a `/heroes/{id}`), `/heroes/3` («Cobalto»), `/formacion/1`, `/acerca`, `/equipos`, `/ingresar` y `/coordinacion` → 200; `/heroes/99999` y `/heroes/abc` → 404 «Héroe no encontrado»; `/no-existe` → 404 «Página no encontrada».
+  - Pendiente, con la cuenta de la estudiante: el recorrido con sesión (ingresar, crear, recargar, editar, eliminar) y el ensayo de rollback, en las tablas de `docs/despliegue.md`.
 - **Explicación:**
 Solo se publica el frontend: la API y su base de datos ya están publicadas por la docente, así que aquí no hay migraciones.
 Vercel construye `apps/web` como Root Directory e instala primero la raíz, porque el lockfile único y los paquetes compartidos viven allí.
@@ -806,7 +806,7 @@ Las variables `NEXT_PUBLIC_` se fijan al construir: si cambian, hay que volver a
 La prueba de humo responde rápido a «¿la publicación está viva?»: el frontend sirve `/catalogo` y la API responde `/salud`.
 Termina con código 1 si algo falla, así puede usarse en un script o en la CI y no depende de que alguien lea la salida.
 El rollback en Vercel no reconstruye: promueve un deployment anterior, por eso es inmediato.
-- **Decisión propia:** No agregué un archivo vercel.json: `apps/web/next.config.ts` ya fija `turbopack.root` en la raíz del monorepo, y en un clon limpio el Install Command y el build funcionan sin él. Al repetir esa prueba después de los pasos 30–36 vi que «Include files outside the root directory» ya no solo hace falta por `packages/dominio`: `globals.css` importa también `packages/estilos`. Lo anoté en `docs/despliegue.md`. La URL de la API se pasa como argumento o sale de `NEXT_PUBLIC_NEXO_API`, la misma variable que usa la app, para no tener dos fuentes. Las tablas de producción quedan en «pendiente» en vez de rellenarse con resultados locales: una prueba en `localhost` no demuestra que la publicación funcione.
+- **Decisión propia:** No agregué un archivo vercel.json: `apps/web/next.config.ts` ya fija `turbopack.root` en la raíz del monorepo, y en un clon limpio el Install Command y el build funcionan sin él. Al repetir esa prueba después de los pasos 30–36 vi que «Include files outside the root directory» ya no solo hace falta por `packages/dominio`: `globals.css` importa también `packages/estilos`. Lo anoté en `docs/despliegue.md`. La URL de la API se pasa como argumento o sale de `NEXT_PUBLIC_NEXO_API`, la misma variable que usa la app, para no tener dos fuentes. Las tablas de producción quedan en «pendiente» en vez de rellenarse con resultados locales: una prueba en `localhost` no demuestra que la publicación funcione. La prueba de humo y las rutas usan `https://nexo-s3.vercel.app` y no la URL del deployment (`nexo-s3-22oabl912-…`): esa responde 302 al inicio de sesión de Vercel por la protección de deployments, y quien usa la app entra por el dominio de producción. Antes comprobé que ese dominio sirve esta app y no otro proyecto con el mismo nombre (pie «NEXO · Reto 04 · Frontend Universidad de Caldas»).
 - **Commit:** 1061934 (paso 28; fusionado en main con el PR #22, merge 552987f)
 
 ## Módulo 6 · Profesionalización frontend
