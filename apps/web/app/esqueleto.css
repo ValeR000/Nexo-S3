@@ -41,6 +41,18 @@ button:not(.boton-primario) {
 button:not(.boton-primario):hover {
   border-color: var(--color-acento);
 }
+/* «Reclutar» de TarjetaHeroe es un botón de alternancia: pulsado (héroe en el equipo) pasa a contorno.
+   Acento sobre superficie elevada: lima 11.03, oro (tema de formación) 8.52. */
+.boton-primario[aria-pressed="true"] {
+  background: var(--color-superficie-elevada);
+  color: var(--color-acento);
+  box-shadow: inset 0 0 0 1px var(--color-acento);
+}
+/* Sin esto, el :hover de .boton-primario (base.css) pondría fondo lima claro bajo el texto lima.
+   Acento sobre superficie activa: lima 9.58, oro 7.40. */
+.boton-primario[aria-pressed="true"]:hover {
+  background: var(--color-superficie-activa);
+}
 button:disabled,
 .boton-primario:disabled {
   opacity: 0.5;
