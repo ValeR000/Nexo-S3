@@ -1,6 +1,6 @@
-/* Estilos mínimos del esqueleto. Usan tus tokens cuando existen (pasos 30 a 35)
-   y un valor de respaldo mientras tanto. Al terminar, mueve lo que sirva a tus
-   módulos CSS y borra este archivo y su import en layout.tsx. */
+/* Disposición global de la app (empezó como el esqueleto del taller). Paso 36: solo tokens de packages/estilos,
+   sin valores de respaldo ni colores a mano. Lo propio de un componente va en su módulo CSS
+   (TarjetaHeroe, Planificador, MisEquipos, campaña y catálogo); aquí queda lo que comparten todas las páginas. */
 
 /* Paso 35: lo que la app aún necesitaba del globals.css de create-next-app, ahora con tokens. globals.css
    solo importa el sistema de diseño (packages/estilos) y conecta las fuentes de next/font. */
@@ -24,25 +24,72 @@ a {
   color: var(--color-texto-peligro);
   margin-top: var(--espacio-1);
 }
+
+/* Paso 36: controles nativos con tokens. Los botones que no son .boton-primario son secundarios (texto sobre
+   superficie elevada: 12.63). Los campos usan --color-borde-fuerte: --color-borde da 1.71 sobre el fondo y un
+   control necesita 3:1 (borde fuerte sobre el fondo profundo: 4.90). */
+button:not(.boton-primario) {
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--duracion-rapida) var(--curva-nexo);
+}
+button:not(.boton-primario):hover {
+  border-color: var(--color-acento);
+}
+button:disabled,
+.boton-primario:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+input,
+select,
+textarea {
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-fondo-profundo);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-sm);
+  font: inherit;
+}
+[aria-invalid="true"] {
+  border-color: var(--color-peligro);
+}
+fieldset {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+}
+dialog {
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-dialogo);
+}
+
 .pagina {
-  max-width: var(--ancho-maximo, 1440px);
+  max-width: var(--ancho-maximo);
   margin: 0 auto;
-  padding: var(--espacio-7, 3rem) var(--margen-pagina, 5%);
+  padding: var(--espacio-7) var(--margen-pagina);
 }
 .cabecera-app {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--espacio-5, 1.5rem);
-  max-width: var(--ancho-maximo, 1440px);
+  gap: var(--espacio-5);
+  max-width: var(--ancho-maximo);
   margin: 0 auto;
-  padding: var(--espacio-5, 1.5rem) var(--margen-pagina, 5%);
+  padding: var(--espacio-5) var(--margen-pagina);
 }
 .cabecera-app nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espacio-5, 1.5rem);
+  gap: var(--espacio-5);
 }
 .cabecera-app a {
   color: inherit;
@@ -54,47 +101,31 @@ a {
   color: var(--color-sobre-acento);
 }
 .cabecera-app nav a[aria-current="page"] {
-  color: var(--color-acento, #5b7d1f);
+  color: var(--color-acento);
   text-decoration: underline;
-  text-underline-offset: 6px;
+  text-underline-offset: var(--espacio-2);
 }
 .marca {
-  font-family: var(--fuente-titulo, inherit);
-  font-size: 1.75rem;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
   font-weight: 700;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--interletra-titulo);
 }
 .sesion-app {
   display: flex;
   align-items: center;
-  gap: var(--espacio-4, 1rem);
+  gap: var(--espacio-4);
 }
 .dos-columnas {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
-  gap: var(--espacio-6, 2rem);
+  gap: var(--espacio-6);
   align-items: start;
 }
-.pendiente {
-  margin: var(--espacio-4, 1rem) 0;
-  padding: var(--espacio-5, 1.5rem);
-  border: 1px dashed var(--color-borde-fuerte, #6d897a);
-  border-radius: var(--radio-md, 8px);
-}
-.pendiente strong {
-  display: block;
-  font-size: var(--texto-sm, 0.8125rem);
-  letter-spacing: 0.04em;
-  color: var(--color-acento, #5b7d1f);
-}
-.pendiente p {
-  margin: var(--espacio-2, 0.5rem) 0 0;
-  line-height: 1.6;
-  max-width: 70ch;
-}
 .pie-app {
-  padding: var(--espacio-6, 2rem) var(--margen-pagina, 5%);
-  font-size: var(--texto-sm, 0.8125rem);
+  padding: var(--espacio-6) var(--margen-pagina);
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-sm);
 }
 @media (max-width: 900px) {
   .dos-columnas {

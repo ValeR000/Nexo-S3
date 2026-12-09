@@ -1,34 +1,38 @@
-/* Tarjetas de misión de la campaña: rejilla que pasa de una a varias columnas según el ancho. */
+/* Tarjetas de misión de la campaña: rejilla que pasa de una a varias columnas según el ancho. Paso 36: solo tokens. */
 .misiones {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 1rem;
+  gap: var(--espacio-4);
   padding: 0;
   list-style: none;
 }
 
 .misiones article {
   height: 100%;
-  padding: 1rem;
-  border: 1px solid currentColor;
-  border-radius: 8px;
+  padding: var(--espacio-5);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
 }
 
 .misiones h3 {
   margin-top: 0;
+  font-size: var(--texto-lg);
 }
 
 .misiones h3 a {
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: var(--espacio-1);
 }
 
 .misiones dt {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
   font-weight: 600;
 }
 
 .misiones dd {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--espacio-2);
 }
 
 /* Imagen de portada (paso 25): ocupa el ancho disponible y conserva la proporción 3:2 del atlas. */
@@ -36,6 +40,6 @@
   display: block;
   width: 100%;
   height: auto;
-  margin-top: 1.5rem;
-  border-radius: 8px;
+  margin-top: var(--espacio-5);
+  border-radius: var(--radio-lg);
 }

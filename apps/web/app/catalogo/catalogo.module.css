@@ -1,38 +1,24 @@
-/* Enlaces del catálogo. globals.css (de create-next-app) pone `a { color: inherit; text-decoration: none }`,
-   así que los nombres no parecían enlaces. EnlaceHeroe.tsx es código aprobado y no se toca: el estilo se
-   aplica desde la lista que lo contiene.
-   Contraste con el fondo (WCAG AA ≥ 4.5:1): #4a6a14 sobre #ffffff ≈ 6.2:1; #a3c95a sobre #0a0a0a ≈ 10.4:1.
-   Frente al texto de alrededor el color no llega a 3:1, así que el color no es la única señal: el enlace va en
-   negrita y se subraya al pasar el mouse o al recibir foco con teclado. */
+/* Enlaces del catálogo. EnlaceHeroe.tsx es código aprobado y no se toca: el estilo se aplica desde la lista
+   que lo contiene. Paso 36: solo tokens. El acento sobre la superficie de la tarjeta da 12.25 (AA ≥ 4.5).
+   El color no es la única señal: el enlace va en negrita y se subraya al pasar el mouse o con el foco; el
+   contorno de foco lo pone :focus-visible de packages/estilos/base.css. */
 .lista {
-  --color-enlace: #4a6a14;
   /* Rejilla de tarjetas (paso 17): una columna en móvil, varias según el ancho. */
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  gap: 1rem;
+  gap: var(--espacio-4);
+  padding: 0;
   list-style: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  .lista {
-    --color-enlace: #a3c95a;
-  }
-}
-
 .lista a {
-  color: var(--color-enlace);
+  color: var(--color-acento);
   font-weight: 600;
   text-decoration: none;
-  text-underline-offset: 3px;
+  text-underline-offset: var(--espacio-1);
 }
 
-.lista a:hover {
-  text-decoration: underline;
-}
-
+.lista a:hover,
 .lista a:focus-visible {
-  outline: 3px solid var(--color-enlace);
-  outline-offset: 2px;
-  border-radius: 2px;
   text-decoration: underline;
 }

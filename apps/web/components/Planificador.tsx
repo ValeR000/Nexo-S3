@@ -8,6 +8,7 @@ import { useEquipo } from "../context/equipo";
 import { cacheHeroes } from "../lib/catalogoCliente";
 import { describirError } from "../lib/http";
 import { TarjetaHeroe } from "./TarjetaHeroe";
+import estilos from "./Planificador.module.css";
 
 // Planificador (CSR, paso 16). El HTML que manda el servidor solo trae «Cargando planificador…»: después de
 // hidratar, useEffect pide los héroes desde el navegador con obtenerHeroes página a página, siguiendo next
@@ -72,7 +73,7 @@ export function Planificador() {
       <p>
         {equipo.length} de 4 héroes · Coste: {coste} créditos · Potencia: {potencia}
       </p>
-      <ul style={{ display: "grid", gap: "0.75rem", listStyle: "none" }}>
+      <ul className={estilos.lista}>
         {heroes.map((heroe) => {
           const enEquipo = ids.includes(heroe.id);
           return (
