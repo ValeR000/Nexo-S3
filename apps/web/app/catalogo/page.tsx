@@ -21,9 +21,13 @@ export const metadata: Metadata = { title: "Catálogo" };
 export default async function Catalogo() {
   const { heroes } = interpretarCatalogo(await cargarCatalogoServidor(API_NEXO));
   return (
-    <main id="contenido" tabIndex={-1} className="pagina">
-      <p className="kicker">Arsenal de héroes</p>
-      <h1>Catálogo</h1>
+    <main id="contenido" tabIndex={-1} className={`pagina ${estilos.catalogo}`}>
+      {/* Rediseño: encabezado con kicker, título y entradilla como las secciones de la referencia. */}
+      <header className="encabezado-pagina">
+        <p className="kicker">Arsenal de héroes / Ciudad Nexo</p>
+        <h1 className="titulo-pagina">Catálogo</h1>
+        <p className="entradilla">Distintos poderes. Un mismo propósito. Busca por nombre o filtra por rol.</p>
+      </header>
       <CatalogoActualizable heroesIniciales={heroes} claseLista={estilos.lista} />
     </main>
   );

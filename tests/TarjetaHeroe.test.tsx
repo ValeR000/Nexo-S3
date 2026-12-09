@@ -43,7 +43,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe("TarjetaHeroe: «Reclutar» es un botón de alternancia", () => {
+describe("TarjetaHeroe: «Reclutar agente» es un botón de alternancia", () => {
   it("pulsar el primer y luego el segundo «Reclutar» recluta a los dos primeros héroes (como la prueba de recorrido)", () => {
     render(<Planificador />);
     fireEvent.click(reclutar()[0]);
@@ -55,10 +55,10 @@ describe("TarjetaHeroe: «Reclutar» es un botón de alternancia", () => {
 
   it("el nombre accesible no cambia y aria-pressed anuncia si el héroe está en el equipo", () => {
     render(<Planificador />);
-    const boton = within(tarjeta("Voltaria")).getByRole("button", { name: "Reclutar" });
+    const boton = within(tarjeta("Voltaria")).getByRole("button", { name: "Reclutar agente" });
     expect(boton).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(boton);
-    expect(within(tarjeta("Voltaria")).getByRole("button", { name: "Reclutar" })).toHaveAttribute(
+    expect(within(tarjeta("Voltaria")).getByRole("button", { name: "Reclutar agente" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -67,11 +67,11 @@ describe("TarjetaHeroe: «Reclutar» es un botón de alternancia", () => {
 
   it("un segundo clic sobre el botón pulsado retira al héroe", () => {
     render(<Planificador />);
-    fireEvent.click(within(tarjeta("Órbita")).getByRole("button", { name: "Reclutar" }));
+    fireEvent.click(within(tarjeta("Órbita")).getByRole("button", { name: "Reclutar agente" }));
     expect(screen.getByTestId("equipo")).toHaveTextContent("2");
-    fireEvent.click(within(tarjeta("Órbita")).getByRole("button", { name: "Reclutar" }));
+    fireEvent.click(within(tarjeta("Órbita")).getByRole("button", { name: "Reclutar agente" }));
     expect(screen.getByTestId("equipo")).toBeEmptyDOMElement();
-    expect(within(tarjeta("Órbita")).getByRole("button", { name: "Reclutar" })).toHaveAttribute(
+    expect(within(tarjeta("Órbita")).getByRole("button", { name: "Reclutar agente" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );

@@ -78,7 +78,7 @@ describe("cargarCatalogoServidor (apps/web/lib, código aprobado)", () => {
 
 describe("interpretarCatalogo (valida el unknown de /catalogo)", () => {
   it("devuelve héroes y misiones validados y descarta campos que no están en el esquema", () => {
-    const datos = { heroes: [{ ...voltaria, slug: "voltaria", poder: "Energía" }], misiones: [apagon], lugares: [] };
+    const datos = { heroes: [{ ...voltaria, slug: "voltaria", faccionId: 1 }], misiones: [apagon], lugares: [] };
     expect(interpretarCatalogo(datos)).toEqual({ heroes: [voltaria], misiones: [apagon] });
   });
 

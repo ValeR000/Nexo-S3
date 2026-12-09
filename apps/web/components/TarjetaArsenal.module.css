@@ -1,0 +1,90 @@
+/* Rediseño (referencia de la docente): clases que se suman a TarjetaHeroe.module.css, que no se toca.
+   Solo tokens; los velos sobre la imagen se mezclan con color-mix a partir de los colores del sistema. */
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.visual {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 75%, color-mix(in srgb, var(--color-acento) 18%, transparent), transparent 60%),
+    var(--color-fondo-profundo);
+  border-bottom: 1px solid var(--color-borde);
+}
+.figura {
+  width: 72%;
+  margin: var(--espacio-3) auto 0;
+  transition: transform var(--duracion-lenta) var(--curva-nexo);
+}
+.tarjeta:hover .figura {
+  transform: scale(1.03);
+}
+.insigniaRol,
+.enEquipo {
+  position: absolute;
+  top: var(--espacio-3);
+  padding: var(--espacio-1) var(--espacio-2);
+  border-radius: var(--radio-pildora);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+.insigniaRol {
+  left: var(--espacio-3);
+  background: color-mix(in srgb, var(--color-fondo-profundo) 88%, transparent);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde-fuerte);
+}
+.enEquipo {
+  right: var(--espacio-3);
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+}
+.cuerpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+.poder {
+  margin: 0;
+  color: var(--color-acento);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+.nombre {
+  margin: 0;
+  line-height: var(--altura-linea-titulo);
+}
+.nombre a {
+  color: var(--color-texto);
+  text-decoration: none;
+}
+.nombre a:hover,
+.nombre a:focus-visible {
+  color: var(--color-acento);
+  text-decoration: underline;
+}
+.rol {
+  margin: 0;
+}
+.precio {
+  color: var(--color-texto);
+  font-weight: 700;
+  letter-spacing: normal;
+}
+.agregar {
+  margin-top: auto;
+  width: 100%;
+  padding: var(--espacio-3) var(--espacio-4);
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta:hover .figura {
+    transform: none;
+  }
+}

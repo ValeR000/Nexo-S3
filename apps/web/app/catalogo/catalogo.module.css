@@ -5,7 +5,7 @@
 .lista {
   /* Rejilla de tarjetas (paso 17): una columna en móvil, varias según el ancho. */
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
   gap: var(--espacio-4);
   padding: 0;
   list-style: none;
@@ -21,4 +21,29 @@
 .lista a:hover,
 .lista a:focus-visible {
   text-decoration: underline;
+}
+
+/* Rediseño: buscador y filtro de rol en una franja, con el contador al lado (solo tokens). */
+.catalogo form[role="search"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--espacio-4);
+  margin-block: var(--espacio-5) var(--espacio-3);
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+}
+.catalogo form[role="search"] label {
+  display: grid;
+  gap: var(--espacio-1);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+.catalogo [role="status"] {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
 }

@@ -1,45 +1,151 @@
-/* Tarjetas de misión de la campaña: rejilla que pasa de una a varias columnas según el ancho. Paso 36: solo tokens. */
-.misiones {
+/* Campaña (rediseño con la referencia de la docente): portada, franja y cabecera de la sección de misiones.
+   Paso 36: solo tokens; los velos sobre la imagen se mezclan con color-mix a partir de los colores del sistema. */
+.campana {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: var(--espacio-4);
-  padding: 0;
-  list-style: none;
+  gap: var(--espacio-6);
+  padding-top: var(--espacio-4);
 }
 
-.misiones article {
-  height: 100%;
-  padding: var(--espacio-5);
-  background: var(--color-superficie);
+/* Portada: tarjeta grande con la imagen de fondo y un degradado de izquierda a derecha para leer el texto. */
+.portada {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 38.75rem;
+  overflow: hidden;
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-lg);
+  background: var(--color-fondo-profundo);
 }
-
-.misiones h3 {
-  margin-top: 0;
-  font-size: var(--texto-lg);
+.fondoPortada {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 30%;
 }
-
-.misiones h3 a {
-  text-decoration: underline;
-  text-underline-offset: var(--espacio-1);
+.portada::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      var(--color-fondo-profundo) 0%,
+      color-mix(in srgb, var(--color-fondo-profundo) 75%, transparent) 40%,
+      transparent 75%
+    ),
+    linear-gradient(0deg, var(--color-fondo-profundo) 0%, transparent 30%);
 }
-
-.misiones dt {
+.textoPortada {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: var(--espacio-4);
+  max-width: 36rem;
+  padding: var(--espacio-7) var(--espacio-6);
+}
+.textoPortada p {
+  margin: 0;
+}
+.titular {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-display);
+  line-height: var(--altura-linea-titulo);
+  letter-spacing: var(--interletra-titulo);
+}
+.titular em {
+  color: var(--color-acento);
+  font-style: normal;
+}
+.bajada {
   color: var(--color-texto-suave);
-  font-size: var(--texto-sm);
-  font-weight: 600;
+  font-size: var(--texto-lg);
+  line-height: var(--altura-linea-titulo);
+}
+.textoPortada a {
+  text-decoration: none;
+}
+.piePortada {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4) var(--espacio-6);
+  border-top: 1px solid var(--color-borde);
+  background: color-mix(in srgb, var(--color-fondo-profundo) 85%, transparent);
+}
+.piePortada p,
+.cinta p {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
 }
 
-.misiones dd {
-  margin: 0 0 var(--espacio-2);
+/* Franja entre la portada y las misiones. */
+.cinta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4) 0;
+  border-block: 1px solid var(--color-borde);
+}
+.cinta .lemaCinta {
+  color: var(--color-texto);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  letter-spacing: normal;
+  text-transform: none;
 }
 
-/* Imagen de portada (paso 25): ocupa el ancho disponible y conserva la proporción 3:2 del atlas. */
-.portada {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-top: var(--espacio-5);
-  border-radius: var(--radio-lg);
+.misiones {
+  scroll-margin-top: var(--espacio-5);
+}
+.tituloSeccion {
+  display: grid;
+  gap: var(--espacio-2);
+  margin-bottom: var(--espacio-5);
+}
+.tituloSeccion p,
+.tituloSeccion h2 {
+  margin: 0;
+}
+.tituloSeccion h2 {
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-titulo);
+  line-height: var(--altura-linea-titulo);
+  letter-spacing: var(--interletra-titulo);
+}
+.tituloSeccion p:last-child {
+  color: var(--color-texto-suave);
+}
+
+@media (max-width: 700px) {
+  .portada {
+    min-height: 34rem;
+  }
+  .portada::before {
+    background: linear-gradient(
+      0deg,
+      var(--color-fondo-profundo) 15%,
+      color-mix(in srgb, var(--color-fondo-profundo) 70%, transparent) 70%,
+      color-mix(in srgb, var(--color-fondo-profundo) 30%, transparent)
+    );
+  }
+  .textoPortada {
+    align-content: end;
+    padding: var(--espacio-6) var(--espacio-4);
+  }
+  .piePortada {
+    padding-inline: var(--espacio-4);
+  }
+  .cinta {
+    justify-content: center;
+    text-align: center;
+  }
 }
