@@ -1,79 +1,35 @@
-/* Tokens del laboratorio. Ningún estilo usa colores, espacios ni radios sueltos: todo sale de aquí.
-   Contraste WCAG medido (AA pide 4.5:1 para texto):
-   texto/fondo 16.28 · texto/superficie 13.17 · texto suave/fondo 10.50 · texto suave/superficie 8.49
-   botón (sobre-acento/acento) 13.82 · error/fondo 7.92 · error/superficie 6.41
-   éxito/fondo 11.77 · info/fondo 11.40 · borde/fondo 5.99 (no texto: AA pide 3:1) · foco/fondo 12.54 */
+/* Estilos propios del laboratorio. Los colores, tamaños, espacios, radios y el foco salen del sistema de diseño
+   compartido (packages/estilos: primitivos → escalas → semánticos → base, importados en main.tsx); aquí solo
+   queda la disposición del laboratorio y tres colores de aviso que el sistema no tiene.
+   Contraste WCAG medido (AA pide 4.5:1 para texto y 3:1 para el borde de un control):
+   éxito/fondo 11.77 · éxito/superficie 10.43 · info/fondo 11.40 · info/superficie 10.10
+   texto-peligro/fondo 10.71 · texto-peligro/superficie 9.49 · peligro/fondo 7.96
+   borde-fuerte/fondo 4.74 · borde-fuerte/superficie 4.21 (los campos no usan --color-borde: 1.71 sobre el fondo) */
 :root {
-  --color-fondo: #0c181a;
-  --color-superficie: #172c2e;
-  --color-texto: #eef5ec;
-  --color-texto-suave: #b8c9c4;
-  --color-acento: #c9ee85;
-  --color-sobre-acento: #0c181a;
-  --color-error: #ff8a80;
   --color-exito: #8fe3a1;
   --color-info: #9fd3ff;
-  --color-borde: #7f9a95;
-  --color-foco: #ffd166;
   --color-velo: rgb(12 24 26 / 0.8);
-
-  --espacio-1: 0.25rem;
-  --espacio-2: 0.5rem;
-  --espacio-3: 0.75rem;
-  --espacio-4: 1rem;
-  --espacio-5: 1.5rem;
-  --espacio-6: 2.5rem;
-
-  --radio-s: 6px;
-  --radio-m: 12px;
-
-  --fuente-base: system-ui, sans-serif;
-  --texto-s: 0.875rem;
-  --texto-m: 1rem;
-  --texto-l: 1.5rem;
-  --texto-titulo: clamp(3rem, 12vw, 5.5rem);
-  --interlineado: 1.6;
-
-  --foco-ancho: 3px;
-  --foco-separacion: 3px;
-
-  --ancho-max: 75rem;
 }
 
-* {
-  box-sizing: border-box;
-}
 body {
-  margin: 0;
-  background: var(--color-fondo);
-  color: var(--color-texto);
-  font: var(--texto-m) / var(--interlineado) var(--fuente-base);
   overflow-wrap: anywhere;
 }
 main {
-  max-width: var(--ancho-max);
+  max-width: var(--ancho-maximo);
   margin: auto;
   padding: var(--espacio-5) var(--espacio-4);
 }
 header {
-  padding: var(--espacio-5) 0 var(--espacio-6);
-  border-bottom: 1px solid var(--color-borde);
-}
-header > p:first-child {
-  color: var(--color-acento);
-  letter-spacing: 0.15em;
-  font-size: var(--texto-s);
+  margin: var(--espacio-5) 0 var(--espacio-6);
 }
 h1 {
-  font-size: var(--texto-titulo);
-  line-height: 1;
-  margin: var(--espacio-5) 0;
+  margin: var(--espacio-4) 0;
 }
 h2 {
   margin-top: var(--espacio-6);
 }
 h3 {
-  font-size: var(--texto-l);
+  font-size: var(--texto-lg);
   margin: var(--espacio-2) 0;
 }
 small {
@@ -89,7 +45,7 @@ button {
   background: var(--color-acento);
   color: var(--color-sobre-acento);
   border: 0;
-  border-radius: var(--radio-s);
+  border-radius: var(--radio-sm);
   font: inherit;
   cursor: pointer;
 }
@@ -106,18 +62,12 @@ textarea {
   padding: var(--espacio-2) var(--espacio-3);
   background: var(--color-superficie);
   color: var(--color-texto);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-s);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-sm);
   font: inherit;
 }
 [aria-invalid="true"] {
-  border-color: var(--color-error);
-}
-
-/* Foco visible en todos los elementos interactivos */
-:where(a, button, input, select, textarea, summary, dialog, [tabindex]):focus-visible {
-  outline: var(--foco-ancho) solid var(--color-foco);
-  outline-offset: var(--foco-separacion);
+  border-color: var(--color-peligro);
 }
 
 /* Aviso (info / éxito / error). Vacío no ocupa espacio, pero sigue en el árbol para que los lectores lo anuncien. */
@@ -125,7 +75,7 @@ textarea {
   margin: var(--espacio-3) 0;
   padding: var(--espacio-2) var(--espacio-3);
   border-left: 4px solid;
-  border-radius: var(--radio-s);
+  border-radius: var(--radio-sm);
   background: var(--color-superficie);
 }
 .aviso:empty {
@@ -140,11 +90,11 @@ textarea {
   color: var(--color-exito);
 }
 .aviso-error {
-  color: var(--color-error);
+  color: var(--color-texto-peligro);
 }
 .error-campo {
   margin: var(--espacio-1) 0 0;
-  color: var(--color-error);
+  color: var(--color-texto-peligro);
 }
 .vacio {
   color: var(--color-texto-suave);
@@ -171,21 +121,21 @@ textarea {
   text-align: left;
   background: var(--color-superficie);
   color: var(--color-texto);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-m);
-  font-size: var(--texto-l);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  font-size: var(--texto-lg);
 }
 .lista-heroes li button:hover {
   border-color: var(--color-acento);
 }
 .lista-heroes [role="alert"] {
-  color: var(--color-error);
+  color: var(--color-texto-peligro);
 }
 
 /* Tarjeta */
 .tarjeta {
   background: var(--color-superficie);
-  border-radius: var(--radio-m);
+  border-radius: var(--radio-md);
   padding: var(--espacio-4);
   border: 1px solid var(--color-borde);
 }
@@ -203,8 +153,9 @@ dialog {
   padding: var(--espacio-5);
   background: var(--color-fondo);
   color: var(--color-texto);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-m);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-dialogo);
 }
 dialog::backdrop {
   background: var(--color-velo);
@@ -231,10 +182,5 @@ dialog h2 {
 @media (min-width: 1440px) {
   .lista-heroes ul {
     grid-template-columns: repeat(4, 1fr);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none;
   }
 }
