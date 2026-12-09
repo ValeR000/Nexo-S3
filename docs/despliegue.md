@@ -44,6 +44,8 @@ No aplica. La base de datos es de la docente, detrás de la API; este proyecto n
 
 Se hace en una ventana privada con la URL de producción. Resultado (2026-12-09): la prueba de humo y las rutas directas pasan; los pasos con sesión los cubrió la prueba de recorrido (Playwright) con la cuenta de prueba de la estudiante, que pasó.
 
+Después del rediseño visual (merge `57bccc4`, PR #43, 2026-12-09) se repitieron las comprobaciones en producción. `npm run humo -- https://nexo-s3.vercel.app https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2` dio `{"lista":true,"frontend":200,"api":200}`, y `NEXO_URL=https://nexo-s3.vercel.app npx playwright test accesibilidad` dio `12 passed`. La prueba de recorrido con la cuenta de prueba de la estudiante pasó otra vez los 7 pasos: ingresar, reclutar, guardar, recargar y recuperar, editar, eliminar y salir. Dos intentos anteriores superaron el tiempo límite por lentitud de la red: abrir `/ingresar` tardó 36 s y Vercel optimizaba por primera vez el atlas de cuerpos completos. No fue un fallo de la app (detalle en la 3.9).
+
 Antes de publicar (local, 2026-12-09): con la app construida desde main y `next start`, `npm run humo -- http://localhost:3456 https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2` → `{"lista":true,"frontend":200,"api":200}`. No sustituye a la prueba en producción.
 
 | Comprobación | Resultado |
