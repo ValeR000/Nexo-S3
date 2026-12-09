@@ -24,7 +24,7 @@ Un tema por fila, en el orden del enunciado. El detalle de cada uno está en su 
 | 4.3 | Arquitecturas de rendering | `apps/web/lib/catalogoServidor.ts` → `cargarCatalogoServidor` | `tests/catalogoServidor.test.ts` | 213fedb |
 | 4.4 | Meta-frameworks | `apps/web` → `rutaHeroe` | `tests/heroe.test.ts` | 764f418, 589a953 |
 | 4.5 | Reactividad y signals | `labs/signals/src/presupuesto.ts` → `crearPresupuesto` | `tests/presupuesto.test.ts` | 36a3c8f |
-| 4.6 | Componentes UI modernos | `labs/vite/src/EstadoCatalogo.tsx` → `EstadoCatalogo` | `tests/EstadoCatalogo.test.tsx` | 9fec15e, 9dfc8b5 |
+| 4.6 | Componentes UI modernos | `labs/vite/src/EstadoCatalogo.tsx` → `EstadoCatalogo` | `tests/EstadoCatalogo.test.tsx` | 9fec15e, 9dfc8b5, ac9d6a5 |
 | 5.1 | Servicios web | `apps/web/lib/servicios.ts` → `obtenerHeroes` | `tests/servicios.test.ts` | 3362dc6 |
 | 5.2 | REST API | `apps/web/lib/operaciones.ts` → `pedirConToken` | `tests/operaciones.test.ts` | 6d9d66c |
 | 5.3 | GraphQL | `apps/web/lib/consultas.ts` → `consultarMision` | `tests/graphql.test.ts` | f3707e4 |
@@ -288,7 +288,7 @@ Los roles ARIA dicen al lector de pantalla qué pasa: `status` anuncia sin inter
 Los tokens son variables CSS: cambiar un color en `:root` lo cambia en toda la app y el contraste se revisa en un solo sitio.
 Sistema de diseño: los primitivos son la paleta en bruto, con nombres que dicen qué color es (`--nexo-lima-300`) y no para qué sirve. Son la única fuente de los valores hex.
 - **Decisión propia:** Uso `<dialog>` nativo en vez de un `div` con `position: fixed` porque el navegador ya vuelve inerte el resto de la página y encierra el foco; hacerlo a mano necesita mucho código y es fácil dejar huecos. Esc lo gestiono en `onKeyDown` para que el cierre pase siempre por `onCerrar`, igual que el botón, y guardo el elemento que tenía el foco para devolvérselo al cerrar. Todo lo que se pulsa es `<button type="button">` y no un `div` con `onClick`: el botón ya se enfoca con Tab, se activa con Enter y Espacio, y el lector lo anuncia como botón. Por eso la lista de héroes es de botones y la ficha completa va en el diálogo. Los tokens parten de los colores que ya tenía el laboratorio (fondo `#0c181a`, acento `#c9ee85`). Añadí `--color-borde` más claro (`#7f9a95`), porque el anterior (`#415755`) no llegaba a 3:1 sobre el fondo, y un foco amarillo (`#ffd166`) distinto del acento. El foco va separado del botón con `outline-offset`, porque sobre el verde del botón daría 1.10:1. Calculé cada contraste con la fórmula de WCAG y lo anoté junto a los tokens. Sistema de diseño: los archivos de `packages/estilos` se copian exactos y van en `.prettierignore` aunque hoy Prettier no los cambie, porque un `npm run format` futuro no debe poder reescribir código que pasó las pruebas de la plataforma.
-- **Commit:** 9fec15e (el commit anterior, 9dfc8b5, solo contiene el renombrado de `TarjetaHeroe.tsx` a `ui/Tarjeta.tsx`: un `git add` falló y se hizo el commit solo con ese cambio)
+- **Commit:** 9fec15e (el commit anterior, 9dfc8b5, solo contiene el renombrado de `TarjetaHeroe.tsx` a `ui/Tarjeta.tsx`: un `git add` falló y se hizo el commit solo con ese cambio). Sistema de diseño: paso 30 ac9d6a5
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
