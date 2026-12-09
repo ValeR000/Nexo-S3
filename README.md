@@ -6,7 +6,7 @@ Es el reto 4 del curso de Frontend (taller de 36 pasos). **Solo es frontend:** l
 
 | | |
 | --- | --- |
-| Producción | _pendiente (paso 28, Vercel)_ |
+| Producción | _pendiente: el código está listo en main (paso 28, [docs/despliegue.md](docs/despliegue.md)); falta crear el proyecto en Vercel_ |
 | Commit de entrega | _pendiente (se fija al cerrar la entrega)_ |
 | CI | GitHub Actions, workflow «Calidad» ([docs/ci.md](docs/ci.md)) |
 
@@ -44,7 +44,7 @@ En PowerShell: `Copy-Item .env.example .env` y `Copy-Item apps/web/.env.example 
 | `npm run build` | Typecheck y build del laboratorio Vite |
 | `npm run build:web` | Build de producción de la app Next.js |
 | `npm run build:signals` / `npm run build:wasm` | Build del laboratorio de signals / compilación de `wasm/potencia.wat` |
-| `npm run humo -- <url-frontend> [url-api]` | Prueba de humo de una publicación (`/catalogo` y `/salud` en 200). Llega con el paso 28 (PR #22). |
+| `npm run humo -- <url-frontend> [url-api]` | Prueba de humo de una publicación (`/catalogo` y `/salud` en 200). Paso 28. |
 | `npm run typecheck` · `npm run lint` · `npm run format:check` | TypeScript, ESLint y Prettier |
 | `npm run revisar-entrega` | Revisa que `docs/evidencias.md` tenga los 29 temas completos y que sus rutas existan |
 
@@ -79,6 +79,7 @@ nexo-taller/
   labs/signals/      Laboratorio de reactividad con signals (paso 23)
   wasm/              potencia.wat (WebAssembly, paso 24); el .wasm compilado está en labs/vite/public
   packages/dominio/  Tipos, esquemas Zod y lógica compartida por Vite y Next
+  packages/estilos/  Sistema de diseño compartido: primitivos, escalas, semánticos (con el tema dorado), base y contraste.ts (pasos 30–36)
   scripts/           Medición de rendimiento, prueba de humo y revisión de la entrega
   tests/             Pruebas Vitest (unitarias y de componentes) y tests/e2e (Playwright)
   docs/              Evidencias, decisiones, incidencias y documentación técnica

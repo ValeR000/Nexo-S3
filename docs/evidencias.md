@@ -36,7 +36,7 @@ Un tema por fila, en el orden del enunciado. El detalle de cada uno está en su 
 | 6.1 | Performance web | `scripts/performance/medir.mjs` → `lighthouse` | `tests/cacheCatalogo.test.ts` y `docs/performance.md` | 891c2f0, 465e0a1 |
 | 6.2 | Desarrollo asistido por IA | `packages/dominio/normalizarIds.ts` → `normalizarIds` | `tests/normalizarIds.test.ts` | b8342c9 |
 | 6.3 | CI/CD y DevOps | `.github/workflows/ci.yml` → `verificar` | [ejecución roja](https://github.com/ValeR000/Nexo-S3/actions/runs/48150247455) y [verde](https://github.com/ValeR000/Nexo-S3/actions/runs/48150474999) | 7d54626, f4d24a3 |
-| 6.4 | Despliegue en producción | _pendiente (paso 28, PR #22)_ | | |
+| 6.4 | Despliegue en producción | `scripts/comprobarPublicacion.ts` → `comprobarPublicacion` | `tests/comprobarPublicacion.test.ts` (producción pendiente: sin URL) | 1061934 |
 | 6.5 | WebAssembly | `wasm/potencia.wat` → `media` | `tests/potenciaWasm.test.ts` | 02a50ce |
 | 6.6 | Profesionalización frontend | `packages/dominio/revisarEntrega.ts` → `revisarEntrega` | `tests/revisarEntrega.test.ts` | 3ea5e3b |
 
@@ -50,7 +50,11 @@ Un tema por fila, en el orden del enunciado. El detalle de cada uno está en su 
   - `docs/instalacion.md` → requisitos, `npm ci` vs `npm install`, equivalentes pnpm/Yarn, justificación
 - **Cómo se comprueba:** `npm ci` y `npm run build` sin errores; `docs/capturas/paso01.png` muestra el laboratorio en `localhost:5173` con "18 héroes disponibles".
 - **Explicación:**
-Use npm ci porque instala exactamente las versiones del package-lock.json y falla si no coincide con package.json; npm install en cambio modifica el lockfile. En package.json puse engines con Node>22.12.
+Uso `npm ci` porque instala exactamente las versiones de `package-lock.json` y falla si no coincide con `package.json`.
+`npm install`, en cambio, puede modificar el lockfile, y cada máquina acabaría con versiones distintas.
+Un solo gestor y un solo lockfile evitan que dos herramientas resuelvan las dependencias de forma diferente.
+Las versiones exactas (sin `^`) hacen que el lockfile y `package.json` digan lo mismo.
+En `package.json` puse `engines` con Node 22.12 o superior, para avisar si alguien usa una versión que no soportan las herramientas.
 - **Decisión propia:** Elegí npm porque viene incluido con Node y no requiere instalar otra herramienta (y fue lo que vimos en clase). Solo conservo package-lock.json porque si mezclo lockfiles de npm o los otros cada uno puede resolver versiones diferentes y el proyecto deja de ser reproducible.
 - **Commit:** 744d82f
 
@@ -65,7 +69,9 @@ Use npm ci porque instala exactamente las versiones del package-lock.json y fall
 - **Cómo se comprueba:** salida de `npm run build` (genera `dist/index.html`, `dist/assets/index-*.js` y `dist/assets/index-*.css`) y captura `docs/capturas/paso02.png`.
 - **Explicación:**
 HMR cambia en el navegador solo el módulo editado, sin recargar ni perder el estado.
-`npm run dev` sirve módulos ES sin empaquetar; `npm run build` crea un bundle estático y minificado en `dist`. Next.js además compila código de servidor para SSR y React Server Components.
+`npm run dev` sirve módulos ES sin empaquetar, por eso arranca rápido.
+`npm run build` crea un bundle estático y minificado en `dist`, que es lo que se publica.
+Next.js además compila código de servidor para SSR y React Server Components.
 Los tipos se comparten desde `packages/dominio/tipos.ts`, así Vite y Next usan el mismo `Heroe`.
 - **Decisión propia:** Mantuve `outDir: "../../dist"` de `vite.config.ts`: el build queda en `dist/` de la raíz del repo (que está en `.gitignore`), no en `labs/vite/dist`. Al usar `TarjetaHeroe` en el `.map` reemplacé la tarjeta anterior que mostraba el retrato; por ahora la tarjeta no muestra imagen.
 - **Commit:** e1f1adc
@@ -83,8 +89,12 @@ Los tipos se comparten desde `packages/dominio/tipos.ts`, así Vite y Next usan 
   - `tests/catalogo.test.ts` → valida el fixture con `validarCatalogo` y espera el error en `heroes[1].coste` (agregada en el commit 5ea7e54).
   - `npm run typecheck` sin errores; con `?fixture=invalido` la interfaz muestra "Catálogo inválido: el campo heroes[1].coste no es válido (Entrada inválida: se esperaba número, recibido texto)" y el botón Reintentar; captura `docs/capturas/paso03.png`.
 - **Explicación:**
-La unión discriminada `EstadoCarga` solo deja leer `datos` cuando `estado` es `"listo"`, así que TypeScript obliga a revisar el estado antes de usar los datos; el genérico `T` la hace reutilizable (`EstadoCarga<Heroe[]>`).
-`esObjeto` comprueba en ejecución que un `unknown` sea un objeto no nulo. TypeScript solo revisa al compilar; Zod valida lo que llega de la API en ejecución. El `tsconfig.json` tiene `"strict": true`.
+La unión discriminada `EstadoCarga` solo deja leer `datos` cuando `estado` es `"listo"`.
+Así TypeScript obliga a revisar el estado antes de usar los datos: un olvido es un error de compilación y no un fallo en pantalla.
+El genérico `T` la hace reutilizable (`EstadoCarga<Heroe[]>`).
+`esObjeto` comprueba en ejecución que un `unknown` sea un objeto no nulo.
+TypeScript solo revisa al compilar; Zod valida en ejecución lo que llega de la API, que el compilador no puede ver.
+El `tsconfig.json` tiene `"strict": true`.
 - **Decisión propia:** Anoté el esquema como `z.ZodType<Heroe>` para que typecheck falle si el esquema y el tipo se desalinean, y lo dejé en `packages/dominio` para que Next lo reutilice. Uso `esObjeto` antes de Zod para comprobar que la respuesta es un objeto con `heroes`. El fixture solo se carga con `import.meta.env.DEV`, y comprobé que no entra en el bundle de producción.
 - **Commit:** f0adf3b
 
@@ -102,8 +112,11 @@ La unión discriminada `EstadoCarga` solo deja leer `datos` cuando `estado` es `
   - `tests/filtrar.test.ts` → `"BRUMA"` → Bruma, texto vacío conserva todos, texto inexistente → `[]` (agregada en el commit f9c2a85).
   - Pruebas de la plataforma pasadas (los mismos tres casos) y captura `docs/capturas/paso04.png`.
 - **Explicación:**
-`onClick={onReclutar(heroe)}` se ejecutaría al renderizar; la flecha `() => onReclutar(heroe)` lo deja para el clic y forma un cierre léxico que recuerda el `heroe` de su tarjeta.
-Las flechas no tienen `this` propio y en componentes de función no hace falta `bind`. `filtrarHeroes` es pura: mismo resultado con los mismos datos y no modifica el arreglo original.
+`onClick={onReclutar(heroe)}` se ejecutaría al renderizar, no al hacer clic.
+La flecha `() => onReclutar(heroe)` deja la llamada para el clic.
+Además forma un cierre léxico: recuerda el `heroe` de su tarjeta aunque se ejecute después.
+Las flechas no tienen `this` propio, así que en componentes de función no hace falta `bind`.
+`filtrarHeroes` es pura: con los mismos datos da el mismo resultado y no modifica el arreglo original, por eso es fácil de probar.
 - **Decisión propia:** Elegí cierre léxico en vez de `this`, porque los datos llegan por props y variables, no por un objeto. El filtro trabaja sobre el catálogo completo ya validado y el encabezado sigue mostrando el total de héroes, no los filtrados.
 - **Commit:** 43932df
 
@@ -122,7 +135,10 @@ Las flechas no tienen `this` propio y en componentes de función no hace falta `
   - `tests/resumir.test.ts` → equipo vacío → coste 0 y potencia 0, roles sin duplicados, `cubreRoles` con `every` (todos cubiertos, falta uno, misión sin roles) (agregada en el commit f9c2a85).
   - Pruebas de la plataforma pasadas (equipo vacío → coste 0 y potencia 0; tres héroes → coste 90 y potencia 211; roles sin duplicados) y captura `docs/capturas/paso05.png`.
 - **Explicación:**
-`reduce` acumula (coste y potencia), `map` transforma (roles y cada estadística en un `<li>`), `filter` descarta (roles repetidos, héroe quitado), `find` devuelve uno (el héroe por id) y `some`/`every` responden «¿alguno cumple?» / «¿todos cumplen?».
+`reduce` acumula: suma el coste y la potencia del equipo.
+`map` transforma: los roles y cada estadística en un `<li>`.
+`filter` descarta: los roles repetidos y el héroe quitado.
+`find` devuelve uno (el héroe por id), y `some`/`every` responden «¿alguno cumple?» y «¿todos cumplen?».
 La potencia se redondea al final para no acumular errores de redondeo héroe por héroe.
 - **Decisión propia:** Las misiones se validan aparte con `validarMisiones` en `packages/dominio/esquemas.ts`, que devuelve `[]` si faltan o no son válidas. Así no cambié `validarCatalogo`, cuya firma `EstadoCarga<Heroe[]>` describe la sección 3.7; si las misiones fallan, los héroes se siguen viendo.
 - **Commit:** 9b6b4d9
@@ -140,8 +156,11 @@ La potencia se redondea al final para no acumular errores de redondeo héroe por
   - `tests/reclutar.test.ts` → array nuevo sin modificar el original congelado con `Object.freeze`, sin duplicados ni quinto integrante, `sumarCreditos(20, 30, 40) === 90` y `sumarCreditos() === 0`.
   - `npm test` en el commit 5ea7e54 → `Test Files 2 passed (2)`, `Tests 7 passed (7)`. Mutación demostrada: cambiando temporalmente `reclutar` a `equipo.push(heroe); return equipo;`, `npm test` falla con `TypeError: Cannot add property 2, object is not extensible` (`Tests 1 failed | 6 passed (7)`); luego se revirtió. Captura `docs/capturas/paso06.png`.
 - **Explicación:**
-Spread expande (`[...equipo, heroe]`, `sumarCreditos(...costes)`); rest agrupa los argumentos en un array (`...costes: number[]`).
-React detecta cambios de estado por referencia: con un array nuevo vuelve a renderizar; con `push` la referencia no cambia y se altera un estado que debería ser de solo lectura. `Object.freeze` hace que esa mutación lance un error en la prueba.
+Spread expande: `[...equipo, heroe]` crea un array nuevo y `sumarCreditos(...costes)` pasa cada coste como argumento.
+Rest agrupa los argumentos en un array (`...costes: number[]`).
+React detecta cambios de estado por referencia: con un array nuevo vuelve a renderizar.
+Con `push` la referencia no cambia, y se altera un estado que debería ser de solo lectura.
+`Object.freeze` hace que esa mutación lance un error en la prueba.
 - **Decisión propia:** `Object.freeze` devuelve un tipo `readonly Heroe[]` que no se puede pasar a `reclutar` sin `as`; lo resolví congelando el array en su sitio, con la variable tipada como `Heroe[]`. En `manejarReclutar` el aviso se decide comparando referencias: si `reclutar` devuelve un array distinto, se reclutó; si devuelve el mismo, `some` distingue entre «ya está» y «equipo lleno».
 - **Commit:** 5ea7e54
 
@@ -159,9 +178,11 @@ React detecta cambios de estado por referencia: con un array nuevo vuelve a rend
   - `npm run build` genera un chunk aparte: `dist/assets/BriefingMision-BRICWn24.js` (0.68 kB, gzip 0.39 kB), junto al principal `index-CARM5Dd5.js` (234.61 kB). `dist/index.html` no lo carga; el bundle principal solo lo pide con ``import(`./BriefingMision-BRICWn24.js`)``.
   - Pruebas de la plataforma pasadas (sin misión, presupuesto 0, nombre vacío) y captura `docs/capturas/paso07.png`.
 - **Explicación:**
-`?.` lee una propiedad solo si el objeto existe y si no devuelve `undefined`; `??` da un valor por defecto solo cuando el valor es `null` o `undefined`.
-El destructuring saca varias propiedades de un objeto en una línea (y permite renombrarlas, como `nombre: nombreMision`).
-`import()` es la versión dinámica de los módulos ES: carga un módulo cuando se necesita y Vite lo separa en su propio archivo.
+`?.` lee una propiedad solo si el objeto existe; si no, devuelve `undefined` en vez de lanzar un error.
+`??` da un valor por defecto solo cuando el valor es `null` o `undefined`, no cuando es `0` o un texto vacío.
+El destructuring saca varias propiedades de un objeto en una línea y permite renombrarlas, como `nombre: nombreMision`.
+`import()` es la versión dinámica de los módulos ES: carga un módulo cuando se necesita.
+Vite lo separa en su propio archivo, así la carga inicial no descarga código que quizá no se use.
 - **Decisión propia:** Usé `??` y no `||` porque `||` reemplaza cualquier valor falso: una misión con presupuesto 0 mostraría 100 créditos y un nombre vacío se volvería «Sin misión». `??` solo usa el valor por defecto con `null` o `undefined`. El briefing se carga con import dinámico porque solo hace falta cuando el usuario lo pide: queda fuera del bundle inicial y su código se descarga al pulsar «Ver briefing».
 - **Commit:** a3d9e7c
 
@@ -182,9 +203,11 @@ El destructuring saca varias propiedades de un objeto en una línea (y permite r
   - `npm run build`: `lento`, el fixture y el retardo de 2 s no aparecen en el bundle de producción.
   - Pruebas de la plataforma pasadas (JSON con 200, rechazo con 404, envío de la señal a `fetch`) y captura `docs/capturas/paso08.png`: pestaña Network en desarrollo (`npm run dev`, sin `?lento=1` ni limitación de red) con `heroes?pagina=1`, `2`, `3` y `misiones` primero en «(canceled)» y luego las mismas con 200. Es el doble montaje de `React.StrictMode` (`labs/vite/src/main.tsx`): React monta `App`, ejecuta la limpieza del efecto (`return () => controller.abort()`), que cancela la primera tanda de peticiones, y vuelve a montar, lo que lanza la segunda tanda que sí termina. Así se ve que la limpieza aborta las peticiones en curso. StrictMode solo hace esto en desarrollo; en producción el efecto corre una sola vez.
 - **Explicación:**
-Una función síncrona como `resumirEquipo` termina antes de pasar a la línea siguiente; una asíncrona como `cargarJSON` devuelve una promesa y `await` espera su resultado sin bloquear la interfaz.
+Una función síncrona como `resumirEquipo` termina antes de pasar a la línea siguiente.
+Una asíncrona como `cargarJSON` devuelve una promesa, y `await` espera su resultado sin bloquear la interfaz.
 `Promise.all` lanza varias promesas a la vez y espera a que todas terminen; si una falla, falla el conjunto.
-`AbortController` crea una señal que se pasa a `fetch`; al llamar `abort()` la petición se corta y la promesa rechaza con `AbortError`.
+`AbortController` crea una señal que se pasa a `fetch`.
+Al llamar `abort()`, la petición se corta y la promesa rechaza con `AbortError`, así se puede cancelar una carga que ya no interesa.
 - **Decisión propia:** Pido las tres páginas con `Promise.all` porque no dependen entre sí: en paralelo tardan lo que la más lenta y no la suma de las tres; si una falla, no muestro un catálogo incompleto. La cancelación no se trata como error porque la decidió el usuario y no indica ningún fallo: muestro «Carga cancelada» con «Reintentar», sin rojo. Valido cada página por separado con Zod porque cada respuesta llega por su cuenta y puede fallar sola; así el mensaje dice qué página y qué campo falló (por ejemplo «página 2: el campo results[0].coste…»).
 - **Commit:** 2b9f4bc
 
@@ -254,9 +277,13 @@ Lo guardado en `localStorage` se trata como dato externo: entra como `unknown` y
   - `npm run typecheck` sin errores; `npm test` → `Test Files 11 passed (11)`, `Tests 65 passed (65)`; `npm run build` correcto.
   - Captura `docs/capturas/paso11.png`: la app con `?nombre=…&rol=…` en la barra de direcciones y el formulario mostrando un error por campo.
 - **Explicación:**
-JSON: `respuesta.json()` devuelve datos sin tipo, así que entran como `unknown` y Zod los valida. JSON no tiene fechas ni `undefined`: una fecha llega como texto y una propiedad `undefined` desaparece.
-URLSearchParams: en la URL todo es texto. La misión se convierte a número a mano y se rechaza si no es un entero positivo. `URLSearchParams` codifica ñ, espacios y `&` para que no rompan la URL. La URL tiene un límite de longitud, por eso solo guarda filtros cortos.
-FormData: cada campo llega como `string`, `File` o `null`, nunca como número ni ya validado. Por eso se valida igual con Zod, con un mensaje por campo.
+JSON: `respuesta.json()` devuelve datos sin tipo, así que entran como `unknown` y Zod los valida.
+JSON no tiene fechas ni `undefined`: una fecha llega como texto y una propiedad `undefined` desaparece.
+URLSearchParams: en la URL todo es texto, así que la misión se convierte a número a mano y se rechaza si no es un entero positivo.
+`URLSearchParams` codifica ñ, espacios y `&` para que no rompan la URL.
+La URL tiene un límite de longitud, por eso solo guarda filtros cortos.
+FormData: cada campo llega como `string`, `File` o `null`, nunca como número ni ya validado.
+Por eso se valida igual con Zod, con un mensaje por campo.
 - **Decisión propia:** `serializarFiltros` siempre escribe los dos parámetros, aunque estén vacíos (`nombre=&rol=`). En `escribirFiltros` recorro su resultado y quito los vacíos para que la URL siga limpia, como en el paso 10. Ya no leo `?q`: un enlace viejo con `?q=` simplemente no filtra. El formulario usa `noValidate` para que los mensajes vengan siempre de Zod y no del navegador. El borrador va en su propia clave de `localStorage` junto a `nexo-equipo`, porque la API v1 es de solo lectura. Al leerlo de vuelta se valida con el mismo esquema, porque lo guardado también es un dato externo.
 - **Commit:** c707a97
 
@@ -268,7 +295,7 @@ FormData: cada campo llega como `string`, `File` o `null`, nunca como número ni
   - `labs/vite/src/Catalogo.tsx` → `Catalogo` usa `EstadoCatalogo` para cargando / error / lista, conserva «Cancelar carga», el estado «Carga cancelada», `?lento=1` y `?fixture=invalido` (en `useCatalogo`), y abre la ficha en un `Dialogo` con `abrirFicha(id)`.
   - `labs/vite/src/ui/Tarjeta.tsx` → `Tarjeta` (antes `TarjetaHeroe`; borde con `:focus-within`); `ui/Filtros.tsx` → `Filtros` («Buscar héroe» y «Rol» con `<label htmlFor>`); `ui/Formulario.tsx` → `Formulario` y `Campo` (`aria-invalid` y `aria-describedby` hacia el error); `ui/Aviso.tsx` → `Aviso` (`info` / `exito` con `role="status"`, `error` con `role="alert"`); `ui/Dialogo.tsx` → `Dialogo` (`<dialog>` con `showModal()`, `aria-labelledby`, Esc, botón «Cerrar» y devolución del foco).
   - `labs/vite/src/BorradorEquipo.tsx` → `BorradorEquipo` conserva la lógica (FormData + Zod + localStorage) y pinta con `Formulario`.
-  - `labs/vite/src/style.css` → tokens en `:root` (`--color-*`, `--espacio-*`, `--radio-*`, `--fuente-base`, `--texto-*`, `--foco-*`), `:focus-visible` para todos los elementos interactivos y `@media (min-width: 768px)` / `(min-width: 1440px)`.
+  - `labs/vite/src/style.css` → en el paso 12, tokens en `:root` (`--color-*`, `--espacio-*`, `--radio-*`, `--fuente-base`, `--texto-*`, `--foco-*`), `:focus-visible` para todos los elementos interactivos y `@media (min-width: 768px)` / `(min-width: 1440px)`. Desde el paso 33, los tokens y el foco salen de `packages/estilos`, y en `style.css` solo quedan la disposición y las media queries.
   - Configuración de pruebas: `vitest.config.ts` (excluye `tests/e2e`); `@testing-library/react` 16.3.3, `@testing-library/dom` 10.4.2 y `jsdom` 31.0.1 como devDependencies exactas.
   - Sistema de diseño (paso 30): `packages/estilos/primitivos.css` → `--nexo-*` (exacto, fuera de Prettier). Es la paleta con nombre propio (tinta, pino, salvia, niebla, lima, musgo, oro, coral) y las dos familias tipográficas. Ningún componente la usa directamente.
   - Tokens semánticos (paso 31): `packages/estilos/semanticos.css` → `--color-*` y `--fuente-*` en `:root`, cada uno apuntando a un primitivo (`--color-acento: var(--nexo-lima-300)`), y `.tema-formacion`, que solo cambia tres semánticos (`--color-acento`, `--color-acento-hover`, `--color-foco`) a los oros. Exacto, fuera de Prettier. La usa `apps/web/app/formacion/[id]/page.tsx` en su `<main className="pagina tema-formacion">`.
@@ -277,11 +304,11 @@ FormData: cada campo llega como `string`, `File` o `null`, nunca como número ni
   - Contraste (paso 34): `packages/estilos/contraste.ts` → `luminancia`, `contraste` y `cumpleAA` (exacto, fuera de Prettier). Es la fórmula de luminancia relativa de WCAG: lanza con un hex que no sea `#rrggbb` y redondea la razón a dos decimales.
   - App web (paso 35): `apps/web/app/globals.css` (exacto, fuera de Prettier) importa los cuatro archivos de `packages/estilos` y conecta las fuentes. `apps/web/app/layout.tsx` → `dmSans` y `spaceGrotesk` con `next/font/google` (variables `--fuente-dm-sans` y `--fuente-space-grotesk`, puestas en `<html>`). `apps/web/next.config.ts` no cambió: su `turbopack.root` en la raíz del monorepo ya permite importar `packages/estilos`. Se borró page.module.css, que ninguna página usaba. Lo que la app aún necesitaba del globals.css de create-next-app (body en columna, `color-scheme: dark`, color de enlaces, `.error-campo`) pasó a `apps/web/app/esqueleto.css` con tokens.
   - Componentes con tokens (paso 36): `apps/web/components/TarjetaHeroe.module.css` (exacto, fuera de Prettier) y `apps/web/components/TarjetaHeroe.tsx` → `TarjetaHeroe` con ``className={`${styles.tarjeta} ${seleccionada ? styles.seleccionada : ""}`}``. «Reclutar» y «Retirar» usan la clase global `boton-primario`. El mismo criterio (solo tokens, sin colores ni px de texto o espacio a mano) se aplicó al resto: `apps/web/components/Planificador.module.css` (rejilla de tarjetas), `apps/web/components/MisEquipos.module.css` (y cada equipo es una `superficie`), `apps/web/components/Retrato.tsx` (radio `var(--radio-sm)`), `apps/web/app/(campana)/campana.module.css`, `apps/web/app/catalogo/catalogo.module.css` (sin `--color-enlace` ni hex, con el foco de `base.css`) y `apps/web/app/esqueleto.css`. Este último no tiene valores de respaldo ni reglas `.pendiente` (ningún componente las usaba desde el paso 29), y da a botones secundarios, campos, `fieldset` y `<dialog>` estilos de tokens. Los campos llevan `--color-borde-fuerte`.
-  - En la interfaz: los héroes aparecen como botones con su nombre (una columna en móvil, rejilla desde 768 px, cuatro columnas en 1440 px). Al pulsar uno se abre «Ficha de …» con estadísticas, «Reclutar» y «Cerrar». Sin resultados se lee «Ningún héroe coincide…» con «Limpiar filtros» y debajo «Sin héroes». Con el equipo vacío, el panel dice «Aún no has reclutado ningún héroe. Abre la ficha de un héroe del catálogo y pulsa «Reclutar»». Al navegar con Tab, cada control muestra un contorno amarillo.
+  - En la interfaz: los héroes aparecen como botones con su nombre (una columna en móvil, rejilla desde 768 px, cuatro columnas en 1440 px). Al pulsar uno se abre «Ficha de …» con estadísticas, «Reclutar» y «Cerrar». Sin resultados se lee «Ningún héroe coincide…» con «Limpiar filtros» y debajo «Sin héroes». Con el equipo vacío, el panel dice «Aún no has reclutado ningún héroe. Abre la ficha de un héroe del catálogo y pulsa «Reclutar»». Al navegar con Tab, cada control muestra un contorno de foco: amarillo en el paso 12; desde el paso 33, `--color-foco` (lima, y dorado dentro de `.tema-formacion`).
 - **Cómo se comprueba:**
   - `tests/EstadoCatalogo.test.tsx` (jsdom + Testing Library): `status` «Cargando héroes…», `alert` con el mensaje y «Reintentar» llama a `onReintentar`, «Sin héroes» sin lista, los nombres recibidos como botones, y pulsar «Raíz» llama a `onSeleccionar(37)`.
   - `tests/Dialogo.test.tsx`: abre con `showModal`, el título nombra el diálogo por `aria-labelledby`, Esc lo cierra y devuelve el foco al botón que lo abrió, y «Cerrar» lo cierra. jsdom no implementa `showModal()`/`close()`: la prueba los simula con el atributo `open`; el fondo y el foco atrapado solo se ven en el navegador.
-  - Contraste calculado con la fórmula de luminancia de WCAG (AA = 4.5:1): texto/fondo 16.28, texto/superficie 13.17, botón 13.82, error/fondo 7.92, error/superficie 6.41, éxito/fondo 11.77, info/fondo 11.40, foco/fondo 12.54; borde de los campos/fondo 5.99 (AA pide 3:1 en lo que no es texto). Los valores están anotados en `style.css`.
+  - Contraste calculado con la fórmula de luminancia de WCAG (AA = 4.5:1): texto/fondo 16.28, texto/superficie 13.17, botón 13.82, error/fondo 7.92, error/superficie 6.41, éxito/fondo 11.77, info/fondo 11.40, foco/fondo 12.54; borde de los campos/fondo 5.99 (AA pide 3:1 en lo que no es texto). Los valores están anotados en `style.css`. Son los del paso 12, con los tokens de entonces; los actuales los comprueba `tests/contraste.test.ts` (paso 34).
   - `npm run typecheck` sin errores; `npm test` → `Test Files 13 passed (13)`, `Tests 74 passed (74)`; con un `tests/e2e/temporal.spec.ts` que falla a propósito siguen 13 archivos (se ignora); `npm run build` correcto.
   - Paso 30: `npx prettier --check packages/estilos/primitivos.css` → «All matched files use Prettier code style!», y el archivo coincide carácter por carácter con el entregado. `npm run typecheck`, `lint`, `format:check`, `npm test` y los builds siguen en verde (el CSS aún no se importa en ningún sitio).
   - Paso 31: `npx prettier --check packages/estilos/semanticos.css` → sin cambios. Cada `var(--nexo-…)` de los semánticos existe en `primitivos.css` (18 colores y 2 fuentes, ninguno huérfano). El cambio de tema no se puede ver hasta que se importen los archivos (pasos 33 y 35).
@@ -294,19 +321,14 @@ FormData: cada campo llega como `string`, `File` o `null`, nunca como número ni
   - Captura `docs/capturas/paso12.png`: el diálogo abierto con la ficha de un héroe en vista móvil de 360 px (DevTools).
 - **Explicación:**
 Un componente reutilizable recibe todo por props tipadas y no sabe de dónde vienen los datos: `EstadoCatalogo` solo pinta un estado.
-Los roles ARIA dicen al lector de pantalla qué pasa: `status` anuncia sin interrumpir y `alert` interrumpe porque es un error.
-`aria-invalid` y `aria-describedby` unen cada campo con su error, así se lee el mensaje al llegar al campo.
+Los roles ARIA avisan al lector de pantalla (`status` anuncia sin interrumpir, `alert` interrumpe) y `aria-invalid` con `aria-describedby` une cada campo con su error.
 `<dialog>` con `showModal()` ya trae lo difícil de un modal: bloquea el resto de la página, encierra el foco y tiene fondo propio.
-Los tokens son variables CSS: cambiar un color en `:root` lo cambia en toda la app y el contraste se revisa en un solo sitio.
-Sistema de diseño: los primitivos son la paleta en bruto, con nombres que dicen qué color es (`--nexo-lima-300`) y no para qué sirve. Son la única fuente de los valores hex.
-Los semánticos dicen para qué se usa un color (`--color-acento`, `--color-borde`) y apuntan a un primitivo. Los componentes solo usan semánticos.
-Por eso el tema dorado no duplica estilos: `.tema-formacion` cambia a qué primitivo apuntan tres semánticos, y todo lo que está dentro (botones, enlaces activos, foco) se vuelve dorado con las mismas reglas CSS. Sin la separación habría que repetir cada regla con otro color, o cambiar la paleta, y eso cambiaría también el lima del resto de la app.
-Las escalas fijan una lista corta de tamaños, espacios, radios y tiempos: elegir `--espacio-5` en vez de inventar `22px` hace que todas las pantallas tengan el mismo ritmo.
-La base aplica esos tokens a los elementos de HTML y a tres clases globales. El orden de los imports importa: la base solo funciona si los semánticos y las escalas ya están definidos.
-`contraste.ts` convierte en una prueba lo que antes era un número anotado en un comentario: si un token deja de cumplir AA, `npm test` falla.
-`next/font` descarga las fuentes al construir y las sirve desde el mismo dominio. No hay petición a Google en el navegador, y el texto no salta al cargar porque Next ajusta una fuente de respaldo con las mismas medidas.
-Un módulo CSS (`TarjetaHeroe.module.css`) da nombres de clase únicos por componente: `.nombre` de la tarjeta no choca con otra `.nombre`. Como solo usa tokens, la tarjeta cambia con el tema dorado sin tocar su CSS.
-- **Decisión propia:** Uso `<dialog>` nativo en vez de un `div` con `position: fixed` porque el navegador ya vuelve inerte el resto de la página y encierra el foco; hacerlo a mano necesita mucho código y es fácil dejar huecos. Esc lo gestiono en `onKeyDown` para que el cierre pase siempre por `onCerrar`, igual que el botón, y guardo el elemento que tenía el foco para devolvérselo al cerrar. Todo lo que se pulsa es `<button type="button">` y no un `div` con `onClick`: el botón ya se enfoca con Tab, se activa con Enter y Espacio, y el lector lo anuncia como botón. Por eso la lista de héroes es de botones y la ficha completa va en el diálogo. Los tokens parten de los colores que ya tenía el laboratorio (fondo `#0c181a`, acento `#c9ee85`). Añadí `--color-borde` más claro (`#7f9a95`), porque el anterior (`#415755`) no llegaba a 3:1 sobre el fondo, y un foco amarillo (`#ffd166`) distinto del acento. El foco va separado del botón con `outline-offset`, porque sobre el verde del botón daría 1.10:1. Calculé cada contraste con la fórmula de WCAG y lo anoté junto a los tokens. Sistema de diseño: los archivos de `packages/estilos` se copian exactos y van en `.prettierignore` aunque hoy Prettier no los cambie, porque un `npm run format` futuro no debe poder reescribir código que pasó las pruebas de la plataforma. En el laboratorio no borré `style.css`, aunque la plataforma pedía cambiar el import: al quitarlo se perdían la rejilla del catálogo, el diálogo y los avisos. Lo dejé como último import y solo con lo que el sistema no cubre. El texto de la etiqueta pasó de «RETO 04 / MI LABORATORIO» a «Reto 04 / Mi laboratorio»: `.kicker` ya lo pone en mayúsculas, y así el lector de pantalla no lo deletrea como siglas. Los avisos de error usan `--color-texto-peligro` (coral claro, 9.49 sobre la superficie) y no `--color-peligro`, que dejé para el borde del campo inválido. Las pruebas de contraste leen los hex de los CSS en vez de repetirlos, porque si se copian quedarían en verde aunque alguien cambiara la paleta. En la app web no metí en `globals.css` las reglas que todavía hacían falta (debía quedar exacto). Las pasé a `esqueleto.css`, que ya era la hoja global de la disposición. Quité el `light-dark()` de `.error-campo`, porque la app ahora solo tiene tema oscuro. No borré `esqueleto.css` como sugería su comentario original. Lo que contiene (`.pagina`, la cabecera, `.dos-columnas`, el pie) lo usan casi todas las páginas, y otras evidencias citan esa ruta. Lo dejé como hoja global de disposición, solo con tokens, y llevé a módulos únicamente lo que es de un componente. Los botones que no son primarios tienen un estilo secundario global (`button:not(.boton-primario)`), en vez de añadir una clase a cada botón de cada formulario. La tarjeta pone el retrato dentro de `.cuerpo`, porque el módulo exacto no trae una disposición en fila.
+El sistema de diseño separa capas: los primitivos son la paleta en bruto (`--nexo-lima-300`) y los semánticos dicen para qué sirve cada color (`--color-acento`). Los componentes solo usan semánticos.
+Por eso el tema dorado no duplica estilos: `.tema-formacion` cambia a qué primitivo apuntan tres semánticos, y todo lo de dentro se vuelve dorado con las mismas reglas. Sin esa separación habría que repetir cada regla con otro color o cambiar la paleta de toda la app.
+Las escalas dan una lista corta de tamaños, espacios y tiempos, y la base los aplica al HTML; por eso importa el orden de los imports (primitivos, escalas, semánticos, base).
+`contraste.ts` convierte el contraste en una prueba: si un token deja de cumplir AA, `npm test` falla.
+`next/font` sirve las fuentes desde el mismo dominio, sin saltos al cargar. Un módulo CSS da clases únicas por componente y, como solo usa tokens, cambia con el tema sin tocar su CSS.
+- **Decisión propia:** Uso `<dialog>` nativo en vez de un `div` con `position: fixed` porque el navegador ya vuelve inerte el resto de la página y encierra el foco; hacerlo a mano necesita mucho código y es fácil dejar huecos. Esc lo gestiono en `onKeyDown` para que el cierre pase siempre por `onCerrar`, igual que el botón, y guardo el elemento que tenía el foco para devolvérselo al cerrar. Todo lo que se pulsa es `<button type="button">` y no un `div` con `onClick`: el botón ya se enfoca con Tab, se activa con Enter y Espacio, y el lector lo anuncia como botón. Por eso la lista de héroes es de botones y la ficha completa va en el diálogo. Los tokens parten de los colores que ya tenía el laboratorio (fondo `#0c181a`, acento `#c9ee85`). Añadí `--color-borde` más claro (`#7f9a95`), porque el anterior (`#415755`) no llegaba a 3:1 sobre el fondo, y un foco amarillo (`#ffd166`) distinto del acento. El foco va separado del botón con `outline-offset`, porque sobre el verde del botón daría 1.10:1. (Paso 12. Desde el paso 33 esos colores salen del sistema de diseño: los campos usan `--color-borde-fuerte` y el foco es `--color-foco`, también separado con `outline-offset`.) Calculé cada contraste con la fórmula de WCAG y lo anoté junto a los tokens. Sistema de diseño: los archivos de `packages/estilos` se copian exactos y van en `.prettierignore` aunque hoy Prettier no los cambie, porque un `npm run format` futuro no debe poder reescribir código que pasó las pruebas de la plataforma. En el laboratorio no borré `style.css`, aunque la plataforma pedía cambiar el import: al quitarlo se perdían la rejilla del catálogo, el diálogo y los avisos. Lo dejé como último import y solo con lo que el sistema no cubre. El texto de la etiqueta pasó de «RETO 04 / MI LABORATORIO» a «Reto 04 / Mi laboratorio»: `.kicker` ya lo pone en mayúsculas, y así el lector de pantalla no lo deletrea como siglas. Los avisos de error usan `--color-texto-peligro` (coral claro, 9.49 sobre la superficie) y no `--color-peligro`, que dejé para el borde del campo inválido. Las pruebas de contraste leen los hex de los CSS en vez de repetirlos, porque si se copian quedarían en verde aunque alguien cambiara la paleta. En la app web no metí en `globals.css` las reglas que todavía hacían falta (debía quedar exacto). Las pasé a `esqueleto.css`, que ya era la hoja global de la disposición. Quité el `light-dark()` de `.error-campo`, porque la app ahora solo tiene tema oscuro. No borré `esqueleto.css` como sugería su comentario original. Lo que contiene (`.pagina`, la cabecera, `.dos-columnas`, el pie) lo usan casi todas las páginas, y otras evidencias citan esa ruta. Lo dejé como hoja global de disposición, solo con tokens, y llevé a módulos únicamente lo que es de un componente. Los botones que no son primarios tienen un estilo secundario global (`button:not(.boton-primario)`), en vez de añadir una clase a cada botón de cada formulario. La tarjeta pone el retrato dentro de `.cuerpo`, porque el módulo exacto no trae una disposición en fila.
 - **Commit:** 9fec15e (el commit anterior, 9dfc8b5, solo contiene el renombrado de `TarjetaHeroe.tsx` a `ui/Tarjeta.tsx`: un `git add` falló y se hizo el commit solo con ese cambio). Sistema de diseño: paso 30 ac9d6a5, paso 31 8f4afc6, paso 32 55bac6d, paso 33 7a5fe67, paso 34 866c70b, paso 35 44ff730, paso 36 98e342a
 
 ## Módulo 3 · Tooling y flujo de desarrollo
@@ -764,13 +786,28 @@ Vercel desplegará `main` en el paso 28, así que a producción solo llega códi
 
 ## Módulo 6 · Despliegue en producción
 
-> Sin completar a propósito: el paso 28 (PR #22, rama `paso-28`) está abierto, esperando la URL de Vercel. Se llena allí con la prueba de humo y el ensayo de rollback. `npm run revisar-entrega` lo marca como faltante hasta entonces.
+> **Incompleto: falta publicar.** El código del paso 28 está en main (PR #22). Todavía no existe la URL de producción en Vercel, así que la prueba de humo en producción, el recorrido en producción y el ensayo de rollback siguen pendientes (tablas en [docs/despliegue.md](despliegue.md)). Lo que se cita abajo es lo que ya se puede comprobar sin publicar.
 
-- **Requisito:**
-- **Archivo y símbolo:**
-- **Prueba o captura:**
+- **Requisito:** Publicar el frontend (`apps/web`) en un proveedor con HTTPS desde `main`, con la prueba de humo `comprobarPublicacion` (aprobada), las variables de entorno documentadas solo por su nombre, un plan de rollback y su ensayo. La API, la base de datos y la autenticación son de la docente y no se despliegan.
+- **Dónde:**
+  - `scripts/comprobarPublicacion.ts` → `comprobarPublicacion` (código que pasó las pruebas de la plataforma; excluido de Prettier): pide `<frontend>/catalogo` y `<api>/salud` a la vez y devuelve `lista`, `frontend` y `api`.
+  - `scripts/humo.ts` y el script `npm run humo -- <url-frontend> [url-api]` (la API sale del argumento o de `NEXT_PUBLIC_NEXO_API`; termina con código 1 si `lista` es false).
+  - `docs/despliegue.md`: proveedor (Vercel), configuración (Root Directory `apps/web`, archivos fuera de la raíz incluidos, Install Command), variables (solo `NEXT_PUBLIC_NEXO_API`), base de datos (no aplica), tablas de la prueba de humo y del ensayo de rollback, y cómo restaurar.
+  - En la interfaz: pendiente, porque todavía no hay URL de producción.
+- **Cómo se comprueba:**
+  - `tests/comprobarPublicacion.test.ts` (fetch simulado, 8 pruebas; agregada en el commit 1061934): 200/200 → `lista: true`; barras finales sin duplicar; 404 en cada lado; error de red en cada lado (`null`, conservando la otra respuesta); 500 y 301 no cuentan como listos; las dos peticiones van en paralelo. `npm test` → `Test Files 44 passed (44)`, `Tests 544 passed (544)`.
+  - Prueba de humo en local (2026-12-09), con la app construida desde main y `next start`: `npm run humo -- http://localhost:3456 https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2` → `{"lista":true,"frontend":200,"api":200}` en tres pasadas seguidas. Contra un puerto sin servidor → `{"lista":false,"frontend":null,"api":200}` y código 1. En una pasada anterior la API no respondió (red intermitente) y el script dio `lista: false` con código 1: no oculta un fallo.
+  - Simulación de Vercel en un clon limpio de main (2026-12-09): en `apps/web`, `npm install --prefix ../.. && npm install` y `npm run build` → las 9 rutas y `git status` sin cambios (el lockfile no se tocó), con los CSS de `packages/estilos` incluidos.
+  - Producción: **pendiente**. Falta la URL de Vercel, la prueba de humo contra ella, el recorrido manual y el ensayo de rollback.
 - **Explicación:**
-- **Commit:**
+Solo se publica el frontend: la API y su base de datos ya están publicadas por la docente, así que aquí no hay migraciones.
+Vercel construye `apps/web` como Root Directory e instala primero la raíz, porque el lockfile único y los paquetes compartidos viven allí.
+Las variables `NEXT_PUBLIC_` se fijan al construir: si cambian, hay que volver a desplegar.
+La prueba de humo responde rápido a «¿la publicación está viva?»: el frontend sirve `/catalogo` y la API responde `/salud`.
+Termina con código 1 si algo falla, así puede usarse en un script o en la CI y no depende de que alguien lea la salida.
+El rollback en Vercel no reconstruye: promueve un deployment anterior, por eso es inmediato.
+- **Decisión propia:** No agregué un archivo vercel.json: `apps/web/next.config.ts` ya fija `turbopack.root` en la raíz del monorepo, y en un clon limpio el Install Command y el build funcionan sin él. Al repetir esa prueba después de los pasos 30–36 vi que «Include files outside the root directory» ya no solo hace falta por `packages/dominio`: `globals.css` importa también `packages/estilos`. Lo anoté en `docs/despliegue.md`. La URL de la API se pasa como argumento o sale de `NEXT_PUBLIC_NEXO_API`, la misma variable que usa la app, para no tener dos fuentes. Las tablas de producción quedan en «pendiente» en vez de rellenarse con resultados locales: una prueba en `localhost` no demuestra que la publicación funcione.
+- **Commit:** 1061934 (paso 28; fusionado en main con el PR #22, merge 552987f)
 
 ## Módulo 6 · Profesionalización frontend
 

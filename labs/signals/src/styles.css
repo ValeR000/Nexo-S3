@@ -1,5 +1,6 @@
-/* Mismos colores que labs/vite (contraste ya medido allí: texto/fondo 16.28, texto/superficie 13.17,
-   botón 13.82, error/superficie 6.41, foco/fondo 12.54). */
+/* Colores que tenía labs/vite en el paso 12 (contraste medido allí: texto/fondo 16.28, texto/superficie 13.17,
+   botón 13.82, error/superficie 6.41, foco/fondo 12.54). Desde el paso 33, labs/vite usa el sistema de diseño de
+   packages/estilos; este laboratorio (paso 23) conserva sus propios tokens. */
 :root {
   --color-fondo: #0c181a;
   --color-superficie: #172c2e;
