@@ -34,3 +34,4 @@ docs/mediciones
 # Sistema de diseño (pasos 30 a 36): archivos entregados por la plataforma, se conservan exactos.
 packages/estilos/primitivos.css
 packages/estilos/semanticos.css
+packages/estilos/escalas.css
