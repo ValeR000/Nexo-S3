@@ -3,7 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { interpretarCatalogo } from "@dominio/catalogo";
 import type { Mision } from "@dominio/tipos";
+import { useSesion } from "../context/sesion";
+import { pedirConToken } from "../lib/http";
 import { CondicionesMision } from "./CondicionesMision";
 import estilos from "./MisionesCampana.module.css";
 
@@ -18,7 +21,14 @@ const riesgo = (mision: Mision) => (mision.riesgo ? `Riesgo ${mision.riesgo.toLo
 // showModal() bloquea la página y encierra el foco, Esc lo cierra (evento "cancel") y al cerrar el foco vuelve al
 // botón que lo abrió. La misión cuyo expediente se abrió queda marcada con el borde de acento («En planificación»).
 // Todo sale del catálogo que la página ya cargó en el servidor: abrir el expediente no pide nada a la API.
+// INC-14: /catalogo solo incluye las misiones que publicó una cuenta si se pide con su token, y el servidor no lo
+// tiene (la sesión vive en el navegador). Con sesión, el componente vuelve a pedir /catalogo con Bearer y usa esas
+// misiones; sin sesión, o si esa petición falla, se queda con la lista que llegó del servidor.
 export function MisionesCampana({ misiones }: { misiones: Mision[] }) {
+  const { token, atenderRechazo } = useSesion();
+  // La respuesta se guarda con el token que la pidió: si la sesión cambia o se cierra, deja de usarse sin
+  // tener que vaciarla dentro del efecto.
+  const [propias, setPropias] = useState<{ token: string; misiones: Mision[] } | null>(null);
   const [abierta, setAbierta] = useState<Mision | null>(null);
   const [elegida, setElegida] = useState<number | null>(null);
   const dialogo = useRef<HTMLDialogElement>(null);
@@ -35,6 +45,25 @@ export function MisionesCampana({ misiones }: { misiones: Mision[] }) {
     }
   }, [abierta]);
 
+  useEffect(() => {
+    if (!token) return;
+    // Ignora la respuesta si el token cambió o el componente se desmontó antes de que llegara.
+    let vigente = true;
+    pedirConToken("/catalogo", token)
+      .then((datos) => {
+        if (vigente) setPropias({ token, misiones: interpretarCatalogo(datos).misiones });
+      })
+      .catch((error: unknown) => {
+        // Un 401 cierra la sesión como en el resto de la app; cualquier otro fallo deja la lista del servidor.
+        if (vigente) atenderRechazo(error);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [token, atenderRechazo]);
+
+  const visibles = token && propias?.token === token ? propias.misiones : misiones;
+
   function abrir(mision: Mision, boton: HTMLButtonElement) {
     origen.current = boton;
     setElegida(mision.id);
@@ -49,7 +78,7 @@ export function MisionesCampana({ misiones }: { misiones: Mision[] }) {
   return (
     <>
       <ul className={estilos.rejilla}>
-        {misiones.map((mision, indice) => {
+        {visibles.map((mision, indice) => {
           const activa = elegida === mision.id;
           return (
             <li key={mision.id}>
