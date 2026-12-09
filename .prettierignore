@@ -36,3 +36,4 @@ packages/estilos/primitivos.css
 packages/estilos/semanticos.css
 packages/estilos/escalas.css
 packages/estilos/base.css
+packages/estilos/contraste.ts
