@@ -17,7 +17,7 @@
 | 2:55 | 7. Guardar y asignar | «Guardar equipo» → «Equipo guardado». En «Asignar a la misión», elige el equipo → «Equipo asignado a la misión (asignación n.º …)». | `POST /equipos` (REST) y la mutación GraphQL `asignarEquipo`. |
 | 3:20 | 8. Recargar y recuperar | Recarga (F5) y ve a «Mis equipos»: el equipo y su asignación siguen ahí. | `/equipos` pide los datos a la API; no hay copia local. La sesión sobrevivió a la recarga. |
 | 3:45 | 9. Editar o eliminar | «Editar» → cambia el nombre → «Guardar cambios». Después «Eliminar» → «Sí, eliminar». Un equipo con asignaciones responde 409 y se explica. | `PATCH` y `DELETE` (204). Los errores de la API se muestran con su mensaje. |
-| 4:15 | 10. Vista de coordinador | «Salir». Con la cuenta operadora, `/coordinacion` muestra «Acceso solo para coordinación» (y la API respondería 403). Ingresa con la cuenta coordinadora → «Coordinación» → formulario «Publicar misión». | Ocultar es comodidad: quien protege es la API con 401, 403 y 404. |
+| 4:15 | 10. Vista de coordinador | «Salir». Con la cuenta operadora, `/coordinacion` muestra «Acceso solo para coordinación» (y la API respondería 403). Ingresa con la cuenta coordinadora: la cabecera muestra el rol «coordinador» → «Coordinación» → «Publicar misión» → «Misión publicada». Vuelve a la Campaña: la misión nueva está en la lista. (Comprobado en producción el 2026-12-09.) | Ocultar es comodidad: quien protege es la API con 401, 403 y 404. |
 | 4:45 | Cierre | Pestaña Actions del repositorio con el workflow «Calidad» en verde. | Cada push pasa lint, tipos, pruebas y builds; `main` solo acepta código en verde. |
 
 ## Mejora tras feedback

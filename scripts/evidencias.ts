@@ -4,7 +4,8 @@
 import type { Evidencia } from "../packages/dominio/revisarEntrega";
 
 // Temas en el orden del enunciado: 3.1…3.9, 4.1…4.6, 5.1…5.8 y 6.1…6.6. Su posición (1–29) es el «paso» que
-// espera revisarEntrega. En docs/evidencias.md cada sección se titula «## Módulo N · <tema>».
+// espera revisarEntrega. En docs/evidencias.md cada sección se titula «## <número> · <tema>», por ejemplo
+// «## 3.5 · Gestores de paquetes».
 export const TEMAS: readonly { numero: string; titulo: string }[] = [
   { numero: "3.1", titulo: "Funciones síncronas y asíncronas" },
   { numero: "3.2", titulo: "Funciones flecha y anónimas" },
@@ -125,7 +126,8 @@ export function armarEvidencias(markdown: string, existe: (ruta: string) => bool
   const evidencias: Evidencia[] = [];
   const problemas: Revision["problemas"] = [];
   for (const seccion of leerSecciones(markdown)) {
-    const posicion = TEMAS.findIndex((tema) => seccion.titulo.endsWith(`· ${tema.titulo}`));
+    // El título debe ser exactamente «número · tema»: un número que no corresponde al tema no se reconoce.
+    const posicion = TEMAS.findIndex((tema) => seccion.titulo === `${tema.numero} · ${tema.titulo}`);
     if (posicion === -1) continue;
     const { numero, titulo } = TEMAS[posicion];
     const anotar = (detalle: string) => problemas.push({ numero, titulo, detalle });

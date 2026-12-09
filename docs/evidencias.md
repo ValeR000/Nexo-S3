@@ -40,7 +40,7 @@ Un tema por fila, en el orden del enunciado. El detalle de cada uno está en su 
 | 6.5 | WebAssembly | `wasm/potencia.wat` → `media` | `tests/potenciaWasm.test.ts` | 02a50ce |
 | 6.6 | Profesionalización frontend | `packages/dominio/revisarEntrega.ts` → `revisarEntrega` | `tests/revisarEntrega.test.ts` | 3ea5e3b |
 
-## Módulo 3 · Gestores de paquetes
+## 3.5 · Gestores de paquetes
 
 - **Requisito:** Un solo gestor de paquetes (npm) con instalación reproducible; en el repo solo existe `package-lock.json` y se exige Node 22.12+.
 - **Dónde:**
@@ -58,7 +58,7 @@ En `package.json` puse `engines` con Node 22.12 o superior, para avisar si algui
 - **Decisión propia:** Elegí npm porque viene incluido con Node y no requiere instalar otra herramienta (y fue lo que vimos en clase). Solo conservo package-lock.json porque si mezclo lockfiles de npm o los otros cada uno puede resolver versiones diferentes y el proyecto deja de ser reproducible.
 - **Commit:** 744d82f
 
-## Módulo 4 · Primer proyecto React y Vite
+## 4.1 · Primer proyecto React y Vite
 
 - **Requisito:** Laboratorio Vite que consume el catálogo de la API v1 y comparte tipos con Next.js; explicar las diferencias de build.
 - **Dónde:**
@@ -76,7 +76,7 @@ Los tipos se comparten desde `packages/dominio/tipos.ts`, así Vite y Next usan 
 - **Decisión propia:** Mantuve `outDir: "../../dist"` de `vite.config.ts`: el build queda en `dist/` de la raíz del repo (que está en `.gitignore`), no en `labs/vite/dist`. Al usar `TarjetaHeroe` en el `.map` reemplacé la tarjeta anterior que mostraba el retrato; por ahora la tarjeta no muestra imagen.
 - **Commit:** e1f1adc
 
-## Módulo 3 · TypeScript profundizado
+## 3.7 · TypeScript profundizado
 
 - **Requisito:** TypeScript en modo `strict`, unión discriminada para el estado de carga, tipo genérico, type guard y validación en ejecución de la respuesta de la API, sin `any` ni `as`.
 - **Dónde:**
@@ -98,7 +98,7 @@ El `tsconfig.json` tiene `"strict": true`.
 - **Decisión propia:** Anoté el esquema como `z.ZodType<Heroe>` para que typecheck falle si el esquema y el tipo se desalinean, y lo dejé en `packages/dominio` para que Next lo reutilice. Uso `esObjeto` antes de Zod para comprobar que la respuesta es un objeto con `heroes`. El fixture solo se carga con `import.meta.env.DEV`, y comprobé que no entra en el bundle de producción.
 - **Commit:** f0adf3b
 
-## Módulo 3 · Funciones flecha y anónimas
+## 3.2 · Funciones flecha y anónimas
 
 - **Requisito:** Usar funciones flecha como callbacks de filtros y de eventos, y decidir entre `this` y cierre léxico con un ejemplo del proyecto.
 - **Dónde:**
@@ -120,7 +120,7 @@ Las flechas no tienen `this` propio, así que en componentes de función no hace
 - **Decisión propia:** Elegí cierre léxico en vez de `this`, porque los datos llegan por props y variables, no por un objeto. El filtro trabaja sobre el catálogo completo ya validado y el encabezado sigue mostrando el total de héroes, no los filtrados.
 - **Commit:** 43932df
 
-## Módulo 3 · Recorrer arrays y objetos
+## 3.3 · Recorrer arrays y objetos
 
 - **Requisito:** Usar `map`, `filter`, `find`, `some`/`every` y `reduce` para el catálogo, los requisitos del equipo y el coste; mostrar las estadísticas sin duplicar marcado.
 - **Dónde:**
@@ -143,7 +143,7 @@ La potencia se redondea al final para no acumular errores de redondeo héroe por
 - **Decisión propia:** Las misiones se validan aparte con `validarMisiones` en `packages/dominio/esquemas.ts`, que devuelve `[]` si faltan o no son válidas. Así no cambié `validarCatalogo`, cuya firma `EstadoCarga<Heroe[]>` describe la sección 3.7; si las misiones fallan, los héroes se siguen viendo.
 - **Commit:** 9b6b4d9
 
-## Módulo 3 · Spread y rest
+## 3.4 · Spread y rest
 
 - **Requisito:** Actualizar el equipo sin mutar el estado, una función de agregación con parámetro rest y una prueba que detecte una mutación accidental.
 - **Dónde:**
@@ -164,7 +164,7 @@ Con `push` la referencia no cambia, y se altera un estado que debería ser de so
 - **Decisión propia:** `Object.freeze` devuelve un tipo `readonly Heroe[]` que no se puede pasar a `reclutar` sin `as`; lo resolví congelando el array en su sitio, con la variable tipada como `Heroe[]`. En `manejarReclutar` el aviso se decide comparando referencias: si `reclutar` devuelve un array distinto, se reclutó; si devuelve el mismo, `some` distingue entre «ya está» y «equipo lleno».
 - **Commit:** 5ea7e54
 
-## Módulo 3 · JavaScript moderno
+## 3.6 · JavaScript moderno
 
 - **Requisito:** Usar JavaScript moderno con propósito real: encadenamiento opcional (`?.`), fusión de nulos (`??`), destructuring y módulos ES con un import dinámico verificable.
 - **Dónde:**
@@ -186,7 +186,7 @@ Vite lo separa en su propio archivo, así la carga inicial no descarga código q
 - **Decisión propia:** Usé `??` y no `||` porque `||` reemplaza cualquier valor falso: una misión con presupuesto 0 mostraría 100 créditos y un nombre vacío se volvería «Sin misión». `??` solo usa el valor por defecto con `null` o `undefined`. El briefing se carga con import dinámico porque solo hace falta cuando el usuario lo pide: queda fuera del bundle inicial y su código se descarga al pulsar «Ver briefing».
 - **Commit:** a3d9e7c
 
-## Módulo 3 · Funciones síncronas y asíncronas
+## 3.1 · Funciones síncronas y asíncronas
 
 - **Requisito:** Distinguir trabajo síncrono y asíncrono: cargar datos con `async`/`await`, varias peticiones en paralelo con `Promise.all`, cancelación con `AbortController` y manejo de errores diferenciado (red, HTTP, validación).
 - **Dónde:**
@@ -211,7 +211,7 @@ Al llamar `abort()`, la petición se corta y la promesa rechaza con `AbortError`
 - **Decisión propia:** Pido las tres páginas con `Promise.all` porque no dependen entre sí: en paralelo tardan lo que la más lenta y no la suma de las tres; si una falla, no muestro un catálogo incompleto. La cancelación no se trata como error porque la decidió el usuario y no indica ningún fallo: muestro «Carga cancelada» con «Reintentar», sin rojo. Valido cada página por separado con Zod porque cada respuesta llega por su cuenta y puede fallar sola; así el mensaje dice qué página y qué campo falló (por ejemplo «página 2: el campo results[0].coste…»).
 - **Commit:** 2b9f4bc
 
-## Módulo 4 · Hooks desde cero
+## 4.2 · Hooks desde cero
 
 - **Requisito:** Crear un hook propio (`useCatalogo`) que encapsule la carga con `useEffect`, sus estados (cargando, error, cancelado, listo), el reintento y la cancelación con `AbortController` al desmontar; manejar el equipo con `useReducer` y compartirlo con un Context.
 - **Dónde:**
@@ -235,7 +235,7 @@ El Context deja que `PanelEquipo` lea el equipo sin recibirlo por props.
 - **Decisión propia:** El equipo vive en `App`, por encima del catálogo, porque al ocultar el catálogo su estado se pierde: si el equipo estuviera dentro se vaciaría. Guardo solo los IDs, como pide la plantilla de Next, y el panel busca los héroes en el catálogo. Con `?lento=1` lanzo las peticiones antes de la espera de 2 s y no después, porque si la espera va primero, al ocultar no hay nada en Network que cancelar. No agregué `useMemo` ni `useCallback`: no medí nada que lo justifique (18 héroes, el filtro y `resumirEquipo` son instantáneos), y memorizar sin medir solo agrega código.
 - **Commit:** 5193300
 
-## Módulo 5 · Gestión de estado global
+## 5.6 · Gestión de estado global
 
 - **Requisito:** Separar los tres tipos de estado: remoto (catálogo y misiones de la API), local (equipo con Context + `useReducer`, guardado en `localStorage` con lectura validada) y de URL (búsqueda y misión en `?q=` y `?mision=`), sin duplicar ningún dato.
 - **Dónde:**
@@ -261,7 +261,7 @@ Lo guardado en `localStorage` se trata como dato externo: entra como `unknown` y
 - **Decisión propia:** Cada dato vive en un solo sitio según quién lo controla. El catálogo y las misiones son de la API: guardarlos aparte arriesga mostrar datos viejos, así que se piden de nuevo. El equipo es una elección personal y no tiene que ver con un enlace: va en `localStorage`. La búsqueda y la misión sí describen lo que se está mirando y tiene sentido compartirlas, por eso van en la URL. El equipo se guarda como ids y no como héroes completos porque los datos de cada héroe (coste, estadísticas) son de la API y pueden cambiar; con ids el panel siempre muestra los datos actuales del catálogo, lo guardado ocupa poco y es fácil de validar. Uso `replaceState` y no `pushState` para que «Atrás» no recorra cada letra escrita. Al adoptar el reducer de la plataforma, `retirar` y `vaciar` ya no devuelven el mismo array si nada cambia; ajusté dos pruebas y el botón «Vaciar equipo», que ahora mira `ids.length`.
 - **Commit:** c27e9c2
 
-## Módulo 5 · Formatos de intercambio
+## 5.5 · Formatos de intercambio
 
 - **Requisito:** Usar y validar tres formatos de intercambio: JSON (respuestas de la API), URLSearchParams (filtros por nombre y rol en la URL, escritos con `serializarFiltros`) y FormData (formulario «Guardar borrador del equipo» validado con Zod, con errores por campo).
 - **Dónde:**
@@ -287,7 +287,7 @@ Por eso se valida igual con Zod, con un mensaje por campo.
 - **Decisión propia:** `serializarFiltros` siempre escribe los dos parámetros, aunque estén vacíos (`nombre=&rol=`). En `escribirFiltros` recorro su resultado y quito los vacíos para que la URL siga limpia, como en el paso 10. Ya no leo `?q`: un enlace viejo con `?q=` simplemente no filtra. El formulario usa `noValidate` para que los mensajes vengan siempre de Zod y no del navegador. El borrador va en su propia clave de `localStorage` junto a `nexo-equipo`, porque la API v1 es de solo lectura. Al leerlo de vuelta se valida con el mismo esquema, porque lo guardado también es un dato externo.
 - **Commit:** c707a97
 
-## Módulo 4 · Componentes UI modernos
+## 4.6 · Componentes UI modernos
 
 - **Requisito:** Construir componentes de interfaz reutilizables y accesibles: estados del catálogo (cargando, error, vacío, lista), tarjeta, filtros, formulario con errores ligados al campo, avisos y diálogo modal nativo; tokens CSS con contraste AA, foco visible y diseño responsivo a 360, 768 y 1440 px. Después (pasos 30 a 36), un sistema de diseño compartido en `packages/estilos` que usan el laboratorio Vite y la app Next: tokens primitivos, semánticos con un tema dorado, escalas, estilos base, una comprobación de contraste con pruebas y módulos CSS que solo usan tokens.
 - **Dónde:**
@@ -332,7 +332,7 @@ Las escalas dan una lista corta de tamaños, espacios y tiempos, y la base los a
 - **Decisión propia:** Uso `<dialog>` nativo en vez de un `div` con `position: fixed` porque el navegador ya vuelve inerte el resto de la página y encierra el foco; hacerlo a mano necesita mucho código y es fácil dejar huecos. Esc lo gestiono en `onKeyDown` para que el cierre pase siempre por `onCerrar`, igual que el botón, y guardo el elemento que tenía el foco para devolvérselo al cerrar. Todo lo que se pulsa es `<button type="button">` y no un `div` con `onClick`: el botón ya se enfoca con Tab, se activa con Enter y Espacio, y el lector lo anuncia como botón. Por eso la lista de héroes es de botones y la ficha completa va en el diálogo. Los tokens parten de los colores que ya tenía el laboratorio (fondo `#0c181a`, acento `#c9ee85`). Añadí `--color-borde` más claro (`#7f9a95`), porque el anterior (`#415755`) no llegaba a 3:1 sobre el fondo, y un foco amarillo (`#ffd166`) distinto del acento. El foco va separado del botón con `outline-offset`, porque sobre el verde del botón daría 1.10:1. (Paso 12. Desde el paso 33 esos colores salen del sistema de diseño: los campos usan `--color-borde-fuerte` y el foco es `--color-foco`, también separado con `outline-offset`.) Calculé cada contraste con la fórmula de WCAG y lo anoté junto a los tokens. Sistema de diseño: los archivos de `packages/estilos` se copian exactos y van en `.prettierignore` aunque hoy Prettier no los cambie, porque un `npm run format` futuro no debe poder reescribir código que pasó las pruebas de la plataforma. En el laboratorio no borré `style.css`, aunque la plataforma pedía cambiar el import: al quitarlo se perdían la rejilla del catálogo, el diálogo y los avisos. Lo dejé como último import y solo con lo que el sistema no cubre. El texto de la etiqueta pasó de «RETO 04 / MI LABORATORIO» a «Reto 04 / Mi laboratorio»: `.kicker` ya lo pone en mayúsculas, y así el lector de pantalla no lo deletrea como siglas. Los avisos de error usan `--color-texto-peligro` (coral claro, 9.49 sobre la superficie) y no `--color-peligro`, que dejé para el borde del campo inválido. Las pruebas de contraste leen los hex de los CSS en vez de repetirlos, porque si se copian quedarían en verde aunque alguien cambiara la paleta. En la app web no metí en `globals.css` las reglas que todavía hacían falta (debía quedar exacto). Las pasé a `esqueleto.css`, que ya era la hoja global de la disposición. Quité el `light-dark()` de `.error-campo`, porque la app ahora solo tiene tema oscuro. No borré `esqueleto.css` como sugería su comentario original. Lo que contiene (`.pagina`, la cabecera, `.dos-columnas`, el pie) lo usan casi todas las páginas, y otras evidencias citan esa ruta. Lo dejé como hoja global de disposición, solo con tokens, y llevé a módulos únicamente lo que es de un componente. Los botones que no son primarios tienen un estilo secundario global (`button:not(.boton-primario)`), en vez de añadir una clase a cada botón de cada formulario. La tarjeta pone el retrato dentro de `.cuerpo`, porque el módulo exacto no trae una disposición en fila.
 - **Commit:** 9fec15e (el commit anterior, 9dfc8b5, solo contiene el renombrado de `TarjetaHeroe.tsx` a `ui/Tarjeta.tsx`: un `git add` falló y se hizo el commit solo con ese cambio). Sistema de diseño: paso 30 ac9d6a5, paso 31 8f4afc6, paso 32 55bac6d, paso 33 7a5fe67, paso 34 866c70b, paso 35 44ff730, paso 36 98e342a. Corrección del recorrido (INC-13): 2599b8a
 
-## Módulo 3 · Tooling y flujo de desarrollo
+## 3.8 · Tooling y flujo de desarrollo
 
 - **Requisito:** Configurar las herramientas del flujo de trabajo: scripts de desarrollo, build con comprobación de tipos, lint, formato y pruebas sin modo watch; alias de importación; variables por ambiente sin secretos; y revisión del cambio por pull request.
 - **Dónde:**
@@ -359,7 +359,7 @@ Vite solo expone las variables que empiezan por `VITE_` y las copia al código d
 - **Decisión propia:** No desactivé ninguna regla: la única que falló (`set-state-in-effect`) señalaba un render de más en `useCatalogo`, y lo resolví derivando «cargando» de la clave de la petición. Quité el valor de reserva que tenía `App.tsx` para la URL: si falta la variable es mejor ver un error claro que usar en silencio una URL escondida en el código. Dejé fuera de Prettier el Markdown, porque reacomodaba las listas de las evidencias, y `EstadoCatalogo.tsx`, que tiene que quedar igual al que aprobó la plataforma. No metí los archivos `*.config.ts` en `tsconfig.json`: usan `node:url` y comprobarlos obligaría a instalar `@types/node` solo para eso. El formateo masivo va en un commit separado para que el cambio real del paso se lea sin ruido.
 - **Commit:** 099e204 (el formateo masivo está en 75910e1)
 
-## Módulo 3 · Testing frontend
+## 3.9 · Testing frontend
 
 - **Requisito:** Probar el frontend en varios niveles: reglas de negocio con pruebas unitarias y un contrato que distinga implementaciones correctas de defectuosas; componentes con estados de carga y error con Testing Library; y dejar listo el E2E con Playwright para el flujo con sesión.
 - **Dónde:**
@@ -387,7 +387,7 @@ El E2E con Playwright abre un navegador real y recorre la app entera contra la A
 - **Decisión propia:** El reducer real exige la unión `Accion` y el contrato pasa `tipo: string`, así que no se puede pasar directo. En vez de forzar el tipo con `as`, que el proyecto prohíbe, escribí un adaptador que valida la acción y lanza con una desconocida. Cada versión defectuosa tiene un solo error y en lo demás delega en el reducer real, para que un `false` señale exactamente ese defecto. Para el error de `process` en el E2E instalé `@types/node`, que es lo estándar y lo trae igual Next en el paso 15, en lugar de declarar a mano un tipo que podría no coincidir. Los archivos de la plataforma y del curso (`equipo.contrato.ts`, `recorrido.spec.ts`) quedan fuera de Prettier para conservarlos exactos. No ejecuté el E2E: necesita rutas y sesión que todavía no existen. Los pasos 20 y 26 los deduje de los marcadores de `plantillas/web`: acceso en 19–20; edición y eliminación de equipos en 18, 21 y 26.
 - **Commit:** 8eec9fd
 
-## Módulo 4 · Meta-frameworks
+## 4.4 · Meta-frameworks
 
 - **Requisito:** Crear la app con un meta-framework (Next.js, App Router) que use la API v2: rutas por archivos con un segmento dinámico que funcione al abrirlo o recargarlo, datos cargados en el servidor y validados con Zod, archivos especiales `loading`, `error` y `not-found`, y reutilizar `packages/dominio` sin romper el laboratorio Vite.
 - **Dónde:**
@@ -415,7 +415,7 @@ Un workspace de npm deja varias apps en un mismo repositorio con un solo `packag
 - **Decisión propia:** Creé la app con `--skip-install` y la declaré como workspace de npm: así nunca existió `apps/web/package-lock.json`, el repositorio sigue con un solo lockfile y todo se instala desde la raíz (detalle en `docs/decisiones/ADR-001-next.md`). Al probar con `next start` vi que `/heroes/99999` mostraba «no encontrado», pero con HTTP 200. Un `loading.tsx` en `app/` envuelve todas las rutas en `<Suspense>`, y cuando `notFound()` llega el streaming ya empezó. Moví `loading.tsx` a `app/catalogo/`, que es donde está la carga lenta, y comprobé que ahora responde 404. `/catalogo` usa `connection()` porque el primer `next build` falló al prerenderizarlo sin red. La validación del id (`idHeroeDesdeTexto`) y `cargarHeroe` van en `packages/dominio`, para que la regla sea la misma en Vite y en Next y se pueda probar sin servidor.
 - **Commit:** 764f418 (el formateo con Prettier está en 589a953)
 
-## Módulo 4 · Arquitecturas de rendering
+## 4.3 · Arquitecturas de rendering
 
 - **Requisito:** Mostrar las cuatro estrategias de rendering con un ejemplo cada una (SSG, SSR, RSC y CSR), cargar el catálogo en el servidor con `cargarCatalogoServidor` (URL recibida, `no-store`, sin datos fijos, propaga errores HTTP y de red), validar con Zod antes de usarlo y explicar qué llega en el HTML inicial y qué se hidrata.
 - **Dónde:**
@@ -444,7 +444,7 @@ Validar con Zod en el servidor evita que datos malos lleguen a la pantalla: si f
 - **Decisión propia:** La campaña necesitaba un `loading.tsx` y en el paso 15 uno en `app/` convertía el 404 de `/heroes/abc` en 200. Moví la página a un grupo de rutas `app/(campana)/` con su propio `loading.tsx`: la URL sigue siendo `/` y comprobé con `next start` que `/heroes/abc` responde 404. Quité `connection()` del catálogo porque ahora el `no-store` del archivo aprobado ya lo hace dinámico; `build:web` lo confirma con ƒ. Escribí `interpretarCatalogo` en vez de reutilizar `validarMisiones`, que devuelve `[]` si algo falla: una lista vacía parecería correcta y prefiero que se vea el error. En el esqueleto, `/formacion/[id]` usaba `FiltrosCatalogo` sin héroes; como ahora los recibe por props y la lista de reclutar es de los pasos 17 y 25, ahí puse el `Planificador` mínimo con un equipo local y dejé el `EquipoContext` para su paso. La prueba del filtro fallaba con «reading 'useState'» porque había dos React (19 en `apps/web`, 18 en la raíz); lo resolví con `dedupe` en `vitest.config.ts` en vez de instalar otra versión. Los botones del planificador dicen «Planificar con …» y no «Reclutar», para no chocar con el texto que buscará el E2E.
 - **Commit:** 213fedb
 
-## Módulo 5 · Servicios web
+## 5.1 · Servicios web
 
 - **Requisito:** Consumir los servicios web de la API docente v2: GET paginado que conserve `count`, `next`, `previous` y `results`; GET de detalle con el ID recibido; POST con token y datos; propagar errores HTTP (con el `error.mensaje` de la API) y de red; validar las respuestas con Zod y conectarlos a la interfaz con carga, error, reintento y resultado.
 - **Dónde:**
@@ -470,7 +470,7 @@ El token va en `Authorization` y lo valida la API, no el frontend; CORS es lo qu
 - **Decisión propia:** Separé el código aprobado en `lib/catalogo.ts` y `lib/equipos.ts` con `pedir` común en `lib/http.ts`. La base sale de `NEXT_PUBLIC_NEXO_API` y cada respuesta pasa por Zod; `servicios.ts` queda sin usar, como referencia. En `/catalogo` mantuve `cargarCatalogoServidor`: trae los 18 héroes en una petición, y seguir `next` serían tres peticiones en fila antes de que el SSR pueda responder. La paginación la usa el planificador, que carga en el navegador. Para que el formulario y el panel vieran los mismos integrantes conecté `EquipoContext` a `equipoReducer`, como pedía su comentario del paso 10. Antes de poner «Reclutar», «Nombre del equipo», «Guardar equipo» y «Equipo guardado» revisé `tests/e2e/recorrido.spec.ts`: son los textos que busca, y por ahora cada uno aparece una sola vez en la página. «Reintentar» solo sale con red caída o 5xx: con 400 o 401 repetir la misma petición daría el mismo error. Valido la respuesta 201 con `esquemaEquipo` según el contrato OpenAPI; el paso 21 trae `interpretarEquipo` y puede reemplazarlo. Al probar con `next start` vi que el servidor del paso 16 seguía vivo en el puerto y respondía con el build viejo; lo cerré y repetí las comprobaciones.
 - **Commit:** 3362dc6
 
-## Módulo 5 · REST API
+## 5.2 · REST API
 
 - **Requisito:** Usar los doce métodos REST de equipos y asignaciones de la API v2 (GET lista y detalle, POST, PUT, PATCH y DELETE de cada recurso) con el token en `Authorization`, respuestas validadas con Zod, 204 sin cuerpo y errores 400/401/403/404/409 con su mensaje. Conectarlos a la interfaz con carga, error y reintento, y volver a consultar después de cada escritura.
 - **Dónde:**
@@ -508,7 +508,7 @@ Después de escribir se vuelve a consultar la API: así la pantalla muestra lo q
 - **Decisión propia:** Los equipos son `listitem` con «Editar», «Eliminar» y «Guardar cambios» porque `tests/e2e/recorrido.spec.ts` los busca así. Las asignaciones van en una tabla, no en una lista: si mostraran el nombre del equipo dentro de otro `listitem`, la prueba encontraría dos filas con ese nombre. Por lo mismo, sus botones se llaman «Modificar» y «Quitar asignación». Para borrar uso «Sí, eliminar», uno de los textos que acepta la prueba en el diálogo. Añadí `pedirConToken` al `pedir` común en vez de copiar otro `pedir`, y el caso 204 quedó en un solo sitio. Junté en `tipoDeFallo` la regla de qué hacer con cada estado, para que todas las pantallas reaccionen igual. Solo las fallas de red o 5xx ofrecen «Reintentar»; repetir un 400 o un 409 daría lo mismo. Con un 400 el formulario conserva lo escrito. El token se lee con `useToken()`, sin implementar el inicio de sesión: hoy devuelve "" y la API responde 401. En el paso 19 solo cambia de dónde sale. ESLint marcó un `setState` directo dentro de `useEffect`; lo pasé al manejador que pide recargar. Vitest volvió a fallar de forma intermitente («failed to find the runner») la primera vez que corre un archivo nuevo. Al repetir pasa, y la suite completa pasó tres veces seguidas.
 - **Commit:** 6d9d66c
 
-## Módulo 5 · Autenticación y autorización
+## 5.8 · Autenticación y autorización
 
 - **Requisito:** Registrar e iniciar sesión contra la API v2 (registro y login envían las credenciales; `/auth/me` y `/auth/logout` envían `Authorization: Bearer`; logout responde 204 sin JSON), guardar la sesión solo en memoria con Context, mostrar el usuario y su rol, cerrar sesión sin confirmarla si falla la red, limpiar la sesión ante cualquier 401 y restringir la vista de coordinación al rol coordinador.
 - **Dónde:**
@@ -534,6 +534,7 @@ Después de escribir se vuelve a consultar la API: así la pantalla muestra lo q
   - `tests/FormularioMision.test.tsx` (agregada en el commit 6d78259, paso 20): un operador que intenta publicar una misión recibe 403 de la API (simulada) y la interfaz muestra «Acceso denegado».
   - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores; `npm test` → `Test Files 25 passed (25)`, `Tests 344 passed (344)`; `npm run build` correcto; `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:web` correcto: ○ `/acerca`, `/coordinacion`, `/ingresar`; ƒ `/`, `/catalogo`, `/equipos`, `/formacion/[id]`, `/heroes/[id]`.
   - Prueba con la API real: la hace la estudiante con su cuenta (registro, login, crear, ver, editar y eliminar un equipo, salir y comprobar el 401 del token revocado). Las credenciales no se guardan en el repositorio.
+  - Cuenta coordinadora en producción (https://nexo-s3.vercel.app, 2026-12-09): al ingresar, la cabecera muestra el rol «coordinador» y el enlace «Coordinación»; en `/coordinacion`, «Publicar misión» respondió con la confirmación «Misión publicada» (`POST /misiones` → 201). La misión aparece en `GET /misiones` (página 2) y en `GET /catalogo` como la n.º 7. Que la Campaña no la mostrara al volver se corrigió en `apps/web/components/FormularioMision.tsx` con `router.refresh()` tras el 201 (prueba en `tests/FormularioMision.test.tsx`, en el commit de esa corrección).
   - Captura `docs/capturas/paso19.png`: pestaña Network con `POST /auth/logout` en 204 y a continuación `GET /equipos` en 401 con el mismo token.
 - **Explicación:**
 Autenticación es saber quién eres: el login cambia alias y clave por un token que va en `Authorization: Bearer` en cada petición privada.
@@ -544,7 +545,7 @@ Ocultar «Coordinación» a un operador es solo comodidad; la protección real e
 - **Decisión propia:** Antes de escribir `/ingresar` revisé `recorrido.spec.ts`. Busca el campo con `getByLabel(/alias/i)` y, con dos formularios visibles (login y registro), encontraría dos campos y fallaría. Por eso hice un solo formulario con dos modos. El botón «Salir» no cambia de texto mientras espera (la prueba busca `^salir$`); la carga se anuncia aparte. La navegación al login va en `Proveedores` (prop `onSesionTerminada`) y no dentro del Context, así el Context se prueba sin el router de Next. `atenderRechazo` solo limpia si hay sesión: `AsignarEquipo` consulta al montar `/formacion/1` y, sin esa condición, mandaría al login a quien solo está mirando. Lo hice estable con `useCallback` para usarlo como dependencia de los efectos sin desactivar ESLint. Un logout con 401 también vacía la sesión, porque el token ya no servía; un fallo de red en `/auth/me` no la cierra. La primera versión de la prueba de `/auth/me` tardía pasaba aun sin la limpieza del efecto. La reescribí con un segundo login de otra cuenta y verifiqué que falla al quitar `vigente = false`. Al leer el E2E vi que, tras ingresar, usa `page.goto`, que recarga la página: con la sesión solo en memoria se pierde y el guardado recibiría 401. No toqué la prueba. No se resolvió en el paso 26; se resolvió en el paso 29 conservando la sesión en `sessionStorage`, sin cambiar la prueba ([ADR-002](decisiones/ADR-002-sesion.md)).
 - **Commit:** 6f5c00b
 
-## Módulo 5 · Formularios complejos
+## 5.7 · Formularios complejos
 
 - **Requisito:** Formularios con React Hook Form y Zod: campos dinámicos (integrantes de 2 a 4 con `useFieldArray`), validación cruzada con la misión (presupuesto y roles requeridos), errores junto a cada campo con `aria-invalid` y `aria-describedby`, envío solo con datos válidos y el 400 de la API dentro del formulario sin perder lo escrito. Completar los marcadores del paso 20: validación en `/ingresar` y el formulario de nueva misión de `/coordinacion` (403 para un operador).
 - **Dónde:**
@@ -569,7 +570,7 @@ Ocultar «Coordinación» a un operador es solo comodidad; la protección real e
   - `tests/FormularioMision.test.tsx` (simulado): errores por campo y sin envío; un coordinador publica con el cuerpo del contrato; un operador ve «Acceso solo para coordinación» y, al intentar, la API responde 403 y se muestra «Acceso denegado»; el 400 sale en el formulario.
   - `npm run typecheck`, `npm run lint` y `npm run format:check` sin errores; `npm test` → `Test Files 27 passed (27)`, `Tests 375 passed (375)`; `npm run build` correcto; `npx playwright test --list` → 1 prueba (sin ejecutar). `npm run build:web` correcto: ○ `/acerca`, `/coordinacion`, `/ingresar`; ƒ `/`, `/catalogo`, `/equipos`, `/formacion/[id]`, `/heroes/[id]`.
   - Con `next start`: `/formacion/1`, `/coordinacion`, `/ingresar` y `/equipos` → 200. El HTML de `/formacion/1` trae «Integrante 1», «Integrante 2» y «la misión pide Vanguardia, Control», y el de `/coordinacion` trae «Puerto Cristal».
-  - Prueba con la API real: la hace la estudiante (guardar con datos válidos, el 403 con la cuenta operadora y la publicación con la coordinadora cuando la docente la habilite).
+  - Prueba con la API real: la hace la estudiante (guardar con datos válidos, el 403 con la cuenta operadora y la publicación con la coordinadora). La publicación con la cuenta coordinadora se hizo en producción el 2026-12-09 y salió la confirmación «Misión publicada» (ver Autenticación y autorización, 5.8).
   - Captura `docs/capturas/paso20.png`: el formulario «Guardar equipo» con errores por campo, incluido el de presupuesto o roles.
 - **Explicación:**
 Un formulario complejo tiene campos que dependen unos de otros y campos que aparecen o desaparecen.
@@ -581,7 +582,7 @@ Validar en el navegador evita peticiones inútiles, pero la API vuelve a validar
 - **Decisión propia:** `useFieldArray` no trabaja con un arreglo de números, así que cada integrante es `{ id }` y `formularioEquipo.ts` los convierte antes de pasarlos por `equipoSchema.shape.integrantes`. Así el archivo aprobado queda intacto y sus reglas son las que valen. Al sincronizar con el planificador vi que el reducer no admite repetidos: si los campos copiaran siempre el Context, un héroe elegido dos veces desaparecería y nunca se vería «Los integrantes deben ser distintos». Por eso comparo los IDs sin repetidos y solo reemplazo los campos si de verdad cambió el equipo. Primero puse la validación cruzada en el objeto entero, pero Zod la saltaba si el nombre tenía error. La pasé al campo «integrantes» para que se vean los dos errores a la vez. Presupuesto y roles van en un solo mensaje porque React Hook Form muestra un error por campo. Para tener la misión y los héroes, `/formacion/[id]` carga el catálogo en el servidor; el planificador sigue en el navegador (la caché es del paso 25). Comprobé que el recorrido E2E (Voltaria y Órbita en la misión 1) cuesta 43 de 100 y cubre los roles, así que la validación no lo bloquea. En `/coordinacion` chocaban dos instrucciones: el paso 19 oculta la vista al operador y la guía pide que el operador intente publicar y vea el 403. Dejé el aviso y agregué «Intentar publicar igualmente»: la interfaz no decide el permiso, lo decide la API. Un campo numérico vacío llega como `NaN` (`valueAsNumber`) y Zod daba un mensaje técnico; lo cambié por «Escribe el presupuesto (un número)». Los lugares de `/coordinacion` se leen al construir (página estática); si la docente agrega lugares, hay que volver a desplegar. Vitest volvió a fallar de forma intermitente («failed to find the runner») la primera vez que corre archivos nuevos; al repetir pasa.
 - **Commit:** 6d78259
 
-## Módulo 5 · APIs type-safe
+## 5.4 · APIs type-safe
 
 - **Requisito:** Cliente HTTP tipado para guardar equipos. Los tipos de entrada (`EntradaEquipo`), respuesta (`Equipo`) y errores (unión discriminada) se comparten desde `packages/dominio`. El guardado devuelve un resultado discriminado y la interfaz muestra cada caso con un `switch` exhaustivo (`never`). El JSON de la respuesta pasa por `interpretarEquipo` (código de la plataforma) antes de mostrarse. Se distinguen fallo de formato, rechazo HTTP y red. Una entrada rechazada (400) y una respuesta con formato inválido (`id` "83" en texto) no rompen la interfaz. Sin `any` ni `as`.
 - **Dónde:**
@@ -609,7 +610,7 @@ Los tipos viven en `packages/dominio` para que la interfaz y las pruebas hablen 
 - **Decisión propia:** Primero cambié `crearEquipo` para que devolviera el resultado discriminado y se rompieron 11 pruebas de `operaciones.test.ts` y `servicios.test.ts`. Esas pruebas comparan `crearEquipo` con el código aprobado del paso 17, que lanza excepciones. Dejé `crearEquipo` como estaba y puse el cliente tipado en `guardarEquipo`, que es el que usa el formulario. Con formato inválido no hay «Reintentar»: la API respondió 201, así que el equipo pudo quedar guardado y reintentar lo crearía dos veces; por eso el enlace manda a «Mis equipos». Para probar `noDebeOcurrir` iba a usar `as never` y lo cambié por `@ts-expect-error`: no silencia nada, porque el typecheck falla si el error desaparece. La sesión reconoce un 401 por su `status`, y el resultado discriminado ya no trae el error original; `crearErrorHttp` (que ahora usa también `pedir`) lo vuelve a armar. La API real no manda formatos inválidos, así que para verlo en pantalla hice un selector de simulación que Next elimina del build de producción. Lo comprobé buscando su texto en `.next/static`. El marcador de `/equipos` pedía validar cada equipo con `interpretarEquipo`. Comparé las dos reglas: Zod aceptaba coste y potencia negativos y `esEquipo` no. Uní las dos con `.refine` para conservar el mensaje con el campo que da Zod. Vitest volvió a fallar («failed to find the current suite») al correr archivos sueltos, aun repitiendo; `npm test` completo pasa.
 - **Commit:** 2b74348
 
-## Módulo 5 · GraphQL
+## 5.3 · GraphQL
 
 - **Requisito:** Consumir el GraphQL de la API docente, sin esquema ni resolvers propios. El briefing de `/formacion/[id]` muestra nombre, lugar y héroes con `consultarMision`, con carga, error y «Reintentar». «Asignar a la misión» usa la mutación `asignarEquipo` y después vuelve a consultar las asignaciones. Los errores de GraphQL se muestran con su mensaje aunque el HTTP sea 200: el 401 limpia la sesión, el 404 muestra «no encontrada» y la red caída ofrece «Reintentar». Las consultas quedan documentadas con variables y respuestas.
 - **Dónde:**
@@ -638,7 +639,7 @@ Zod comprueba que la respuesta tenga la forma pedida antes de mostrarla.
 - **Decisión propia:** Antes de copiar el código aprobado comprobé el esquema publicado y le hice consultas reales con curl. Así vi que `mision` puede ser `null` y que la API manda «Misión inexistente» con HTTP 200 y `extensions.status` 404. En la versión de la app, una `mision: null` sin `errors` también cuenta como 404, porque el código aprobado devolvería `null` y la pantalla quedaría vacía sin explicar nada. Lancé los errores con `crearErrorHttp` (del paso 21), que tiene la misma forma que los errores REST. Así `atenderRechazo` y `AvisoApi` funcionan sin cambios con GraphQL. La consulta aprobada no pide presupuesto, objetivo ni roles. No la modifiqué: esas cifras salen del catálogo que la página ya carga en el servidor. El diálogo accesible del marcador es del paso 12 y no lo adelanté. El briefing consulta en el navegador para que el `POST graphql` se vea en Network. Puse «Reintentar» también en la asignación con la red caída. Antes, ese aviso no traía botón y había que volver a elegir el equipo. Escribí en `docs/graphql.md` que el 409 por GraphQL solo está probado con la API simulada, porque con curl no tenía token para comprobarlo. Esta vez Vitest falló en todos los archivos, también en los que no toqué. Probé uno sin cambios solo y también falló. El problema era la ruta: el error aparece cuando la carpeta empieza con `c:\` en minúscula y desaparece con `C:\`. Era el fallo «intermitente» de los pasos 20 y 21.
 - **Commit:** f3707e4
 
-## Módulo 4 · Reactividad y signals
+## 4.5 · Reactividad y signals
 
 - **Requisito:** Crear un laboratorio aislado (`labs/signals`, Vite + React + TypeScript) con `@preact/signals-core` y `@preact/signals-react` en versión exacta. Usar `crearPresupuesto` (aprobado) para mostrar `disponible`, con controles de reclutar y retirar, y añadir una potencia derivada con `computed`, sin sincronizar estado con `useEffect`. Hacer la misma pantalla con `useReducer` + Context y contar los renders de cada componente con las mismas acciones. Documentar la comparación y por qué la app Next sigue con Context.
 - **Dónde:**
@@ -666,7 +667,7 @@ Con muchas actualizaciones esa diferencia importa. Con un equipo de 4 héroes no
 - **Decisión propia:** El laboratorio usa React 18.3.1, como la raíz y `labs/vite`, aunque la plantilla de Vite traía React 19. Así npm instala una sola copia de React en la raíz y `@preact/signals-react` y Testing Library usan la misma. Con dos copias los hooks fallan (lo vimos con `apps/web` y por eso existe el `dedupe` de `vitest.config.ts`). Quité de la plantilla oxlint, los assets de ejemplo y su `.gitignore`, porque el repo ya tiene ESLint y `.gitignore` en la raíz. El archivo aprobado solo guarda costes, y la potencia necesita los héroes. Por eso `crearEquipoSignals` guarda las dos listas por posición y las cambia dentro de `batch`. Sin `batch`, quien lee saldo y potencia ve un paso intermedio («100/45»): lo comprobé con un script aparte, y la prueba exige que ese paso no aparezca. Para contar renders no usé `useRef` dentro del render, porque la regla `react-hooks/refs` lo prohíbe. Usé un `useEffect` sin dependencias y un almacén fuera de React, así contar no provoca más renders en lo que se mide. Usé una lista fija de héroes para que las dos columnas tengan los mismos datos y la medida no dependa de la red. Se pueden repetir héroes, porque el laboratorio mide el presupuesto y no las reglas del equipo.
 - **Commit:** 36a3c8f
 
-## Módulo 6 · WebAssembly
+## 6.5 · WebAssembly
 
 - **Requisito:** Compilar el WAT aprobado con wabt (devDependency exacta, script `build:wasm`) a `labs/vite/public/potencia.wasm`. Cargarlo con `WebAssembly.instantiateStreaming` y calcular la potencia sumando las medias y redondeando al final, con fallback a JavaScript que diga qué motor se usó. Mostrarlo en el laboratorio Vite con una forma de forzar el fallo solo en desarrollo. Probar la paridad WASM/JS y el fallback. Medir con honestidad la carga, el tamaño y el cálculo, y documentarlo.
 - **Dónde:**
@@ -699,7 +700,7 @@ Para una media de tres números, WASM no compensa: pagar la carga y cruzar de JS
 - **Decisión propia:** No di por hecho que WASM fuera más rápido. La primera medición sí decía que WASM ganaba (0,1 ms frente a 0,4 ms con 1 000 equipos), pero comparaba cosas distintas: `resumirEquipo` también suma costes y lista roles, y `performance.now()` en el navegador solo mide de 0,1 en 0,1 ms. Añadí una columna con el mismo bucle en JS. Ahora cada medida repite el cálculo hasta cubrir 100 000 equipos, hace una pasada de calentamiento y rota el orden de los motores. Con eso WASM empata o pierde, y lo escribí así. Antes de llamar a `instantiateStreaming` miro `respuesta.ok`: un 404 da un motivo claro («HTTP 404») en vez de un error de MIME. Compruebo que `media` sea una función de 3 parámetros antes de usarla, porque las exportaciones llegan sin tipo y no quería usar `as`. `?wasm=roto` solo funciona con `import.meta.env.DEV`, para que nadie pueda romper la app publicada con un enlace. La medición va en un chunk aparte para no pesar en la app normal. La lint fallaba por la carpeta `dist` del laboratorio de signals: era un fallo del paso 23 que no se vio porque allí la lint corrió antes del build, y lo corregí ignorando `**/dist`.
 - **Commit:** 02a50ce
 
-## Módulo 6 · Performance web
+## 6.1 · Performance web
 
 - **Requisito:** Medir primero, sin tocar el código: Lighthouse móvil ×3 en `/` y `/catalogo` (LCP, CLS, TBT y su mediana), JS por ruta, análisis del bundle y peticiones al catálogo en una navegación típica. Después, usar la caché aprobada solo para el catálogo público en el cliente, con un botón «Actualizar». Aplicar carga diferida donde tenga sentido y `next/image` en retratos y portada con prioridad y tamaños declarados. Repetir la medición y documentar el antes y el después con sus limitaciones.
 - **Dónde:**
@@ -730,7 +731,7 @@ Cargar Zod solo cuando hace falta sacó unos 60 KB del JS que bloquea la primera
 - **Decisión propia:** En la primera medición vi un script de 159 KB que no era de la app: lo inyectaba el antivirus del equipo (Kaspersky). Cambié el script para contar solo el JS servido por la app y volví a medir el antes completo, todavía sin cambios de código, para que las dos mediciones usaran el mismo script. Lighthouse marcaba el retrato de Voltaria como LCP de `/catalogo`, y el informe mostraba el atlas de 3,3 MB. Por eso empecé por las imágenes y no por el JS. En Next 16 `priority` está obsoleto: usé `preload`, `loading="eager"` y `fetchPriority="high"`, como dice la documentación instalada. La API no tiene una imagen de la ciudad (probé varias rutas y devuelven HTML), así que la portada usa el atlas de cuerpos completos. No usé `next/dynamic` en «Guardar equipo» porque se ve al cargar, y la guía de Next dice que eso se importa normal. Lo que sí diferí fue Zod, que el proveedor de sesión metía en todas las rutas. La caché es solo para los héroes y se usa solo en el navegador, porque en el servidor una variable de módulo se comparte entre personas. Al revisar el JS transferido vi que en `/` casi no bajaba. La causa es que los enlaces precargan el código de `/formacion`, que incluye Zod. Lo escribí como limitación en vez de presentarlo como ahorro. `next analyze export` falló en el después porque su salida pasó de 1 MB (el límite de `spawnSync`); subí el límite en el script.
 - **Commit:** 891c2f0 (medición antes, sin cambios de código) y 465e0a1 (cambios y medición después)
 
-## Módulo 6 · Desarrollo asistido por IA
+## 6.2 · Desarrollo asistido por IA
 
 - **Requisito:** Usar `normalizarIds` (aprobado) para validar una selección importada, sin ocultar los errores del formulario. Probarla y documentar por qué se rechazó la propuesta de IA `valor.map(Number).filter(Boolean)`. Registrar en [docs/ia.md](ia.md) tres usos reales de IA (problema, prompt, fragmento, revisión y prueba), la sugerencia rechazada y cómo se usó la IA en general.
 - **Dónde:**
@@ -762,7 +763,7 @@ Los usos de [docs/ia.md](ia.md) muestran lo mismo: probar lo que sugiere la IA, 
 - **Decisión propia:** `normalizarIds` se usa solo en la importación, no en «Guardar equipo». Ese formulario tiene sus propias reglas en Zod (presupuesto, roles, mínimo 2), y limpiar los ids antes ocultaría esos errores. La razón de cada descarte se calcula recorriendo la entrada a la par del resultado de `normalizarIds`. Así la función aprobada decide qué se acepta y la pantalla solo lo explica. La importación reemplaza el equipo con `vaciar` y `añadir`, para que el reducer siga mandando. Si ningún id sirve, no toca el equipo que había. La propuesta rechazada está en un fixture de JS plano, con un `.d.ts` que acepta `unknown`, porque así se prueba tal cual llegó (incluido el `TypeError`) sin `any` ni `as`. Los prompts y fragmentos de los usos están reconstruidos a partir de las evidencias y de git, y lo digo al principio de [docs/ia.md](ia.md). Antes de escribir por qué fallaba el «Copy as fetch» del paso 19 comprobé las cabeceras CORS de la API.
 - **Commit:** b8342c9
 
-## Módulo 6 · CI/CD y DevOps
+## 6.3 · CI/CD y DevOps
 
 - **Requisito:** Usar el workflow aprobado («Calidad», en `push` y `pull_request`, job `verificar`). Debe hacer checkout y preparar Node antes de instalar, y ejecutar `npm ci`, lint, typecheck, test y build en orden, sin ignorar errores. Incluir `apps/web` y `labs/signals`. Demostrar que un fallo bloquea la integración. Proteger `main` para que solo se fusione con el check en verde, porque de ahí despliega Vercel. Documentarlo en [docs/ci.md](ci.md).
 - **Dónde:**
@@ -786,7 +787,7 @@ Vercel desplegará `main` en el paso 28, así que a producción solo llega códi
 - **Decisión propia:** Los cinco comandos aprobados se quedan tal cual y en su orden. Lo que la plataforma pide además (app web, signals) va en pasos nuevos después de `npm run build`, para que cada fallo se vea con su propio nombre. Agregué `build:wasm` y `format:check` porque en los pasos 24 y 25 fueron justo los que se rompían sin que lo notara. `NEXT_PUBLIC_NEXO_API` es pública (llega al navegador), así que va como `env` del workflow y no como secreto. Antes, `apps/web` funcionaba solo porque `config.ts` tiene un valor por defecto. En la protección activé `enforce_admins`: si no, como dueña del repositorio podría fusionar con el check en rojo, y ya no sería cierto que a main solo llega código en verde. No pedí revisiones para poder fusionar sola. Rompí la prueba en la rama y no en main, y la revertí con un commit nuevo en vez de borrar el commit, para no reescribir historial y para que las tres ejecuciones queden enlazadas.
 - **Commit:** 7d54626 (workflow) y f4d24a3 (docs/ci.md, protección de main y evidencia)
 
-## Módulo 6 · Despliegue en producción
+## 6.4 · Despliegue en producción
 
 - **Requisito:** Publicar el frontend (`apps/web`) en un proveedor con HTTPS desde `main`, con la prueba de humo `comprobarPublicacion` (aprobada), las variables de entorno documentadas solo por su nombre, un plan de rollback y su ensayo. La API, la base de datos y la autenticación son de la docente y no se despliegan.
 - **Dónde:**
@@ -812,7 +813,7 @@ El rollback en Vercel no reconstruye: promueve un deployment anterior, por eso e
 - **Decisión propia:** No agregué un archivo vercel.json: `apps/web/next.config.ts` ya fija `turbopack.root` en la raíz del monorepo, y en un clon limpio el Install Command y el build funcionan sin él. Al repetir esa prueba después de los pasos 30–36 vi que «Include files outside the root directory» ya no solo hace falta por `packages/dominio`: `globals.css` importa también `packages/estilos`. Lo anoté en `docs/despliegue.md`. La URL de la API se pasa como argumento o sale de `NEXT_PUBLIC_NEXO_API`, la misma variable que usa la app, para no tener dos fuentes. Las tablas de producción quedan en «pendiente» en vez de rellenarse con resultados locales: una prueba en `localhost` no demuestra que la publicación funcione. La prueba de humo y las rutas usan `https://nexo-s3.vercel.app` y no la URL del deployment (`nexo-s3-22oabl912-…`): esa responde 302 al inicio de sesión de Vercel por la protección de deployments, y quien usa la app entra por el dominio de producción. Antes comprobé que ese dominio sirve esta app y no otro proyecto con el mismo nombre (pie «NEXO · Reto 04 · Frontend Universidad de Caldas»).
 - **Commit:** 1061934 (paso 28; fusionado en main con el PR #22, merge 552987f)
 
-## Módulo 6 · Profesionalización frontend
+## 6.6 · Profesionalización frontend
 
 - **Requisito:** Usar `revisarEntrega` (aprobado) con un script que lea las 29 evidencias de este archivo y corregir los huecos que encuentre. Revisar las 29 secciones (formato, rutas y símbolos que existan en main, pendientes antiguos) y agregar una matriz resumen. Resolver por qué fallaba la prueba de recorrido E2E. Dejar un README ejecutable, licencias, incidencias reales y un guion de demo con una mejora tras feedback.
 - **Dónde:**
