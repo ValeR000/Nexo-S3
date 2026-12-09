@@ -42,12 +42,18 @@ export function App() {
   return (
     <EquipoContext.Provider value={{ ids, despachar }}>
       <main>
-        <header>
-          <p>RETO 04 / MI LABORATORIO</p>
+        {/* Portada con las clases globales de packages/estilos/base.css (paso 33). */}
+        <header className="superficie">
+          <p className="kicker">Reto 04 / Mi laboratorio</p>
           <h1>NEXO</h1>
           <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
         </header>
-        <button type="button" aria-expanded={verCatalogo} onClick={() => setVerCatalogo((visible) => !visible)}>
+        <button
+          type="button"
+          className="boton-primario"
+          aria-expanded={verCatalogo}
+          onClick={() => setVerCatalogo((visible) => !visible)}
+        >
           {verCatalogo ? "Ocultar catálogo" : "Mostrar catálogo"}
         </button>
         {MEDIR_WASM && (
