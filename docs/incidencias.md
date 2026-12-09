@@ -81,3 +81,11 @@
 - Impacto: un `lista: false` de `npm run humo` desde ese equipo no prueba que la publicación esté caída. Hay que repetir o comprobar desde otra red antes de decidir un rollback.
 - Corrección: en ese equipo, ejecutar `npm run humo` con `NODE_OPTIONS=--use-system-ca` (en PowerShell: `$env:NODE_OPTIONS = "--use-system-ca"`) y repetir la prueba si solo falla la API. No se desactiva la verificación TLS (`NODE_TLS_REJECT_UNAUTHORIZED=0`), porque aceptaría cualquier certificado.
 - Estado: resuelta (procedimiento); la intermitencia de la API es externa.
+
+## INC-13 · La prueba de recorrido formaba un equipo sin el rol Control
+- Fecha: 2026-12-09 (prueba de recorrido contra https://nexo-s3.vercel.app)
+- Qué pasó: el paso 3 de `tests/e2e/recorrido.spec.ts` («Guardar el equipo en la API») falló sin el mensaje «Equipo guardado». La instantánea del fallo mostraba el formulario con «Faltan roles requeridos por la misión: Control.», y el trace, que no hubo ningún `POST /equipos`. No era la red ni la API: la app bloqueó el guardado, como debe con un equipo inválido.
+- Causa: el botón de cada tarjeta cambiaba su texto de «Reclutar» a «Retirar» al reclutar. La prueba pulsa el primer y el segundo botón «Reclutar», pero vuelve a buscarlos después de cada clic, así que el segundo ya no era el de Órbita (Control) sino el de Cobalto (Soporte). Voltaria + Cobalto no cubre la misión 1, que pide Vanguardia y Control.
+- Corrección (en la app, sin tocar la prueba de la docente): «Reclutar» es un botón de alternancia con `aria-pressed` y el mismo nombre accesible en los dos estados (`apps/web/components/TarjetaHeroe.tsx`). Un lector de pantalla oye «Reclutar, botón, presionado», y otro clic retira al héroe; «Retirar» con nombre propio sigue en los puestos del escuadrón. `tests/TarjetaHeroe.test.tsx` repite la secuencia de la prueba de recorrido: con el código anterior el equipo queda en Voltaria + Cobalto y la prueba falla.
+- Visto de paso en el mismo trace: al cargar `/formacion/1`, `AsignarEquipo` pide `GET /equipos` y `GET /asignaciones` con el token vacío mientras la sesión se restaura de `sessionStorage` (dos 401), y repite con 200 en cuanto llega el token. No cierra la sesión (`atenderRechazo` ignora un 401 sin token) ni influyó en el fallo.
+- Estado: corregida en el código; falta volver a correr la prueba de recorrido con la cuenta de la estudiante.

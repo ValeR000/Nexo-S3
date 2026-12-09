@@ -7,7 +7,8 @@ import styles from "./TarjetaHeroe.module.css";
 type Props = {
   heroe: Heroe;
   seleccionada?: boolean;
-  // Si llega, la tarjeta muestra «Reclutar» (o «Retirar» si ya está en el equipo). En el catálogo no llega.
+  // Si llega, la tarjeta muestra el botón «Reclutar», que alterna: aria-pressed dice si el héroe ya está en el
+  // equipo y otro clic lo retira. En el catálogo no llega.
   onAlternar?: (heroe: Heroe) => void;
   // true cuando el equipo ya tiene 4 héroes y este no está en él.
   bloqueada?: boolean;
@@ -34,13 +35,19 @@ export function TarjetaHeroe({ heroe, seleccionada = false, onAlternar, bloquead
         </h3>
         <Estadisticas heroe={heroe} />
         {onAlternar && (
+          // Botón de alternancia: el nombre accesible es siempre «Reclutar» y aria-pressed anuncia el estado
+          // («Reclutar, botón, presionado»). Antes el texto cambiaba a «Retirar»: quien buscaba los botones
+          // «Reclutar» de la lista (un lector de pantalla o la prueba de recorrido) veía cómo se desplazaban
+          // tras cada clic. Retirar con su propio nombre sigue en los puestos del escuadrón (PuestosEscuadron).
           <button
             type="button"
             className="boton-primario"
+            aria-pressed={seleccionada}
             disabled={!seleccionada && bloqueada}
             onClick={() => onAlternar(heroe)}
           >
-            {seleccionada ? "Retirar" : "Reclutar"}
+            {seleccionada && <span aria-hidden="true">✓ </span>}
+            Reclutar
           </button>
         )}
       </div>
