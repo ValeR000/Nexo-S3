@@ -17,6 +17,7 @@ export const metadata: Metadata = { title: "Campaña" };
 export default async function Campana() {
   const { heroes, misiones } = interpretarCatalogo(await cargarCatalogoServidor(API_NEXO));
   return (
+    
     <main id="contenido" tabIndex={-1} className={`pagina ${estilos.campana}`}>
       <section aria-labelledby="titulo-portada" className={estilos.portada}>
         {/* Paso 25: imagen de portada con next/image. Rediseño: la ilustración de la referencia (la sirve la docente
@@ -51,6 +52,11 @@ export default async function Campana() {
           <p>01 / Protocolo amanecer</p>
           <p>
             {heroes.length} agentes · {misiones.length} misiones
+
+            totalMisiones: {misiones.length},
+            presupuestoTotal: {misiones.reduce((suma, mision) => suma + mision.presupuesto, 0 )},
+            objetivoMayor: {misiones.reduce((mayor, mision) => Math.max(mayor, mision.objetivo), 0)},
+            rolesRequeridos: {[...new Set(misiones.flatMap((mision) => mision.rolesRequeridos))]},
           </p>
         </div>
       </section>
@@ -69,6 +75,8 @@ export default async function Campana() {
         </div>
         <MisionesCampana misiones={misiones} />
       </section>
+
+
     </main>
   );
 }
