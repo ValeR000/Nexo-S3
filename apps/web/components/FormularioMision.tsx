@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
@@ -32,8 +33,11 @@ function ErrorCampo({ id, mensaje }: { id: string; mensaje: string | undefined }
 // «Publicar misión» (paso 20, vista de coordinación): React Hook Form + zodResolver(esquemaMisionEntrada), según el
 // contrato «MisionEntrada» del openapi. Solo envía si la validación pasa. La API decide el permiso:
 // 403 → «Acceso denegado»; 400 → su mensaje en el formulario (setError) sin borrar lo escrito; 401 → login.
+// Tras un 201, router.refresh() vacía la caché del router del cliente: sin eso, volver a la Campaña con un
+// enlace mostraba la lista que el navegador ya tenía, sin la misión nueva, aunque la API ya la devolvía.
 export function FormularioMision({ lugares }: { lugares: Lugar[] }) {
   const { token, atenderRechazo } = useSesion();
+  const router = useRouter();
   const [publicada, setPublicada] = useState<Mision | null>(null);
   const [fallo, setFallo] = useState<Fallo | null>(null);
   const {
@@ -54,6 +58,7 @@ export function FormularioMision({ lugares }: { lugares: Lugar[] }) {
       const mision = await publicarMision(token, datos);
       setPublicada(mision);
       reset({ nombre: "", rolesRequeridos: [] });
+      router.refresh();
     } catch (error: unknown) {
       if (atenderRechazo(error)) return;
       if (esErrorHttp(error) && error.status === 400) {

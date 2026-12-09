@@ -56,9 +56,11 @@ describe("revisarEntrega (código aprobado)", () => {
 });
 
 describe("lectura de docs/evidencias.md (scripts/evidencias.ts)", () => {
+  // Cada sección se titula «## <número> · <tema>»; el número sale de TEMAS.
+  const numeroDe = (titulo: string) => TEMAS.find((tema) => tema.titulo === titulo)?.numero ?? "?";
   const seccion = (titulo: string, donde: string, prueba = "- `tests/a.test.ts` pasa.") =>
     [
-      `## Módulo 3 · ${titulo}`,
+      `## ${numeroDe(titulo)} · ${titulo}`,
       "",
       "- **Requisito:** algo.",
       "- **Dónde:**",
@@ -83,7 +85,7 @@ describe("lectura de docs/evidencias.md (scripts/evidencias.ts)", () => {
 
   it("lee los campos de cada sección, incluidas las líneas que siguen al título del campo", () => {
     const [leida] = leerSecciones(seccion("Spread y rest", "  - `packages/dominio/filtrar.ts` → `filtrarHeroes`"));
-    expect(leida.titulo).toBe("Módulo 3 · Spread y rest");
+    expect(leida.titulo).toBe("3.4 · Spread y rest");
     expect(leida.campos["Dónde"]).toContain("`filtrarHeroes`");
     expect(leida.campos.Commit).toBe("abc1234");
   });
@@ -97,6 +99,15 @@ describe("lectura de docs/evidencias.md (scripts/evidencias.ts)", () => {
     expect(problemas).toEqual([]);
   });
 
+  it("solo reconoce el título «número · tema»: el formato antiguo o un número equivocado no cuentan", () => {
+    const valida = seccion("Spread y rest", "  - `packages/dominio/filtrar.ts` → `filtrarHeroes`");
+    const antigua = valida.replace("## 3.4 · ", "## Módulo 3 · ");
+    const otroNumero = valida.replace("## 3.4 · ", "## 3.5 · ");
+    expect(armarEvidencias(valida, existe).evidencias).toHaveLength(1);
+    expect(armarEvidencias(antigua, existe).evidencias).toEqual([]);
+    expect(armarEvidencias(otroNumero, existe).evidencias).toEqual([]);
+  });
+
   it("una ruta que no existe deja la evidencia sin ruta y se anota como problema", () => {
     const texto = seccion("Spread y rest", "  - `labs/vite/src/Viejo.tsx` → `Viejo`");
     const { evidencias, problemas } = armarEvidencias(texto, existe);
@@ -108,7 +119,7 @@ describe("lectura de docs/evidencias.md (scripts/evidencias.ts)", () => {
   });
 
   it("una sección de plantilla vacía queda incompleta y anota cada campo que falta", () => {
-    const vacia = "## Módulo 6 · Despliegue en producción\n\n- **Requisito:**\n- **Commit:**\n";
+    const vacia = "## 6.4 · Despliegue en producción\n\n- **Requisito:**\n- **Commit:**\n";
     const { evidencias, problemas } = armarEvidencias(vacia, existe);
     expect(evidencias).toEqual([{ paso: 27, ruta: "", simbolo: "", prueba: "" }]);
     expect(problemas).toHaveLength(6);

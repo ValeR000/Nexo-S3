@@ -6,6 +6,10 @@ import { FormularioMision } from "../apps/web/components/FormularioMision";
 import { RequiereSesion } from "../apps/web/components/RequiereSesion";
 import { SesionProveedor, useSesion } from "../apps/web/context/sesion";
 
+// next/navigation simulado: registra router.refresh para comprobar que la Campaña se vuelve a pedir.
+const refrescar = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: refrescar, push: vi.fn() }) }));
+
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>,
 }));
@@ -13,6 +17,7 @@ vi.mock("next/link", () => ({
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  refrescar.mockClear();
 });
 
 const lugares = [
@@ -114,6 +119,8 @@ describe("Formulario «Publicar misión» (coordinación, paso 20)", () => {
       objetivo: 180,
       rolesRequeridos: ["Vanguardia", "Control"],
     });
+    // Sin refresh, la Campaña seguía mostrando la lista que el router del cliente ya tenía en caché.
+    expect(refrescar).toHaveBeenCalledTimes(1);
   });
 
   it("operador: ve «Acceso solo para coordinación»; si intenta publicar, la API responde 403 y se muestra «Acceso denegado»", async () => {
@@ -138,5 +145,6 @@ describe("Formulario «Publicar misión» (coordinación, paso 20)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("La API rechazó la misión: Lugar inexistente");
     expect(screen.getByLabelText("Nombre de la misión")).toHaveValue("  Rescate del puerto ");
     expect(screen.getByLabelText("Presupuesto (1 a 1000)")).toHaveValue(100);
+    expect(refrescar).not.toHaveBeenCalled();
   });
 });

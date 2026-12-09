@@ -82,6 +82,21 @@ describe("interpretarCatalogo (valida el unknown de /catalogo)", () => {
     expect(interpretarCatalogo(datos)).toEqual({ heroes: [voltaria], misiones: [apagon] });
   });
 
+  it("conserva una misión publicada por coordinación, que llega sin riesgo ni descripcion", () => {
+    // Forma real de la misión n.º 7 en /catalogo tras un POST /misiones (2026-12-09).
+    const publicada = {
+      nombre: "Defensa del Puerto Cristal",
+      lugarId: 1,
+      presupuesto: 120,
+      objetivo: 200,
+      rolesRequeridos: ["Vanguardia", "Control", "Soporte"],
+      id: 7,
+    };
+    const { misiones } = interpretarCatalogo({ heroes: [], misiones: [apagon, publicada] });
+    expect(misiones.map((mision) => mision.id)).toEqual([1, 7]);
+    expect(misiones[1].nombre).toBe("Defensa del Puerto Cristal");
+  });
+
   it("lanza ErrorValidacion con la ruta del campo inválido", () => {
     const datos = { heroes: [{ ...voltaria, coste: "18" }], misiones: [] };
     expect(() => interpretarCatalogo(datos)).toThrow(ErrorValidacion);
