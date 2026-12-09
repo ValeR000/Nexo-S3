@@ -1,6 +1,29 @@
 /* Estilos mínimos del esqueleto. Usan tus tokens cuando existen (pasos 30 a 35)
    y un valor de respaldo mientras tanto. Al terminar, mueve lo que sirva a tus
    módulos CSS y borra este archivo y su import en layout.tsx. */
+
+/* Paso 35: lo que la app aún necesitaba del globals.css de create-next-app, ahora con tokens. globals.css
+   solo importa el sistema de diseño (packages/estilos) y conecta las fuentes de next/font. */
+html {
+  height: 100%;
+  color-scheme: dark;
+}
+body {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a {
+  color: var(--color-acento);
+  text-underline-offset: 0.2em;
+}
+/* Paso 20: error de validación junto a su campo (texto-peligro sobre el fondo: 10.71). */
+.error-campo {
+  color: var(--color-texto-peligro);
+  margin-top: var(--espacio-1);
+}
 .pagina {
   max-width: var(--ancho-maximo, 1440px);
   margin: 0 auto;
@@ -24,6 +47,11 @@
 .cabecera-app a {
   color: inherit;
   text-decoration: none;
+}
+/* «Ingresar» es un enlace con .boton-primario: la regla anterior pesa más y le quitaba el texto oscuro
+   (texto claro sobre lima, 1.15:1). Sobre-acento sobre acento: 12.43. */
+.cabecera-app .boton-primario {
+  color: var(--color-sobre-acento);
 }
 .cabecera-app nav a[aria-current="page"] {
   color: var(--color-acento, #5b7d1f);
