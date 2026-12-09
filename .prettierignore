@@ -38,3 +38,4 @@ packages/estilos/escalas.css
 packages/estilos/base.css
 packages/estilos/contraste.ts
 apps/web/app/globals.css
+apps/web/components/TarjetaHeroe.module.css

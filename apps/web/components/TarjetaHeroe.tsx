@@ -2,6 +2,7 @@ import type { Heroe } from "@dominio/tipos";
 import { EnlaceHeroe } from "./EnlaceHeroe";
 import { Estadisticas } from "./Estadisticas";
 import { Retrato } from "./Retrato";
+import styles from "./TarjetaHeroe.module.css";
 
 type Props = {
   heroe: Heroe;
@@ -16,30 +17,29 @@ type Props = {
 
 // Tarjeta de un héroe (pasos 2 y 15, conectada a los datos en el paso 17). Recibe los datos por props;
 // no hace peticiones. El nombre enlaza al expediente con EnlaceHeroe.
-// Paso 36: los estilos definitivos van en TarjetaHeroe.module.css; por ahora solo la disposición mínima.
+// Paso 36: estilos en TarjetaHeroe.module.css, solo con tokens; «Reclutar» usa la clase global boton-primario.
 export function TarjetaHeroe({ heroe, seleccionada = false, onAlternar, bloqueada = false, prioridad = false }: Props) {
   return (
     <article
       aria-label={`Ficha de ${heroe.nombre}`}
-      style={{
-        display: "flex",
-        gap: "1rem",
-        padding: "0.75rem",
-        border: seleccionada ? "2px solid currentColor" : "1px solid #8a8a8a",
-        borderRadius: 8,
-      }}
+      className={`${styles.tarjeta} ${seleccionada ? styles.seleccionada : ""}`}
     >
-      <Retrato heroe={heroe} prioridad={prioridad} />
-      <div>
-        <h3>
-          <EnlaceHeroe heroe={heroe} />
-        </h3>
-        <p>
+      <div className={styles.cuerpo}>
+        <Retrato heroe={heroe} prioridad={prioridad} />
+        <p className={styles.rol}>
           {heroe.rol} · {heroe.coste} créditos
         </p>
+        <h3 className={styles.nombre}>
+          <EnlaceHeroe heroe={heroe} />
+        </h3>
         <Estadisticas heroe={heroe} />
         {onAlternar && (
-          <button type="button" disabled={!seleccionada && bloqueada} onClick={() => onAlternar(heroe)}>
+          <button
+            type="button"
+            className="boton-primario"
+            disabled={!seleccionada && bloqueada}
+            onClick={() => onAlternar(heroe)}
+          >
             {seleccionada ? "Retirar" : "Reclutar"}
           </button>
         )}
