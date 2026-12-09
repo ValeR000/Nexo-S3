@@ -60,7 +60,11 @@ describe("Dialogo", () => {
     abrir.focus();
     fireEvent.click(abrir);
     expect(dialogo()).toHaveAttribute("open");
-    fireEvent.keyDown(dialogo(), { key: "Escape" });
+    // En el navegador, Esc en un <dialog> modal lanza "cancel"; jsdom no lo hace, así que se lanza aquí.
+    const cancelar = new Event("cancel", { cancelable: true });
+    fireEvent(dialogo(), cancelar);
+    // El diálogo cancela el cierre nativo y lo cierra por el mismo camino que el botón (el padre cambia abierto).
+    expect(cancelar.defaultPrevented).toBe(true);
     expect(dialogo()).not.toHaveAttribute("open");
     expect(abrir).toHaveFocus();
   });

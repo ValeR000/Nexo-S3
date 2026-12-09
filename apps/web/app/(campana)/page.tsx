@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { interpretarCatalogo } from "@dominio/catalogo";
 import { API_NEXO } from "../../lib/config";
 import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
 import estilos from "./campana.module.css";
+
+export const metadata: Metadata = { title: "Campaña" };
 
 // Campaña: portada y misiones. Componente de servidor (paso 16): carga las misiones con
 // cargarCatalogoServidor(API_NEXO) en cada petición (no-store) y las valida con Zod antes de dibujarlas.
@@ -13,7 +16,7 @@ export default async function Campana() {
   const { misiones } = interpretarCatalogo(await cargarCatalogoServidor(API_NEXO));
   const primera = misiones.at(0);
   return (
-    <main className="pagina">
+    <main id="contenido" tabIndex={-1} className="pagina">
       <section aria-labelledby="titulo-portada">
         <p className="kicker">Ciudad Nexo / Sector 07</p>
         <h1 id="titulo-portada">Forma tu escuadrón. Protege la ciudad.</h1>

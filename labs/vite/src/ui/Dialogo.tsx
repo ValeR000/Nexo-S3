@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react";
+import { useEffect, useId, useRef, type ReactNode, type SyntheticEvent } from "react";
 
 type Props = {
   abierto: boolean;
@@ -28,21 +28,16 @@ export function Dialogo({ abierto, titulo, onCerrar, children }: Props) {
     }
   }, [abierto]);
 
-  // Esc: lo gestiono yo para que el padre se entere y el cierre siga el mismo camino que el botón.
-  const alPulsarTecla = (evento: KeyboardEvent<HTMLDialogElement>) => {
-    if (evento.key === "Escape") {
-      evento.preventDefault();
-      onCerrar();
-    }
-  };
-  // "cancel" lo lanza el navegador si el diálogo se cierra por otra vía (por ejemplo, el botón Atrás en Android).
+  // Esc: el navegador lanza "cancel" en el <dialog> (también con el botón Atrás en Android). Se cancela el cierre
+  // nativo y se avisa al padre, para que el cierre siga el mismo camino que el botón, como en ConfirmarDialogo y
+  // BriefingEnDialogo. Sin onKeyDown: el <dialog> no es un elemento interactivo (jsx-a11y strict).
   const alCancelar = (evento: SyntheticEvent<HTMLDialogElement>) => {
     evento.preventDefault();
     onCerrar();
   };
 
   return (
-    <dialog ref={dialogo} aria-labelledby={idTitulo} onKeyDown={alPulsarTecla} onCancel={alCancelar}>
+    <dialog ref={dialogo} aria-labelledby={idTitulo} onCancel={alCancelar}>
       <h2 id={idTitulo}>{titulo}</h2>
       {children}
       <div className="acciones">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Acerca de NEXO",
+  title: "Acerca",
   description: "Qué es NEXO y las reglas para formar un escuadrón.",
 };
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 // Si una regla cambia, se cambia aquí y se vuelve a hacer el build.
 export default function Acerca() {
   return (
-    <main className="pagina">
+    <main id="contenido" tabIndex={-1} className="pagina">
       <p className="kicker">Central de héroes</p>
       <h1>Acerca de NEXO</h1>
       <p>

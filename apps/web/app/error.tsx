@@ -15,9 +15,14 @@ export default function ErrorApp({ error, retry }: Props) {
   useEffect(() => {
     console.error(error);
   }, [error]);
+  // WCAG 2.4.2: un componente cliente no puede exportar metadata. Se pone el título al montar; un <title> en el
+  // JSX quedaría junto al que Next ya escribió con la metadata de la ruta (dos <title> en el <head>).
+  useEffect(() => {
+    document.title = "Error al cargar · NEXO";
+  }, []);
   const digest = error instanceof Error && "digest" in error ? String(error.digest) : null;
   return (
-    <main className="pagina">
+    <main id="contenido" tabIndex={-1} className="pagina">
       <div role="alert">
         <h1>No se pudo cargar esta página</h1>
         <p>La API docente no respondió como se esperaba. Revisa tu conexión e inténtalo de nuevo.</p>
