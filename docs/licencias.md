@@ -36,8 +36,8 @@ MIT y Apache-2.0 permiten usar, modificar y distribuir el código, conservando e
 | Recurso | Origen | Uso |
 | --- | --- | --- |
 | Arte de los héroes (retratos y cuerpos completos en atlas) | API docente: `https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/` y el catálogo `/api/nexo/v1/catalogo` | Uso educativo permitido por el enunciado del reto NEXO. No se copia al repositorio: se carga desde la API (con `next/image`, solo desde esa carpeta; `apps/web/next.config.ts` → `images.remotePatterns`). No se usa fuera del reto. |
-| DM Sans | Google Fonts (Colophon Foundry) | SIL Open Font License 1.1: libre para usar, incluir y redistribuir, sin venderla sola. Prevista en el paso 35 con `next/font` (ver el comentario en `apps/web/app/layout.tsx`). |
-| Space Grotesk | Google Fonts (Florian Karsten) | SIL Open Font License 1.1, con las mismas condiciones. Prevista en el paso 35 con `next/font`. |
+| DM Sans | Google Fonts (Colophon Foundry) | SIL Open Font License 1.1: libre para usar, incluir y redistribuir, sin venderla sola. Se usa desde el paso 35 con `next/font` en `apps/web/app/layout.tsx` (texto). |
+| Space Grotesk | Google Fonts (Florian Karsten) | SIL Open Font License 1.1, con las mismas condiciones. Se usa desde el paso 35 con `next/font` (títulos). |
 
 `next/font` descarga las fuentes al construir y las sirve desde el propio sitio, así que el navegador no las pide a Google.
 

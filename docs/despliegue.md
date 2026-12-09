@@ -18,7 +18,7 @@ Solo se publica el frontend (`apps/web`). La API, la base de datos y la autentic
 |---|---|
 | Framework Preset | Next.js (lo detecta solo) |
 | Root Directory | `apps/web` |
-| Include files outside the root directory in the Build Step | Activada: la app importa `packages/dominio`, que está fuera de `apps/web`. |
+| Include files outside the root directory in the Build Step | Activada: la app importa `packages/dominio` y, desde el paso 35, los CSS de `packages/estilos` (`apps/web/app/globals.css`); los dos están fuera de `apps/web`. |
 | Install Command (Override) | `npm install --prefix ../.. && npm install` |
 | Build Command | Sin cambios (`next build`, el script `build` de `apps/web`) |
 | Output Directory | Sin cambios (`.next`) |
@@ -26,7 +26,7 @@ Solo se publica el frontend (`apps/web`). La API, la base de datos y la autentic
 
 `apps/web/next.config.ts` ya trae `turbopack.root` apuntando a la raíz del monorepo. El lockfile (`package-lock.json`) y las dependencias compartidas, como `zod`, están en la raíz. Por eso el Install Command instala primero la raíz.
 
-Antes de publicar, lo comprobé en un clon limpio del repositorio: en `apps/web`, el Install Command y después `npm run build`. La instalación no cambió el lockfile y el build generó las 9 rutas sin avisos.
+Antes de publicar, lo comprobé en un clon limpio del repositorio: en `apps/web`, el Install Command y después `npm run build`. La instalación no cambió el lockfile y el build generó las 9 rutas sin avisos. Lo repetí el 2026-12-09, después de los pasos 30–36 (sistema de diseño y `next/font`), con el mismo resultado.
 
 ### Variables de entorno (solo nombres)
 
@@ -43,6 +43,8 @@ No aplica. La base de datos es de la docente, detrás de la API; este proyecto n
 ## Prueba de humo
 
 Se hace en una ventana privada con la URL de producción. Resultado: _pendiente_.
+
+Antes de publicar (local, 2026-12-09): con la app construida desde main y `next start`, `npm run humo -- http://localhost:3456 https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2` → `{"lista":true,"frontend":200,"api":200}`. No sustituye a la prueba en producción.
 
 | Comprobación | Resultado |
 |---|---|
