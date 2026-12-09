@@ -5,7 +5,7 @@ import type { Heroe, Mision } from "@dominio/tipos";
 import { useEquipo } from "../context/equipo";
 import { AsignarEquipo } from "./AsignarEquipo";
 import { GuardarEquipo } from "./GuardarEquipo";
-import { Pendiente } from "./Pendiente";
+import { PuestosEscuadron } from "./PuestosEscuadron";
 
 type Props = {
   misionId: number;
@@ -24,10 +24,7 @@ export function PanelEquipo({ misionId, heroes, mision }: Props) {
       <p className="kicker">
         Misión {misionId} · {ids.length} de 4 héroes
       </p>
-      <Pendiente pasos={[10, 6]} titulo="Puestos del escuadrón">
-        Muestra los cuatro puestos con los héroes de ids y un botón para retirar cada uno. El reducer del paso 10 impide
-        repetidos y un quinto integrante.
-      </Pendiente>
+      <PuestosEscuadron heroes={heroes} />
       <GuardarEquipo heroes={heroes} mision={mision} onGuardado={() => setVersion((numero) => numero + 1)} />
       {/* Paso 22: «Asignar a la misión» usa la mutación GraphQL asignarEquipo. */}
       <AsignarEquipo misionId={misionId} version={version} />

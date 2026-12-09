@@ -1,0 +1,8 @@
+/* Paso 36: rejilla de TarjetaHeroe; una columna en móvil y tantas de 15rem como quepan después. */
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--espacio-4);
+  padding: 0;
+  list-style: none;
+}

@@ -32,7 +32,7 @@ export function Retrato({ heroe, ancho = 96, prioridad = false }: Props) {
         aspectRatio: "3 / 4",
         flexShrink: 0,
         overflow: "hidden",
-        borderRadius: 6,
+        borderRadius: "var(--radio-sm)",
       }}
     >
       <Image

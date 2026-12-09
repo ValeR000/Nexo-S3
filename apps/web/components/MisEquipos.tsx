@@ -17,6 +17,7 @@ import { actualizarEquipo, eliminarEquipo, listarEquipos, obtenerEquipo, reempla
 import { esquemaIntegrantesTexto, esquemaNombreEquipo } from "../lib/formularioEquipo";
 import { AvisoApi } from "./AvisoApi";
 import { ConfirmarDialogo } from "./ConfirmarDialogo";
+import estilos from "./MisEquipos.module.css";
 
 type Datos = { equipos: Equipo[]; asignaciones: Asignacion[] };
 type Carga = { estado: "cargando" } | { estado: "error"; error: unknown } | { estado: "listo"; datos: Datos };
@@ -105,7 +106,7 @@ export function MisEquipos({ misiones }: { misiones: Mision[] }) {
         {equipos.length === 0 ? (
           <p>Todavía no tienes equipos. Forma uno en la campaña y pulsa «Guardar equipo».</p>
         ) : (
-          <ul style={{ display: "grid", gap: "1rem", listStyle: "none" }}>
+          <ul className={estilos.lista}>
             {equipos.map((equipo) => (
               <FilaEquipo
                 key={equipo.id}
@@ -258,7 +259,7 @@ function FilaEquipo({ equipo, token, onCambio, onEliminar }: PropsFila) {
   }
 
   return (
-    <li style={{ padding: "1rem", border: "1px solid #8a8a8a", borderRadius: 8 }}>
+    <li className="superficie">
       <h3>{equipo.nombre}</h3>
       <p>
         {equipo.integrantes.length} héroes (#{equipo.integrantes.join(", #")}) · {equipo.coste} créditos · potencia{" "}

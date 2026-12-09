@@ -24,6 +24,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "revisar-entrega": "tsx scripts/revisar-entrega.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "humo": "tsx scripts/humo.ts"

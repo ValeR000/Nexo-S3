@@ -18,6 +18,7 @@ tests/e2e/recorrido.spec.ts
 apps/web/next-env.d.ts
 # Código aprobado por la plataforma: se conserva exacto.
 apps/web/components/EnlaceHeroe.tsx
+packages/dominio/revisarEntrega.ts
 apps/web/lib/catalogoServidor.ts
 apps/web/lib/servicios.ts
 apps/web/lib/operaciones.ts
@@ -31,3 +32,11 @@ scripts/comprobarPublicacion.ts
 labs/signals/src/presupuesto.ts
 # Informes generados por scripts/performance/medir.mjs (Lighthouse, next analyze): se guardan tal cual.
 docs/mediciones
+# Sistema de diseño (pasos 30 a 36): archivos entregados por la plataforma, se conservan exactos.
+packages/estilos/primitivos.css
+packages/estilos/semanticos.css
+packages/estilos/escalas.css
+packages/estilos/base.css
+packages/estilos/contraste.ts
+apps/web/app/globals.css
+apps/web/components/TarjetaHeroe.module.css

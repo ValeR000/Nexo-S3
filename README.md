@@ -1,49 +1,105 @@
 # NEXO · Taller guiado
 
-Base ejecutable del laboratorio Vite. La aplicación final Next.js, los servicios y la base de datos se construyen durante el taller; no están resueltos en esta descarga.
+NEXO es el frontend de un cuartel de héroes. Se explora y se filtra el catálogo, se ve la ficha de cada héroe, se arma un equipo de hasta 4 integrantes para una misión y se validan su presupuesto y sus roles. Después se guarda en la API, se asigna a la misión y se recupera, edita o elimina; quien tiene rol coordinador ve además una vista de coordinación.
 
-## Inicio
+Es el reto 4 del curso de Frontend (taller de 36 pasos). **Solo es frontend:** la API, la base de datos y la autenticación son de la docente (`https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/`). Este repositorio no tiene backend.
 
-Usa Node 22.12 o superior. Abre esta carpeta en VS Code y ejecuta en su terminal:
+| | |
+| --- | --- |
+| Producción | _pendiente (paso 28, Vercel)_ |
+| Commit de entrega | _pendiente (se fija al cerrar la entrega)_ |
+| CI | GitHub Actions, workflow «Calidad» ([docs/ci.md](docs/ci.md)) |
+
+## Requisitos
+
+- Node **22.12 o superior** (`engines` en `package.json`; `.npmrc` tiene `engine-strict=true`).
+- npm 11, el que trae Node. El repositorio usa solo npm y un solo lockfile, `package-lock.json`.
+
+## Instalación
 
 ```sh
-npm install
-npm run dev
+npm ci
 ```
 
-Abre la URL que indica Vite. Debes ver 18 héroes o un error con reintento. Guarda package-lock.json y usa npm ci en las siguientes instalaciones.
+`npm ci` instala exactamente lo que dice `package-lock.json`, en la raíz y en los workspaces `apps/web` y `labs/signals`. No uses `npm install` salvo para cambiar dependencias.
 
-## Cada paso
+Variables de entorno: son URL públicas, no secretos. Copia los ejemplos:
 
-1. Completa el archivo en la guía.
-2. Ejecuta sus pruebas cuando estén disponibles.
-3. Crea o reemplaza el archivo en la ruta indicada, sin borrar tu trabajo previo.
-4. Importa el módulo donde se indica y comprueba el cambio visible.
-5. Ejecuta npm run typecheck y npm run build.
+```sh
+cp .env.example .env                       # VITE_NEXO_API (API v1, laboratorio Vite)
+cp apps/web/.env.example apps/web/.env.local   # NEXT_PUBLIC_NEXO_API (API v2, app Next.js)
+```
 
-Las pruebas del navegador cubren casos de funciones, no sustituyen TypeScript, integración, seguridad ni revisión docente. Los pasos locales requieren pruebas en tu proyecto.
+En PowerShell: `Copy-Item .env.example .env` y `Copy-Item apps/web/.env.example apps/web/.env.local`. Si falta `NEXT_PUBLIC_NEXO_API`, la app usa la API v2 por defecto (`apps/web/lib/config.ts`).
 
-## Estructura final
+## Scripts
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Laboratorio Vite (`labs/vite`, API v1) en http://localhost:5173 |
+| `npm run dev:web` | App Next.js (`apps/web`, API v2) en http://localhost:3000 |
+| `npm run dev:signals` | Laboratorio de signals (`labs/signals`) |
+| `npm test` | Pruebas unitarias y de componentes (Vitest + Testing Library), una sola vez |
+| `npm run test:e2e` | Prueba de recorrido con Playwright contra la API real (ver abajo) |
+| `npm run build` | Typecheck y build del laboratorio Vite |
+| `npm run build:web` | Build de producción de la app Next.js |
+| `npm run build:signals` / `npm run build:wasm` | Build del laboratorio de signals / compilación de `wasm/potencia.wat` |
+| `npm run humo -- <url-frontend> [url-api]` | Prueba de humo de una publicación (`/catalogo` y `/salud` en 200). Llega con el paso 28 (PR #22). |
+| `npm run typecheck` · `npm run lint` · `npm run format:check` | TypeScript, ESLint y Prettier |
+| `npm run revisar-entrega` | Revisa que `docs/evidencias.md` tenga los 29 temas completos y que sus rutas existan |
+
+### Prueba de recorrido (E2E)
+
+Usa una cuenta de prueba propia. Las credenciales se escriben solo en la terminal: no se guardan en el repositorio, en `.env` ni en el historial de PowerShell (por eso se piden con `Read-Host`).
+
+```powershell
+# Una vez: el navegador de Playwright
+npx playwright install chromium
+
+# Terminal 1: la app
+npm run dev:web
+
+# Terminal 2: la prueba
+$env:NEXO_URL = "http://localhost:3000"
+$env:NEXO_ALIAS = Read-Host "Alias de prueba"
+$clave = Read-Host "Clave" -AsSecureString
+$env:NEXO_CLAVE = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($clave))
+npm run test:e2e
+Remove-Item Env:NEXO_ALIAS, Env:NEXO_CLAVE; Remove-Variable clave
+```
+
+Para probar la versión publicada, cambia `NEXO_URL` por la URL de producción. Si falla, `npx playwright show-report` muestra el paso, la captura y la traza.
+
+## Estructura
 
 ```text
 nexo-taller/
-  labs/vite/          Laboratorio inicial, ya ejecutable
-  packages/dominio/  Tipos y funciones compartidas
-  apps/web/          Crear con Next.js en el paso 15
-  labs/signals/      Crear en el paso 23
-  wasm/              Crear en el paso 24
-  tests/             Añadir durante el taller
-  docs/              Evidencias y decisiones
+  apps/web/          App Next.js 16 (App Router): campaña, catálogo, fichas, formación, equipos, ingreso y coordinación
+  labs/vite/         Laboratorio Vite + React 18 de los pasos 1–14 (API v1, solo lectura)
+  labs/signals/      Laboratorio de reactividad con signals (paso 23)
+  wasm/              potencia.wat (WebAssembly, paso 24); el .wasm compilado está en labs/vite/public
+  packages/dominio/  Tipos, esquemas Zod y lógica compartida por Vite y Next
+  scripts/           Medición de rendimiento, prueba de humo y revisión de la entrega
+  tests/             Pruebas Vitest (unitarias y de componentes) y tests/e2e (Playwright)
+  docs/              Evidencias, decisiones, incidencias y documentación técnica
+  plantillas/web/    Esqueleto de la docente con el que se creó apps/web
 ```
 
-No crees apps/web ni labs/signals con plantillas antes de ejecutar sus generadores. Después copia los archivos del paso. Los ZIP de avance incluyen un archivo actual y ejercicios aprobados; no sustituyen el repositorio local ni respaldan modificaciones hechas en VS Code.
+## Documentación
+
+- [docs/evidencias.md](docs/evidencias.md): los 29 temas con su requisito, dónde están, cómo se comprueban y su commit.
+- [docs/decisiones/](docs/decisiones/): decisiones de arquitectura ([ADR-001 · Next.js](docs/decisiones/ADR-001-next.md), [ADR-002 · sesión en sessionStorage](docs/decisiones/ADR-002-sesion.md)).
+- [docs/incidencias.md](docs/incidencias.md): problemas reales del proyecto y cómo se resolvieron.
+- [docs/ia.md](docs/ia.md): uso de IA en el desarrollo.
+- [docs/demo.md](docs/demo.md): guion de la demo de 5 minutos.
+- [docs/licencias.md](docs/licencias.md): licencias de dependencias y recursos visuales.
+- Técnica: [instalación](docs/instalacion.md), [rendering](docs/rendering.md), [servicios](docs/servicios.md), [GraphQL](docs/graphql.md), [signals](docs/signals.md), [WebAssembly](docs/wasm.md), [rendimiento](docs/performance.md) y [CI](docs/ci.md).
 
 ## Historial y flujo de trabajo
 
-Pasos 1–6 se integraron directamente en main; ver [docs/incidencias.md](docs/incidencias.md) (INC-01). Desde el paso 7 cada paso tiene rama y PR.
+Los pasos 1 a 6 se integraron directamente en main (ver [INC-01](docs/incidencias.md)). Desde el paso 7, cada paso tiene su rama `paso-XX` y un PR que se fusiona con merge commit, para conservar los hashes que citan las evidencias. Desde el paso 27, `main` exige el check «verificar» de la CI.
 
 ## Recursos
 
-Catálogo y arte original: https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1/catalogo
-Uso educativo en el reto NEXO.
-Guía: https://frontend-ucaldas-yanethm.fly.dev/modulo-6/reto-nexo#taller
+Catálogo y arte original de los héroes: API docente (`/api/nexo/v1/catalogo` y `/imagenes/nexo/`), con uso educativo en el reto NEXO. Detalle en [docs/licencias.md](docs/licencias.md).
+Guía del reto: https://frontend-ucaldas-yanethm.fly.dev/modulo-6/reto-nexo#taller

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
-import { SesionProveedor, useSesion } from "../apps/web/context/sesion";
+import { CLAVE_SESION, SesionProveedor, useSesion } from "../apps/web/context/sesion";
 import { Cabecera } from "../apps/web/components/Cabecera";
 import { FormularioAcceso } from "../apps/web/components/FormularioAcceso";
 import { MisEquipos } from "../apps/web/components/MisEquipos";
@@ -17,6 +17,8 @@ vi.mock("next/link", () => ({
 
 afterEach(() => {
   cleanup();
+  // Paso 29: la sesión se conserva en sessionStorage; cada prueba empieza sin sesión guardada.
+  window.sessionStorage.clear();
   vi.unstubAllGlobals();
   empujar.mockClear();
 });
@@ -100,7 +102,7 @@ function montarHook(onSesionTerminada = vi.fn()) {
 }
 
 describe("Context de sesión (paso 19)", () => {
-  it("iniciar guarda la sesión en memoria, expone usuario y token, y muestra la carga mientras espera", async () => {
+  it("iniciar guarda la sesión (memoria y, desde el paso 29, sessionStorage), expone usuario y token, y muestra la carga", async () => {
     const api = simularApi();
     const { result } = montarHook();
     expect(result.current.sesion).toBeNull();
@@ -116,8 +118,10 @@ describe("Context de sesión (paso 19)", () => {
     expect(result.current.usuario).toEqual({ id: 3, usuario: "operadora_demo", rol: "operador" });
     // Al tener token, el efecto consulta GET /auth/me con Bearer.
     await waitFor(() => expect(api.llamadas).toContain("GET /auth/me"));
+    // Paso 29: nada en localStorage; en sessionStorage solo la sesión validada, bajo una clave.
     expect(window.localStorage.length).toBe(0);
-    expect(window.sessionStorage.length).toBe(0);
+    expect(window.sessionStorage.length).toBe(1);
+    expect(JSON.parse(window.sessionStorage.getItem(CLAVE_SESION) ?? "null")).toMatchObject({ token: "tok-1" });
   });
 
   it("registrar guarda la sesión que devuelve POST /auth/registro (201)", async () => {
@@ -327,11 +331,12 @@ describe("Integración: /ingresar, cabecera, roles y 401", () => {
         <p>Vista de coordinación</p>
       </RequiereSesion>,
     );
-    expect(screen.getByRole("link", { name: "Ir a ingresar" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Ir a ingresar" })).toBeInTheDocument();
     await ingresarConFormulario();
     expect(await screen.findByText("Acceso solo para coordinación")).toBeInTheDocument();
     expect(screen.queryByText("Vista de coordinación")).not.toBeInTheDocument();
     cleanup();
+    window.sessionStorage.clear();
 
     simularApi("coordinador");
     montarApp(
@@ -377,5 +382,99 @@ describe("Integración: /ingresar, cabecera, roles y 401", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Ver detalle" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("pertenece a otra cuenta");
     expect(screen.getByRole("button", { name: /^salir$/i })).toBeInTheDocument();
+  });
+});
+
+// Paso 29: la prueba de recorrido (tests/e2e/recorrido.spec.ts) usa page.goto, que recarga la página entera.
+// La sesión se conserva en sessionStorage, se valida al volver y se borra al salir o con un 401.
+describe("Sesión guardada en sessionStorage (paso 29)", () => {
+  const FUTURO = "2099-01-01T00:00:00Z";
+  const guardada = (token: string, expiraEn = FUTURO) =>
+    JSON.stringify({ token, expiraEn, usuario: { id: 3, usuario: "operadora_demo", rol: "operador" } });
+
+  it("al cargar la página recupera una sesión válida guardada y la confirma con GET /auth/me", async () => {
+    const api = simularApi();
+    api.vivos.set("tok-guardado", "operadora_demo");
+    window.sessionStorage.setItem(CLAVE_SESION, guardada("tok-guardado"));
+    montarApp(
+      <RequiereSesion>
+        <p>Datos privados</p>
+      </RequiereSesion>,
+    );
+    expect(await screen.findByText("Datos privados")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^salir$/i })).toBeInTheDocument();
+    await waitFor(() => expect(api.llamadas).toContain("GET /auth/me"));
+  });
+
+  it("mientras comprueba la sesión guardada muestra «Comprobando la sesión…», no «Necesitas una sesión»", async () => {
+    const api = simularApi();
+    api.vivos.set("tok-guardado", "operadora_demo");
+    window.sessionStorage.setItem(CLAVE_SESION, guardada("tok-guardado"));
+    montarApp(
+      <RequiereSesion>
+        <p>Datos privados</p>
+      </RequiereSesion>,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Comprobando la sesión…");
+    expect(screen.queryByRole("link", { name: "Ir a ingresar" })).not.toBeInTheDocument();
+    expect(await screen.findByText("Datos privados")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["texto que no es JSON", "{no es json"],
+    ["un objeto que no cumple el esquema (token vacío)", guardada("")],
+    ["una sesión vencida (expiraEn en el pasado)", guardada("tok-viejo", "2020-01-01T00:00:00Z")],
+  ])("descarta y borra %s", async (_caso, valor) => {
+    const api = simularApi();
+    window.sessionStorage.setItem(CLAVE_SESION, valor);
+    montarApp(
+      <RequiereSesion>
+        <p>Datos privados</p>
+      </RequiereSesion>,
+    );
+    expect(await screen.findByRole("link", { name: "Ir a ingresar" })).toBeInTheDocument();
+    expect(screen.queryByText("Datos privados")).not.toBeInTheDocument();
+    expect(window.sessionStorage.getItem(CLAVE_SESION)).toBeNull();
+    expect(api.llamadas).not.toContain("GET /auth/me");
+  });
+
+  it("si la sesión guardada ya fue revocada, GET /auth/me responde 401 y se borra", async () => {
+    const api = simularApi();
+    window.sessionStorage.setItem(CLAVE_SESION, guardada("tok-revocado"));
+    const onSesionTerminada = montarApp(
+      <RequiereSesion>
+        <p>Datos privados</p>
+      </RequiereSesion>,
+    );
+    expect(await screen.findByText(/Tu sesión venció o fue cerrada/)).toBeInTheDocument();
+    expect(window.sessionStorage.getItem(CLAVE_SESION)).toBeNull();
+    expect(onSesionTerminada).toHaveBeenCalledTimes(1);
+    expect(api.llamadas).toContain("GET /auth/me");
+  });
+
+  it("«Salir» (204) borra la sesión guardada", async () => {
+    simularApi();
+    montarApp(null);
+    await ingresarConFormulario();
+    await screen.findByRole("button", { name: /^salir$/i });
+    expect(window.sessionStorage.getItem(CLAVE_SESION)).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^salir$/i }));
+    expect(await screen.findByRole("link", { name: "Ingresar" })).toBeInTheDocument();
+    expect(window.sessionStorage.getItem(CLAVE_SESION)).toBeNull();
+  });
+
+  it("un 401 en una petición con sesión borra la sesión guardada", async () => {
+    simularApi();
+    const { result } = montarHook();
+    await waitFor(() => expect(result.current.restaurando).toBe(false));
+    await act(() => result.current.iniciar(credenciales));
+    expect(window.sessionStorage.getItem(CLAVE_SESION)).not.toBeNull();
+    act(() => {
+      result.current.atenderRechazo(
+        Object.assign(new Error("Sesión revocada"), { status: 401, mensaje: "Sesión revocada" }),
+      );
+    });
+    expect(result.current.sesion).toBeNull();
+    expect(window.sessionStorage.getItem(CLAVE_SESION)).toBeNull();
   });
 });

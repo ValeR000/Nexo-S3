@@ -7,3 +7,69 @@
 - Decisión: no reescribir los commits de los pasos 1 a 6 (cambiaría los hashes de las evidencias). Se conservan tal cual.
 - Corrección: desde el paso 7 se usa una rama por paso (paso-XX), pull request hacia main con descripción y merge con "Create a merge commit". Las reglas del flujo quedan documentadas en esta entrada.
 - Estado: resuelta.
+
+## INC-02 · Commit parcial del paso 12 por un `git add` fallido
+- Fecha: 2026-12-07 (paso 12)
+- Qué pasó: un `git add` falló y el commit 9dfc8b5 se hizo solo con el renombrado de `TarjetaHeroe.tsx` a `ui/Tarjeta.tsx`. El resto del paso quedó en el commit siguiente, 9fec15e.
+- Impacto: el paso 12 tiene dos commits, y el primero no compila solo.
+- Decisión: no reescribir el historial. La evidencia del tema Componentes UI modernos cita 9fec15e y explica qué contiene 9dfc8b5.
+- Corrección: desde entonces se revisa `git status` antes de cada commit y se agregan los archivos por ruta.
+- Estado: resuelta.
+
+## INC-03 · `next start` sigue vivo en el puerto después de detenerlo
+- Fecha: 2026-12-07 (paso 17)
+- Qué pasó: al detener una ejecución en segundo plano de `npx next start -p 3456`, el proceso `node` siguió escuchando en el puerto. El siguiente `next start` falló con `EADDRINUSE`, y las comprobaciones con `curl` respondieron desde el build anterior.
+- Impacto: durante un rato se comprobó un build viejo sin notarlo.
+- Corrección: después de detener el servidor se busca el PID con `netstat -ano` y se termina ese proceso (`Stop-Process -Id <pid>`). Antes de confiar en una comprobación se mira que el servidor no haya salido con `EADDRINUSE`.
+- Estado: resuelta (procedimiento).
+
+## INC-04 · Vitest falla con la letra de unidad en minúscula
+- Fecha: 2026-12-08 (paso 22; ya había aparecido como fallo «intermitente» en los pasos 20 y 21)
+- Qué pasó: `npm test` fallaba en todos los archivos con «Vitest failed to find the current suite» o «Cannot read properties of undefined (reading 'config')» cuando la terminal estaba en `c:\Users\...`, con la letra en minúscula.
+- Causa: en Windows, con la letra en minúscula Vitest carga su módulo dos veces. El fallo no es aleatorio: depende de cómo está escrita la ruta.
+- Corrección: ejecutar las pruebas desde `C:\Users\Vale\Uni\Prog\nexo-taller`, con mayúscula (en PowerShell, `Set-Location "C:\..."`). En CI (Linux) no pasa.
+- Estado: resuelta (procedimiento).
+
+## INC-05 · La captura del paso 21 no se subió en su paso
+- Fecha: 2026-12-08
+- Qué pasó: `docs/capturas/paso21.png` no entró en la rama del paso 21.
+- Corrección: se subió después en commits aparte, «Captura paso 21» (3334f7d y eaaf05f). Desde el paso 29 ya no se toman capturas nuevas: la prueba de cada tema es un archivo de pruebas, un enlace o la salida de un comando.
+- Estado: resuelta.
+
+## INC-06 · La lint fallaba por la salida de build del laboratorio de signals
+- Fecha: 2026-12-08 (detectada en el paso 24; el origen es del paso 23)
+- Qué pasó: `npm run lint` fallaba si antes se había ejecutado `npm run build:signals`, porque ESLint revisaba `labs/signals/dist`. En el paso 23 no se vio porque la lint se ejecutó antes del build.
+- Corrección: `eslint.config.js` ignora `**/dist` (commit 02a50ce). Desde el paso 27 la CI ejecuta lint y builds en cada push.
+- Estado: resuelta.
+
+## INC-07 · Playwright sin su Chromium
+- Fecha: 2026-12-08 (paso 24)
+- Qué pasó: las comprobaciones en el navegador con Playwright fallaron porque el Chromium que trae Playwright no estaba descargado.
+- Decisión: usar el Chrome instalado en el equipo (`chromium.launch({ channel: "chrome" })`) para las comprobaciones manuales, en vez de descargar otro navegador. La prueba de recorrido se ejecuta con `npx playwright install chromium` (ver README).
+- Estado: resuelta.
+
+## INC-08 · El antivirus inyecta un script en las páginas medidas
+- Fecha: 2026-12-08 (paso 25)
+- Qué pasó: en la primera medición apareció un script de 159 KB que no era de la app: lo inyectaba el antivirus del equipo (Kaspersky) en cada página.
+- Impacto: inflaba el JS medido por Lighthouse y por el script de medición.
+- Corrección: `scripts/performance/medir.mjs` cuenta solo el JS servido por la app (mismo origen), y la medición «antes» se repitió, todavía sin cambios de código, con el script corregido (commit 891c2f0). La limitación está en `docs/performance.md`.
+- Estado: resuelta.
+
+## INC-09 · `next analyze export` superaba el búfer de salida
+- Fecha: 2026-12-08 (paso 25)
+- Qué pasó: en la medición «después», `next analyze export` falló porque su salida pasó de 1 MB, el límite por defecto de `spawnSync`.
+- Corrección: el script de medición sube `maxBuffer` a 64 MB (commit 465e0a1).
+- Estado: resuelta.
+
+## INC-10 · La prueba de recorrido perdía la sesión con `page.goto`
+- Fecha: detectada el 2026-12-07 (paso 19); corregida el 2026-12-08 (paso 29)
+- Qué pasó: `tests/e2e/recorrido.spec.ts` ingresa y después navega con `page.goto`, que recarga la página entera. La sesión vivía solo en memoria (`useState`), así que se perdía: el guardado recibía 401 y `/equipos` pedía ingresar. A una persona le pasaba lo mismo al recargar.
+- Decisión: no tocar la prueba de la docente. La sesión se conserva en `sessionStorage`, validada con Zod al leerla y borrada al salir o con un 401 ([ADR-002](decisiones/ADR-002-sesion.md)).
+- Estado: resuelta en el código. Falta ejecutar la prueba contra la API real con la cuenta de prueba de la estudiante (comando en el README).
+
+## INC-11 · `git revert` con una opción inválida en la demostración de CI
+- Fecha: 2026-12-08 (paso 27)
+- Qué pasó: al revertir la prueba rota a propósito, `git revert` recibió una opción que no existe y no hizo nada. El `git commit --amend` que venía después cambió el mensaje del commit fallido, solo en la copia local.
+- Impacto: ninguno en GitHub. El push se rechazó por no ser fast-forward, así que el historial publicado no cambió.
+- Corrección: la rama local se igualó a `origin/paso-27` (el commit modificado nunca se publicó) y se revirtió con un commit nuevo, «CI: revertir prueba fallida» (653b0f8). Lección: no encadenar un `--amend` después de un comando que puede fallar sin comprobarlo.
+- Estado: resuelta.

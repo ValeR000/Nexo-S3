@@ -2,7 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Sesion, Usuario } from "@dominio/tipos";
-import { cerrarSesion, iniciarSesion, obtenerUsuarioActual, registrarUsuario, type Credenciales } from "../lib/acceso";
+import {
+  cerrarSesion,
+  iniciarSesion,
+  leerSesionGuardada,
+  obtenerUsuarioActual,
+  registrarUsuario,
+  type Credenciales,
+} from "../lib/acceso";
 import { esErrorHttp } from "../lib/http";
 
 export type { Rol, Sesion, Usuario } from "@dominio/tipos";
@@ -16,6 +23,8 @@ type ValorSesion = {
   // Token para Authorization; "" sin sesión (la API responde 401).
   token: string;
   cargando: boolean;
+  // true mientras se lee la sesión guardada en sessionStorage al cargar la página (paso 29).
+  restaurando: boolean;
   operacion: Operacion | null;
   // Por qué se cerró la sesión sin pulsar «Salir» (401): se muestra en /ingresar.
   aviso: string | null;
@@ -36,13 +45,57 @@ const SesionContext = createContext<ValorSesion | null>(null);
 
 const es401 = (error: unknown) => esErrorHttp(error) && error.status === 401;
 
-// Sesión de la API docente (paso 19). Se guarda SOLO en memoria (useState): nada de localStorage ni cookies,
-// así otro script de la página no puede leer el token de un almacenamiento y al recargar se vuelve a ingresar.
+// Clave de sessionStorage donde se conserva la sesión (paso 29).
+export const CLAVE_SESION = "nexo.sesion";
+
+// sessionStorage puede no existir (servidor) o lanzar (almacenamiento bloqueado): entonces la sesión vive solo en
+// memoria, como antes del paso 29.
+function leerAlmacen(): string | null {
+  try {
+    return window.sessionStorage.getItem(CLAVE_SESION);
+  } catch {
+    return null;
+  }
+}
+
+function escribirAlmacen(sesion: Sesion | null) {
+  try {
+    if (sesion) window.sessionStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+    else window.sessionStorage.removeItem(CLAVE_SESION);
+  } catch {
+    // Sin almacenamiento disponible no hay nada que guardar ni borrar.
+  }
+}
+
+// Sesión de la API docente (paso 19). Paso 29: además de en memoria, se conserva en sessionStorage (solo esta
+// pestaña, se borra al cerrarla) para que una carga completa de la página (recargar, escribir la URL, page.goto en
+// la prueba de recorrido) no la pierda. Al cargar se valida con Zod y se descarta si venció; al salir o con un 401
+// se borra. Decisión y riesgos en docs/decisiones/ADR-002-sesion.md.
 export function SesionProveedor({ children, onSesionTerminada }: Props) {
   const [sesion, setSesion] = useState<Sesion | null>(null);
+  const [restaurando, setRestaurando] = useState(true);
   const [operacion, setOperacion] = useState<Operacion | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const token = sesion?.token ?? "";
+
+  // Al montar: recupera la sesión guardada. Si no es válida o venció, queda null y el efecto de abajo la borra.
+  // Si mientras tanto ya se ingresó, se conserva la sesión nueva.
+  useEffect(() => {
+    let vigente = true;
+    void leerSesionGuardada(leerAlmacen()).then((guardada) => {
+      if (!vigente) return;
+      if (guardada) setSesion((actual) => actual ?? guardada);
+      setRestaurando(false);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, []);
+
+  // Un solo punto que sincroniza el almacenamiento con el estado: login, /auth/me (rol), salir y 401.
+  useEffect(() => {
+    if (!restaurando) escribirAlmacen(sesion);
+  }, [sesion, restaurando]);
 
   // Vacía la sesión local; los componentes con datos privados dependen de ella y se desmontan o se vacían.
   const terminar = useCallback(
@@ -121,6 +174,7 @@ export function SesionProveedor({ children, onSesionTerminada }: Props) {
     usuario: sesion?.usuario ?? null,
     token,
     cargando: operacion !== null,
+    restaurando,
     operacion,
     aviso,
     iniciar,
