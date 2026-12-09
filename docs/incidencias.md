@@ -73,3 +73,11 @@
 - Impacto: ninguno en GitHub. El push se rechazó por no ser fast-forward, así que el historial publicado no cambió.
 - Corrección: la rama local se igualó a `origin/paso-27` (el commit modificado nunca se publicó) y se revirtió con un commit nuevo, «CI: revertir prueba fallida» (653b0f8). Lección: no encadenar un `--amend` después de un comando que puede fallar sin comprobarlo.
 - Estado: resuelta.
+
+## INC-12 · La prueba de humo falla desde el equipo de la estudiante por el antivirus y la red
+- Fecha: 2026-12-09 (paso 28, ensayo de rollback)
+- Qué pasó: durante el ensayo de rollback, `npm run humo` contra https://nexo-s3.vercel.app no obtenía respuesta del frontend. Solo dio 200 con `NODE_OPTIONS=--use-system-ca`. Además, `/salud` de la API docente respondió de forma intermitente desde esa red. En otras pasadas de ese día, desde el mismo equipo pero con otra terminal (Node 24.19), el frontend sí respondió 200 sin la opción, y la API falló de forma suelta (`api: null`, con la conexión cortada en 0,04 s) mientras el navegador cargaba la app sin problemas. Que haga falta o no la opción depende de la terminal y de la versión de Node con que se ejecute.
+- Causa: el antivirus intercepta las conexiones TLS (la misma familia de problema que INC-08) y presenta su propio certificado. El navegador confía en él porque usa el almacén de certificados de Windows, pero Node, por defecto, solo usa su lista de autoridades. `--use-system-ca` hace que Node use también el almacén del sistema. La intermitencia de la API es de la red y no de la app: la app y su código no cambiaron entre las pasadas buenas y las fallidas.
+- Impacto: un `lista: false` de `npm run humo` desde ese equipo no prueba que la publicación esté caída. Hay que repetir o comprobar desde otra red antes de decidir un rollback.
+- Corrección: en ese equipo, ejecutar `npm run humo` con `NODE_OPTIONS=--use-system-ca` (en PowerShell: `$env:NODE_OPTIONS = "--use-system-ca"`) y repetir la prueba si solo falla la API. No se desactiva la verificación TLS (`NODE_TLS_REJECT_UNAUTHORIZED=0`), porque aceptaría cualquier certificado.
+- Estado: resuelta (procedimiento); la intermitencia de la API es externa.

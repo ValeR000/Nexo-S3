@@ -70,4 +70,8 @@ Ensayo de rollback:
 
 | Fecha | Commit al que se volvió | Tiempo | Restaurado a |
 |---|---|---|---|
-| _pendiente_ | _pendiente_ | _pendiente_ | _pendiente_ |
+| 2026-12-09, 10:00 (hora de Colombia, UTC−5) | `c955596` (deployment del merge del PR #31), con **Instant Rollback** | _por anotar_ | `b148119` (merge del PR #32), con **Promote to Production** |
+
+Durante el rollback, en el navegador: `/` y `/catalogo` (18 héroes) cargaron desde el deployment de `c955596`. Después de restaurar con **Promote to Production** sobre `b148119`, la app volvió a cargar.
+
+`npm run humo` contra producción durante el ensayo: el frontend dio 200 solo con `NODE_OPTIONS=--use-system-ca`, porque el antivirus del equipo intercepta TLS y Node no confía en su certificado. La API respondió de forma intermitente desde esa red. Ver [INC-12](incidencias.md).
