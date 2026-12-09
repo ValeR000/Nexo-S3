@@ -65,7 +65,7 @@
 - Fecha: detectada el 2026-12-07 (paso 19); corregida el 2026-12-08 (paso 29)
 - Qué pasó: `tests/e2e/recorrido.spec.ts` ingresa y después navega con `page.goto`, que recarga la página entera. La sesión vivía solo en memoria (`useState`), así que se perdía: el guardado recibía 401 y `/equipos` pedía ingresar. A una persona le pasaba lo mismo al recargar.
 - Decisión: no tocar la prueba de la docente. La sesión se conserva en `sessionStorage`, validada con Zod al leerla y borrada al salir o con un 401 ([ADR-002](decisiones/ADR-002-sesion.md)).
-- Estado: resuelta en el código. Falta ejecutar la prueba contra la API real con la cuenta de prueba de la estudiante (comando en el README).
+- Estado: resuelta. El 2026-12-09 la prueba de recorrido pasó contra producción con la cuenta de prueba de la estudiante (después de corregir INC-13).
 
 ## INC-11 · `git revert` con una opción inválida en la demostración de CI
 - Fecha: 2026-12-08 (paso 27)
@@ -88,4 +88,4 @@
 - Causa: el botón de cada tarjeta cambiaba su texto de «Reclutar» a «Retirar» al reclutar. La prueba pulsa el primer y el segundo botón «Reclutar», pero vuelve a buscarlos después de cada clic, así que el segundo ya no era el de Órbita (Control) sino el de Cobalto (Soporte). Voltaria + Cobalto no cubre la misión 1, que pide Vanguardia y Control.
 - Corrección (en la app, sin tocar la prueba de la docente): «Reclutar» es un botón de alternancia con `aria-pressed` y el mismo nombre accesible en los dos estados (`apps/web/components/TarjetaHeroe.tsx`). Un lector de pantalla oye «Reclutar, botón, presionado», y otro clic retira al héroe; «Retirar» con nombre propio sigue en los puestos del escuadrón. `tests/TarjetaHeroe.test.tsx` repite la secuencia de la prueba de recorrido: con el código anterior el equipo queda en Voltaria + Cobalto y la prueba falla.
 - Visto de paso en el mismo trace: al cargar `/formacion/1`, `AsignarEquipo` pide `GET /equipos` y `GET /asignaciones` con el token vacío mientras la sesión se restaura de `sessionStorage` (dos 401), y repite con 200 en cuanto llega el token. No cierra la sesión (`atenderRechazo` ignora un 401 sin token) ni influyó en el fallo.
-- Estado: corregida en el código; falta volver a correr la prueba de recorrido con la cuenta de la estudiante.
+- Estado: resuelta. Con la corrección desplegada (merge 73fc221), la prueba de recorrido pasó entera contra https://nexo-s3.vercel.app el 2026-12-09.
