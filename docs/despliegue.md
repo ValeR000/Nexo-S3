@@ -70,8 +70,10 @@ Ensayo de rollback:
 
 | Fecha | Commit al que se volvió | Tiempo | Restaurado a |
 |---|---|---|---|
-| 2026-12-09, 10:00 (hora de Colombia, UTC−5) | `c955596` (deployment del merge del PR #31), con **Instant Rollback** | _por anotar_ | `b148119` (merge del PR #32), con **Promote to Production** |
+| 2026-12-09, 10:00 (hora de Colombia, UTC−5) | `c955596` (deployment del merge del PR #31), con **Instant Rollback** | Unos 30 s por cambio (Instant Rollback y Promote to Production); las comprobaciones en el navegador, un par de minutos más | `b148119` (merge del PR #32), con **Promote to Production** |
 
 Durante el rollback, en el navegador: `/` y `/catalogo` (18 héroes) cargaron desde el deployment de `c955596`. Después de restaurar con **Promote to Production** sobre `b148119`, la app volvió a cargar.
 
 `npm run humo` contra producción durante el ensayo: el frontend dio 200 solo con `NODE_OPTIONS=--use-system-ca`, porque el antivirus del equipo intercepta TLS y Node no confía en su certificado. La API respondió de forma intermitente desde esa red. Ver [INC-12](incidencias.md).
+
+Publicación automática después del rollback (2026-12-09): tras un Instant Rollback, Vercel deja de asignar a producción los deploys nuevos hasta que se promueve uno. Lo comprobé con el identificador de build de Next que va en el HTML de `/acerca`, distinto en cada build. Antes de fusionar el PR #33, producción servía `deU2wFR-…`. Vercel construyó el merge `7497f25` (success a las 15:22:59 UTC), y a los 5 s el dominio ya servía `RUWqcgeE…` sin promoverlo a mano. El **Promote to Production** de la restauración dejó otra vez activa la publicación automática de `main`.
