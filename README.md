@@ -7,7 +7,7 @@ Es el reto 4 del curso de Frontend (taller de 36 pasos). **Solo es frontend:** l
 | | |
 | --- | --- |
 | Producción | https://nexo-s3.vercel.app (Vercel, desde `main`; ver [docs/despliegue.md](docs/despliegue.md)) |
-| Commit de entrega | [`57bccc4`](https://github.com/ValeR000/Nexo-S3/commit/57bccc4ca9ae4f950b3711b50379f8a1970fff68) (merge del PR #43 en `main`, 2026-12-09). Es el commit entregado: contiene el código, las pruebas y las 29 evidencias (`npm run revisar-entrega` → `lista=true`), con el rediseño visual basado en la referencia de la docente publicado en producción y la auditoría de accesibilidad con axe sin violaciones en producción (12/12). La prueba de recorrido con sesión pasó en la entrega anterior (`27030fd`) y está pendiente de repetirse sobre el rediseño. El commit que lo sigue en `main` solo escribe este dato en el README: un commit no puede llevar su propio hash. |
+| Commit de entrega | [`57bccc4`](https://github.com/ValeR000/Nexo-S3/commit/57bccc4ca9ae4f950b3711b50379f8a1970fff68) (merge del PR #43 en `main`, 2026-12-09). Es el commit entregado: contiene el código, las pruebas y las 29 evidencias (`npm run revisar-entrega` → `lista=true`), con el rediseño visual basado en la referencia de la docente publicado en producción y la auditoría de accesibilidad con axe sin violaciones en producción (12/12). La prueba de recorrido con sesión también pasó contra producción con el rediseño. El commit que lo sigue en `main` solo escribe este dato en el README: un commit no puede llevar su propio hash. |
 | CI | GitHub Actions, workflow «Calidad» ([docs/ci.md](docs/ci.md)) |
 
 ## Requisitos
